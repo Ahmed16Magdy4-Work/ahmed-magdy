@@ -308,6 +308,8 @@
   var walkerBody = document.getElementById('walkerBody');
   var roadFill = document.getElementById('roadFill');
   var bubble = document.getElementById('bubble');
+  /* on a phone the line belongs to the dock, not to the robot: full width, never clipped */
+  if (narrow && bubble && walkerEl) { walkerEl.appendChild(bubble); }
   var sunEl = document.getElementById('sun');
   var walkTimer = null;
   var bubbleTimer = null;
@@ -348,6 +350,9 @@
     walkerEl.setAttribute('data-pose', line[1]);
     bubble.textContent = line[0];
     bubble.classList.add('show');
+    /* the line's width changes with its text, so re-place the guide once it has laid out */
+    requestAnimationFrame(function () { requestAnimationFrame(paintWalker); });
+    setTimeout(paintWalker, 90);
     clearTimeout(bubbleTimer);
     bubbleTimer = setTimeout(function () { bubble.classList.remove('show'); }, 4200);
     paintWalker();
@@ -404,13 +409,11 @@
     walkerBody.style.left = x.toFixed(1) + 'px';
     if (bubble) {
       var cx = x + w / 2;
-      var bw = bubble.offsetWidth || 240;
+      var bw = bubble.getBoundingClientRect().width || bubble.offsetWidth || 240;
       if (narrow) {
-        /* phone: the line sits beside him inside the dock, never off the edge */
-        var bl = clamp(x + w + 8, 14, Math.max(14, window.innerWidth - bw - 14));
-        bubble.style.left = (bl - x).toFixed(1) + 'px';
+        /* phone: the line is anchored to the dock itself (see the mobile CSS) */
+        bubble.style.left = '';
         bubble.style.marginLeft = '0px';
-        bubble.style.setProperty('--arrow', (50 + ((x + w / 2) - (bl + bw / 2)) / (bw || 1) * 100).toFixed(1) + '%');
       } else {
         var shift = 0;
         if (cx - bw / 2 < 14) shift = 14 - (cx - bw / 2);
