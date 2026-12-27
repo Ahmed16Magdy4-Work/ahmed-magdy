@@ -468,6 +468,18 @@
       : (p > 0.6 ? 'One structure a large team could actually run on.' : 'Scattered across places that do not talk to each other.');
   }
 
+  /* ---------------- figures: the strip travels as you scroll ---------------- */
+  var figuresWin = document.querySelector('.figures-window');
+  var figuresTrack = document.getElementById('figures');
+  var numbersScene = document.getElementById('numbers');
+  function paintFigures() {
+    if (!figuresWin || !figuresTrack || !numbersScene) return;
+    var p = sceneProgress(numbersScene);
+    var shift = Math.max(0, figuresTrack.scrollWidth - figuresWin.clientWidth);
+    var t = clamp((p - 0.10) / 0.55, 0, 1);
+    figuresTrack.style.transform = 'translateX(' + (-shift * t).toFixed(1) + 'px)';
+  }
+
   function paintSwap() {
     var p = sceneProgress(swapScene);
     var gone = Math.round(clamp(p * 1.35, 0, 1) * beforeItems.length);
@@ -525,9 +537,11 @@
       if (!reduce) {
         paintAssemble();
         paintSwap();
+  paintFigures();
       }
       paintLoop();
       if (!reduce) paintFlow();
+      if (!reduce) paintFigures();
       ticking = false;
     });
   }
