@@ -33,10 +33,25 @@
   ];
 
   var path = [
-    ['2021 – 2022', 'Sales Specialist', 'Elharamen Group', 'Managed customer inquiries and sales activity, built customer relationships, and followed up on opportunities.'],
-    ['2022 – 2023', 'Sales Manager', 'Elharamen Group', 'Led and coached a team of three. Managed more than 25 customers a month on average, and improved sales conversion from about 30% to 50%.'],
-    ['2023 – 2025', 'Facilitator and Entrepreneurship Trainer', 'Tamkeen Project, Plan International', 'Delivered entrepreneurship and business development workshops, trained more than 90 participants, and helped teams turn ideas into early-stage projects.'],
-    ['2024 – now', 'Operations Specialist, Operations and Systems', 'ElKheta', 'Moved into operations and production management inside a 300+ employee EdTech company, then into business systems: process design, automation, and internal tools.']
+    ['2021 – 2022', 'Sales Specialist', 'Elharamen Group', 'Managed customer inquiries and sales activity, built customer relationships, and followed up on opportunities.', [
+      'Managed customer inquiries and sales activity, and built lasting customer relationships.',
+      'Followed up on potential customers and sales opportunities, contributing to monthly revenue growth.'
+    ]],
+    ['2022 – 2023', 'Sales Manager', 'Elharamen Group', 'Led and coached a team of three. Managed more than 25 customers a month on average, and improved sales conversion from about 30% to 50%.', [
+      'Led and coached a team of three sales representatives.',
+      'Managed more than 25 customers a month on average, and achieved approximately 80% of monthly revenue targets.',
+      'Improved sales conversion from approximately 30% to 50%.'
+    ]],
+    ['2023 – 2025', 'Facilitator and Entrepreneurship Trainer', 'Tamkeen Project, Plan International', 'Delivered entrepreneurship and business development workshops, trained more than 90 participants, and helped teams turn ideas into early-stage projects.', [
+      'Delivered entrepreneurship and business development workshops using structured and game-based learning.',
+      'Trained more than 90 participants, in workshops serving more than 100.',
+      'Contributed to a program where approximately 65% of trainees launched project ideas.'
+    ]],
+    ['2024 – now', 'Operations Specialist, Operations and Systems', 'ElKheta', 'Moved into operations and production management inside a 300+ employee EdTech company, then into business systems: process design, automation, and internal tools.', [
+      'Distribute tasks and coordinate execution across production teams, and follow up on progress, deadlines, and operational performance.',
+      'Designed and built an internal task and production management system, under Production Manager supervision, covering task distribution, tracking, KPIs, issue management, and management reporting.',
+      'Built operational automation in Google Sheets and Apps Script, and consolidated operational data from more than 15 team spreadsheets into centralized reporting.'
+    ]]
   ];
 
   var skillGroups = [
@@ -122,7 +137,21 @@
   var pathEl = document.getElementById('path');
   path.forEach(function (p) {
     var li = document.createElement('li');
-    li.innerHTML = '<span class="path-years">' + p[0] + '</span><div><p class="path-title">' + p[1] + '</p><p class="path-org">' + p[2] + '</p><p class="path-line">' + p[3] + '</p></div>';
+    li.className = 'path-row';
+    var more = (p[4] || []).map(function (b) { return '<li>' + b + '</li>'; }).join('');
+    li.innerHTML = '<span class="path-years">' + p[0] + '</span><div class="path-body">'
+      + '<p class="path-title">' + p[1] + '</p><p class="path-org">' + p[2] + '</p><p class="path-line">' + p[3] + '</p>'
+      + '<ul class="path-more">' + more + '</ul>'
+      + '</div><span class="path-toggle" aria-hidden="true">+</span>';
+    li.setAttribute('role', 'button');
+    li.setAttribute('tabindex', '0');
+    li.setAttribute('aria-expanded', 'false');
+    function toggle() {
+      var open = li.classList.toggle('open');
+      li.setAttribute('aria-expanded', open ? 'true' : 'false');
+    }
+    li.addEventListener('click', toggle);
+    li.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); } });
     pathEl.appendChild(li);
   });
 
@@ -458,8 +487,9 @@
         if (!inner) return;
         var wrap = inner.querySelector('.wrap') || inner.firstElementChild;
         if (!wrap) return;
+        var inP = clamp((0.12 - p) / 0.12, 0, 1);
         wrap.style.opacity = (1 - out * 0.92).toFixed(3);
-        wrap.style.transform = 'translate3d(0,' + (-out * 46).toFixed(1) + 'px,0)';
+        wrap.style.transform = 'translate3d(' + ((out * -54) + (inP * 40)).toFixed(1) + 'px,' + (-out * 26).toFixed(1) + 'px,0)';
       });
     }
     if (!reduce) {
