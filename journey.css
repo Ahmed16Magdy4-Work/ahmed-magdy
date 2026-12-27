@@ -324,7 +324,7 @@ a { color: inherit; }
   .contact-grid { grid-template-columns: 1fr; }
   .path li { grid-template-columns: 1fr; gap: 4px; }
   .rail { display: none; }
-  .scene { height: 220vh; }
+  .scene { height: 150vh; }
   .walker-body { width: 64px; height: 74px; }
   .bubble { font-size: 10.5px; padding: 6px 10px; }
 }
@@ -345,7 +345,7 @@ a { color: inherit; }
 }
 
 /* ================= stations: each stop holds, you do something, then move ================= */
-.station { position: relative; z-index: 1; height: 178vh; }
+.station { position: relative; z-index: 1; height: 124vh; }
 .station-hero { height: 100vh; }
 .station-inner {
   position: sticky; top: 0; height: 100vh;
@@ -379,8 +379,8 @@ a { color: inherit; }
 }
 
 /* scenes are stations too: same hold length */
-.scene { height: 190vh; }
-.scene-swap { height: 185vh; }
+.scene { height: 140vh; }
+.scene-swap { height: 140vh; }
 
 /* hero station */
 .station-hero .station-inner { align-items: center; padding-top: 96px; }
@@ -992,3 +992,6 @@ h3, .path-title, .cv-role-head { color: var(--c-headline); }
    matches that rhythm without copying its palette. */
 .list li, .path-line { font-size: var(--t-body); }
 .tiny, .meta, .path-years, .path-org { line-height: 1.5; }
+
+/* a split card is a second stop on a phone: same surface, its own breathing room */
+.split-card { margin-top: 18px; }

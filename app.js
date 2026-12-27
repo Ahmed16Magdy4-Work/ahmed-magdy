@@ -419,6 +419,50 @@
   };
   var stationOrder = ['open', 'problem', 'system', 'automation', 'publishing', 'numbers', 'person', 'route', 'cv'];
 
+  /* on a phone a card taller than the window is always sliced by the fixed band,
+     so a tall card becomes two stops instead: same surface, one after the other */
+  function splitTallCards() {
+    if (!narrow) return;
+    var limit = window.innerHeight - 152 - 84;
+    function over(el) { return el.getBoundingClientRect().height > limit; }
+    function newCard(after, cls) {
+      var c = document.createElement('div');
+      c.className = cls + ' split-card';
+      after.parentNode.insertBefore(c, after.nextSibling);
+      return c;
+    }
+    var panels = document.querySelectorAll('.station .panel');
+    Array.prototype.forEach.call(panels, function (panel) {
+      if (panel.dataset.split || !over(panel)) return;
+      var card = newCard(panel, panel.className);
+      var kids = Array.prototype.slice.call(panel.children);
+      for (var i = kids.length - 1; i >= 0; i--) {
+        card.insertBefore(kids[i], card.firstChild);
+        if (!over(panel)) break;
+      }
+      panel.dataset.split = '1';
+      /* the moved block can still be taller than the window: split its longest
+         list across a further card rather than letting the band slice a line */
+      var guard = 0;
+      while (over(card) && guard++ < 6) {
+        var lists = card.querySelectorAll('ol, ul');
+        var longest = null;
+        Array.prototype.forEach.call(lists, function (l) {
+          if (!longest || l.children.length > longest.children.length) longest = l;
+        });
+        if (!longest || longest.children.length < 3) break;
+        var tail = newCard(card, panel.className);
+        var list = longest.cloneNode(false);
+        tail.appendChild(list);
+        while (longest.children.length > 2 && over(card)) {
+          list.insertBefore(longest.lastElementChild, list.firstChild);
+        }
+        if (!list.children.length) { tail.parentNode.removeChild(tail); break; }
+      }
+    });
+  }
+  splitTallCards();
+
   /* anything that changes a station's height (an opened role, a chosen tab, a placed
      fragment) re-runs the fit, so the composition always stays inside the frame */
   var refitTimer = null;
@@ -741,6 +785,27 @@
      bleeding under the guide. Measured, not hand-nudged, so it holds at any height. */
   var stationInners = Array.prototype.slice.call(document.querySelectorAll('.station-inner'));
 
+  /* how far the deepest piece of real content reaches, measured from the top of
+     the content box. Cards nest, and a nested card can overflow its own wrapper,
+     so this walks everything that is actually laid out rather than trusting one
+     element's height. */
+  function contentSpan(el, padTop, padBottom) {
+    var box = el.getBoundingClientRect();
+    var top = box.top + padTop;
+    var limit = box.top + el.offsetHeight - padBottom;
+    var deepest = top;
+    var nodes = el.querySelectorAll('*');
+    for (var i = 0; i < nodes.length; i++) {
+      var n = nodes[i];
+      if (n.tagName === 'AUDIO' || (n.classList && n.classList.contains('sound'))) continue;
+      var r = n.getBoundingClientRect();
+      if (!r.height || !r.width) continue;
+      if (getComputedStyle(n).position === 'fixed') continue;
+      if (r.bottom > deepest) deepest = r.bottom;
+    }
+    return { top: top, limit: limit, h: deepest - top };
+  }
+
   function fitStations() {
     var narrow = window.innerWidth <= 820;
     stationInners.forEach(function (el) {
@@ -751,22 +816,16 @@
       var cs = getComputedStyle(el);
       var padTop = parseFloat(cs.paddingTop || 0);
       var padBottom = parseFloat(cs.paddingBottom || 0);
-      var avail = el.offsetHeight - padTop - padBottom;
-      var kids = Array.prototype.slice.call(el.children);
-      if (!kids.length || !(avail > 0)) return;
-      var contentH = 0;
-      kids.forEach(function (k) {
-        var m = getComputedStyle(k);
-        contentH += k.offsetHeight + parseFloat(m.marginTop || 0) + parseFloat(m.marginBottom || 0);
-      });
-      /* a card can overflow its own wrapper, so the wrapper's own overflow counts too */
-      contentH = Math.max(contentH, el.scrollHeight - padTop - padBottom);
-      if (contentH > avail + 2) {
+      if (!(el.offsetHeight - padTop - padBottom > 0)) return;
+      var m = contentSpan(el, padTop, padBottom);
+      if (m.h > (m.limit - m.top) + 2) {
         el.style.setProperty('--fit-top', padTop + 'px');
-        /* a scaled station is laid out from its top edge, not centred on an
-           overflowing box, so nothing is pushed above the frame */
+        /* a scaled station lays out from its top edge, so nothing is pushed above
+           the frame; measure once more after that change and scale to fit */
         el.classList.add('scaled');
-        el.style.setProperty('--fit', Math.max(0.5, avail / contentH).toFixed(3));
+        var m2 = contentSpan(el, padTop, padBottom);
+        var s = (m2.limit - m2.top) / (m2.h || 1);
+        el.style.setProperty('--fit', Math.max(0.62, s).toFixed(3));
       }
     });
   }
