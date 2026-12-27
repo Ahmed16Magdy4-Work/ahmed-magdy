@@ -1037,27 +1037,30 @@ h3, .path-title, .cv-role-head { color: var(--c-headline); }
 
 /* the band is opaque behind the guide so nothing reads through it, with a fade above
    so a line dims out instead of being sliced at a hard edge */
-@media (max-width: 820px) {
-  .walker {
-    background: linear-gradient(to top, rgba(11,52,48,.99) 0 62%, rgba(11,52,48,.96) 74%, rgba(11,52,48,.62) 88%, rgba(11,52,48,0) 100%);
-  }
-}
 
-/* phones: content scrolls in its own region that ends at the band's top edge, so no
-   line of text can pass under the guide and no card can run behind it */
+/* ================= phones: no band, no overlay =================
+   The guide and its line live inside each station, at the end of it, so there is no
+   fixed edge for a line of text to cross and nothing to cover a glyph. */
 @media (max-width: 820px) {
-  html, body { height: 100%; overflow: hidden; }
-  main {
-    position: fixed; left: 0; right: 0; top: 0; bottom: 152px;
-    overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch;
-    overscroll-behavior: contain;
+  .walker { display: none !important; }
+  .station-guide {
+    display: flex; align-items: flex-end; gap: 12px;
+    margin: 24px 0 4px;
   }
-  /* the last lines dim out before the container's edge, so no glyph is ever cut */
-  main {
-    -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 56px), rgba(0,0,0,0) 100%);
-    mask-image: linear-gradient(to bottom, #000 calc(100% - 56px), rgba(0,0,0,0) 100%);
+  .guide-mini { flex: none; width: 46px; height: 52px; display: block; }
+  .guide-mini svg { width: 100%; height: 100%; display: block; overflow: hidden; }
+  .guide-mini .eye, .guide-mini .wheel, .guide-mini .antenna-ball { animation: none; }
+  .station-guide .station-caption { margin: 0; flex: 1 1 auto; max-width: none; }
+  /* the band's reserved space goes away with the band */
+  .station-inner, .scene-sticky { padding-bottom: 72px; }
+  #cv .station-inner { padding-bottom: 96px; }
+  /* the sound control moves into the header, where the rest of the chrome lives */
+  .top .sound {
+    position: static; margin: 0 10px 0 auto; height: 30px; width: 30px;
+    padding: 0; justify-content: center; border-radius: 999px;
+    background: rgba(255,246,236,.16); border-color: rgba(255,246,236,.34); color: var(--cream);
   }
-  .walker {
-    background: linear-gradient(to top, rgba(11,52,48,.99) 0 70%, rgba(11,52,48,.97) 88%, rgba(11,52,48,.9) 100%);
-  }
+  .top .sound.on { background: var(--sea); border-color: transparent; color: #fff8ee; }
+  .top .sound svg { width: 15px; height: 15px; }
+  .top .hire { margin-left: 0; }
 }
