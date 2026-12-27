@@ -807,3 +807,53 @@ a { color: inherit; }
   .frag.placed { background: var(--red); color: #fff4ec; box-shadow: 0 12px 24px -16px rgba(6,42,39,.9); }
   .frag.placed::after { content: ' \2713'; }
 }
+
+
+/* ================= a tap has to answer back =================
+   Anything that reveals something on tap now says so before the tap (hover, ring,
+   plus sign) and answers after it: the revealed block comes into view and pulses. */
+@keyframes focusFlash {
+  0%   { box-shadow: 0 0 0 0 rgba(215,67,42,.5); }
+  28%  { box-shadow: 0 0 0 7px rgba(215,67,42,.22); }
+  100% { box-shadow: 0 0 0 0 rgba(215,67,42,0); }
+}
+.focus-flash {
+  animation: focusFlash 1.5s ease-out;
+  border-radius: 10px;
+}
+.flow-detail.focus-flash, .step-detail.focus-flash, .path-more.focus-flash, .tab-panel.focus-flash {
+  background-color: rgba(215,67,42,.06);
+}
+
+/* before the tap: these look pressable */
+.path-row { transition: background .22s ease, transform .22s ease; }
+.path-row:hover { background: rgba(43,20,3,.045); border-radius: 10px; }
+.path-row:hover .path-toggle { color: var(--red); }
+.path-row.open .path-toggle { transform: none; }
+.path-toggle {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 20px; height: 20px; border-radius: 999px; border: 1px solid rgba(43,20,3,.28);
+  font-size: 13px; line-height: 1; color: var(--ink-2); transition: all .2s ease;
+}
+.path-row:hover .path-toggle { border-color: var(--red); background: var(--red); color: #fff4ec; }
+
+.node { border-radius: 10px; }
+.node:hover .node-dot { border-color: var(--red); transform: scale(1.18); }
+.node:hover .node-name { color: var(--ink); }
+.step:hover { border-color: var(--ink); color: var(--ink); }
+.tab:hover { border-color: var(--ink); color: var(--ink); }
+.frag:hover { box-shadow: 0 20px 34px -18px rgba(6,42,39,.9), 0 0 0 1px rgba(215,67,42,.25) inset; }
+.frag:not(.placed) { outline: 1px dashed rgba(43,20,3,.22); outline-offset: 2px; }
+.frag.placed { outline: 0; }
+
+@media (max-width: 820px) {
+  .path-row:hover { background: none; }
+  .path-toggle { width: 24px; height: 24px; font-size: 15px; }
+}
+
+
+/* phones: no nested scrolling inside a card, and nothing clipped at its edge */
+@media (max-width: 820px) {
+  #route .panel { max-height: none; overflow: visible; }
+  .panel { overflow: visible; }
+}

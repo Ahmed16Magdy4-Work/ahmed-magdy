@@ -10,6 +10,25 @@
   var clamp = function (v, a, b) { return Math.max(a, Math.min(b, v)); };
   var lerp = function (a, b, t) { return a + (b - a) * t; };
 
+  /* ---------------- reveal focus ----------------
+     When a tap reveals something, the revealed thing has to become the thing you are
+     looking at: it comes into view, and it pulses once so the change cannot be missed. */
+  function focusRevealed(el) {
+    if (!el) return;
+    var r = el.getBoundingClientRect();
+    var topBand = 88;
+    var bottomBand = window.innerHeight - (narrow ? 170 : 150);
+    if (r.top < topBand || r.bottom > bottomBand) {
+      var target = window.scrollY + r.top - Math.max(96, (window.innerHeight - Math.min(r.height, bottomBand - topBand)) / 2);
+      window.scrollTo({ top: Math.max(0, target), behavior: reduce ? 'auto' : 'smooth' });
+    }
+    el.classList.remove('focus-flash');
+    void el.offsetWidth;
+    el.classList.add('focus-flash');
+    clearTimeout(el._flashTimer);
+    el._flashTimer = setTimeout(function () { el.classList.remove('focus-flash'); }, 1600);
+  }
+
   /* ---------------- data (his words) ---------------- */
   var stages = [
     ['Create', 'A task is created with its owner, its flow, and its dependencies.'],
@@ -82,7 +101,7 @@
     b.setAttribute('role', 'tab');
     b.setAttribute('aria-selected', i === 0 ? 'true' : 'false');
     b.innerHTML = '<span class="node-dot"></span><span class="node-name">' + s[0] + '</span>';
-    b.addEventListener('click', function () { flowTapped = true; setStage(i); });
+    b.addEventListener('click', function () { flowTapped = true; setStage(i); focusRevealed(flowDetail); });
     flowNodes.appendChild(b);
   });
 
@@ -130,7 +149,7 @@
     b.className = 'step' + (i === 0 ? ' on' : '');
     b.setAttribute('role', 'tab');
     b.textContent = s[0];
-    b.addEventListener('click', function () { setStep(i); });
+    b.addEventListener('click', function () { setStep(i); focusRevealed(stepDetail); });
     stepWrap.appendChild(b);
   });
 
@@ -173,6 +192,14 @@
     function toggle() {
       var open = li.classList.toggle('open');
       li.setAttribute('aria-expanded', open ? 'true' : 'false');
+      li.querySelector('.path-toggle').textContent = open ? '\u2212' : '+';
+      if (open) {
+        focusRevealed(li.querySelector('.path-more'));
+        /* the detail grows as it opens, so settle it into view once it has */
+        setTimeout(function () {
+          if (li.classList.contains('open')) focusRevealed(li.querySelector('.path-more'));
+        }, 360);
+      }
     }
     li.addEventListener('click', toggle);
     li.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); } });
@@ -192,6 +219,7 @@
       Array.prototype.forEach.call(tabsEl.children, function (n) { n.classList.remove('on'); });
       b.classList.add('on');
       renderSkills(i);
+      focusRevealed(panelEl);
     });
     tabsEl.appendChild(b);
   });
@@ -568,8 +596,13 @@
     });
   }
 
+  var scatterNote = document.querySelector('#problem .scene-note');
   frags.forEach(function (f) {
-    f.addEventListener('click', function () { f.classList.toggle('placed'); });
+    f.addEventListener('click', function () {
+      var placed = f.classList.toggle('placed');
+      if (placed) focusRevealed(f);
+      if (scatterNote && frags.every(function (x) { return x.classList.contains('placed'); })) focusRevealed(scatterNote);
+    });
   });
 
   if (simple) {
