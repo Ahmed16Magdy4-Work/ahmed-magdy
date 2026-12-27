@@ -539,11 +539,10 @@
       if (!reduce) {
         paintAssemble();
         paintSwap();
-  paintFigures();
+        paintFigures();
       }
       paintLoop();
       if (!reduce) paintFlow();
-      if (!reduce) paintFigures();
       ticking = false;
     });
   }
@@ -604,6 +603,45 @@
 
   var devY = /[?&]y=(\d+)/.exec(location.search);
   if (devY) { document.documentElement.style.scrollBehavior = 'auto'; window.scrollTo(0, parseInt(devY[1], 10)); paintChrome(); paintAssemble(); paintSwap(); paintLoop(); setTimeout(function(){ document.title = 'Y=' + window.scrollY + ' H=' + document.documentElement.scrollHeight + ' VH=' + window.innerHeight; }, 300); }
+
+  /* ---------------- station fit ----------------
+     A station has to fit the frame above the guide's band. When its composition is
+     taller than the space it has, the whole inner scales down a notch instead of
+     bleeding under the guide. Measured, not hand-nudged, so it holds at any height. */
+  var stationInners = Array.prototype.slice.call(document.querySelectorAll('.station-inner'));
+
+  function fitStations() {
+    var narrow = window.innerWidth <= 820;
+    stationInners.forEach(function (el) {
+      el.style.removeProperty('--fit');
+      el.style.removeProperty('--fit-top');
+      if (narrow) return;
+      var cs = getComputedStyle(el);
+      var padTop = parseFloat(cs.paddingTop || 0);
+      var padBottom = parseFloat(cs.paddingBottom || 0);
+      var avail = el.offsetHeight - padTop - padBottom;
+      var kids = Array.prototype.slice.call(el.children);
+      if (!kids.length || !(avail > 0)) return;
+      var contentH = 0;
+      kids.forEach(function (k) {
+        var m = getComputedStyle(k);
+        contentH += k.offsetHeight + parseFloat(m.marginTop || 0) + parseFloat(m.marginBottom || 0);
+      });
+      if (contentH > avail + 2) {
+        el.style.setProperty('--fit-top', padTop + 'px');
+        el.style.setProperty('--fit', Math.max(0.78, avail / contentH).toFixed(3));
+      }
+    });
+  }
+
+  fitStations();
+  if (document.fonts && document.fonts.ready) { document.fonts.ready.then(fitStations); }
+  var fitTimer = null;
+  window.addEventListener('resize', function () {
+    clearTimeout(fitTimer);
+    fitTimer = setTimeout(fitStations, 140);
+  });
+  window.addEventListener('orientationchange', function () { setTimeout(fitStations, 200); });
 
   /* ---------------- CV drawer ---------------- */
   var drawer = document.getElementById('drawer');

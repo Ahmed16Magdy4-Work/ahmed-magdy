@@ -655,6 +655,11 @@ a { color: inherit; }
   .station .meta { font-size: 11px; }
 }
 
+/* the fit rule: a station scales its composition instead of running under the guide */
+/* origin at the top: a station anchors to its first line, so scaling it down must not
+   pull the top down with it and push the last line under the guide */
+.station-inner { transform: scale(var(--fit, 1)); transform-origin: center var(--fit-top, 0px); }
+
 /* short viewports: the guide's bubble moves beside him so it never sits on the panel */
 @media (max-height: 820px) and (min-width: 821px) {
   .bubble {
