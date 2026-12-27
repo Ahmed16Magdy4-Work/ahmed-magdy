@@ -101,7 +101,7 @@
     b.setAttribute('role', 'tab');
     b.setAttribute('aria-selected', i === 0 ? 'true' : 'false');
     b.innerHTML = '<span class="node-dot"></span><span class="node-name">' + s[0] + '</span>';
-    b.addEventListener('click', function () { flowTapped = true; setStage(i); focusRevealed(flowDetail); });
+    b.addEventListener('click', function () { flowTapped = true; setStage(i); focusRevealed(flowDetail); refit(); });
     flowNodes.appendChild(b);
   });
 
@@ -149,7 +149,7 @@
     b.className = 'step' + (i === 0 ? ' on' : '');
     b.setAttribute('role', 'tab');
     b.textContent = s[0];
-    b.addEventListener('click', function () { setStep(i); focusRevealed(stepDetail); });
+    b.addEventListener('click', function () { setStep(i); focusRevealed(stepDetail); refit(); });
     stepWrap.appendChild(b);
   });
 
@@ -193,6 +193,7 @@
       var open = li.classList.toggle('open');
       li.setAttribute('aria-expanded', open ? 'true' : 'false');
       li.querySelector('.path-toggle').textContent = open ? '\u2212' : '+';
+      refit();
       if (open) {
         focusRevealed(li.querySelector('.path-more'));
         /* the detail grows as it opens, so settle it into view once it has */
@@ -220,6 +221,7 @@
       b.classList.add('on');
       renderSkills(i);
       focusRevealed(panelEl);
+      refit();
     });
     tabsEl.appendChild(b);
   });
@@ -412,6 +414,15 @@
     route: 'The path here', cv: 'CV and contact'
   };
   var stationOrder = ['open', 'problem', 'system', 'automation', 'publishing', 'numbers', 'person', 'route', 'cv'];
+
+  /* anything that changes a station's height (an opened role, a chosen tab, a placed
+     fragment) re-runs the fit, so the composition always stays inside the frame */
+  var refitTimer = null;
+  function refit() {
+    clearTimeout(refitTimer);
+    refitTimer = setTimeout(function () { fitStations(); }, 120);
+    setTimeout(function () { fitStations(); }, 460);
+  }
   var stNum = document.getElementById('stNum');
   var stName = document.getElementById('stName');
   var topEl = document.querySelector('.top');
@@ -651,7 +662,7 @@
   frags.forEach(function (f) {
     f.addEventListener('click', function () {
       var placed = f.classList.toggle('placed');
-      if (placed) focusRevealed(f);
+      if (placed) { focusRevealed(f); refit(); }
       if (scatterNote && frags.every(function (x) { return x.classList.contains('placed'); })) focusRevealed(scatterNote);
     });
   });
@@ -720,6 +731,7 @@
     stationInners.forEach(function (el) {
       el.style.removeProperty('--fit');
       el.style.removeProperty('--fit-top');
+      el.classList.remove('scaled');
       if (narrow) return;
       var cs = getComputedStyle(el);
       var padTop = parseFloat(cs.paddingTop || 0);
@@ -734,7 +746,10 @@
       });
       if (contentH > avail + 2) {
         el.style.setProperty('--fit-top', padTop + 'px');
-        el.style.setProperty('--fit', Math.max(0.78, avail / contentH).toFixed(3));
+        /* a scaled station is laid out from its top edge, not centred on an
+           overflowing box, so nothing is pushed above the frame */
+        el.classList.add('scaled');
+        el.style.setProperty('--fit', Math.max(0.74, avail / contentH).toFixed(3));
       }
     });
   }
