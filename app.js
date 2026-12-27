@@ -235,6 +235,29 @@
     });
   }, { threshold: 0.3 });
   figObserver.observe(figures);
+  if (figures) {
+    figures.addEventListener('click', function () {
+      if (reduce) return;
+      Array.prototype.forEach.call(figures.querySelectorAll('.figure-num'), function (n, i) {
+        if (n.hasAttribute('data-static')) return;
+        var to = parseFloat(n.getAttribute('data-to'));
+        var pre = n.getAttribute('data-prefix') || '';
+        var suf = n.getAttribute('data-suffix') || '';
+        var finalText = n.textContent.replace(/[0-9]/g, '') ? n.textContent : n.textContent;
+        var target = pre + to + suf;
+        var start = performance.now() + i * 60, dur = 900;
+        function tick(now) {
+          var t = clamp((now - start) / dur, 0, 1);
+          var eased = 1 - Math.pow(1 - t, 3);
+          n.textContent = pre + Math.round(to * eased) + suf;
+          if (t < 1) requestAnimationFrame(tick); else n.textContent = target;
+        }
+        n.textContent = pre + '0' + suf;
+        requestAnimationFrame(tick);
+      });
+      react();
+    });
+  }
 
   /* ---------------- scroll scenes ---------------- */
   var progressEl = document.getElementById('progress');
@@ -284,18 +307,19 @@
     bubble.classList.add('show');
     clearTimeout(bubbleTimer);
     bubbleTimer = setTimeout(function () { bubble.classList.remove('show'); }, 4200);
+    paintWalker();
   }
 
   function paintWalker() {
     var max = document.documentElement.scrollHeight - window.innerHeight;
     var p = max > 0 ? clamp(window.scrollY / max, 0, 1) : 0;
     var w = walkerBody.offsetWidth || 84;
-    var travel = window.innerWidth - w - 32;
-    var x = p * travel;
+    var travel = window.innerWidth - w - 56;
+    var x = 24 + p * travel;
     walkerBody.style.transform = 'translateX(' + x.toFixed(1) + 'px)';
     if (bubble) {
       var cx = x + w / 2;
-      var bw = bubble.offsetWidth || 210;
+      var bw = bubble.offsetWidth || 240;
       var shift = 0;
       if (cx - bw / 2 < 14) shift = 14 - (cx - bw / 2);
       else if (cx + bw / 2 > window.innerWidth - 14) shift = (window.innerWidth - 14) - (cx + bw / 2);
@@ -376,9 +400,25 @@
     loopStepEls.forEach(function (s, i) { s.classList.toggle('on', i < lit); });
   }
 
+  var stationEls = Array.prototype.slice.call(document.querySelectorAll('.station, .scene'));
   function paintChrome() {
     var max = document.documentElement.scrollHeight - window.innerHeight;
     progressEl.style.width = (max > 0 ? (window.scrollY / max) * 100 : 0) + '%';
+    document.documentElement.style.setProperty('--sy', String(Math.round(window.scrollY)));
+    if (!reduce) {
+      stationEls.forEach(function (el) {
+        var r = el.getBoundingClientRect();
+        var hold = Math.max(1, r.height - window.innerHeight);
+        var p = clamp(-r.top / hold, 0, 1);
+        var out = clamp((p - 0.72) / 0.28, 0, 1);
+        var inner = el.querySelector('.station-inner, .scene-sticky');
+        if (!inner) return;
+        var wrap = inner.querySelector('.wrap') || inner.firstElementChild;
+        if (!wrap) return;
+        wrap.style.opacity = (1 - out * 0.92).toFixed(3);
+        wrap.style.transform = 'translate3d(0,' + (-out * 46).toFixed(1) + 'px,0)';
+      });
+    }
     if (!reduce) {
       var y = Math.min(window.scrollY, window.innerHeight);
       var t = clamp(y / (window.innerHeight * 0.9), 0, 1);
@@ -403,6 +443,10 @@
     });
   }
 
+  frags.forEach(function (f) {
+    f.addEventListener('click', function () { f.classList.toggle('placed'); });
+  });
+
   if (reduce) {
     frags.forEach(function (f, i) {
       var col = i % 2, row = Math.floor(i / 2);
@@ -421,6 +465,19 @@
     walkTimer = setTimeout(function () { walkerEl.classList.remove('walking'); }, 260);
     onScroll();
   }, { passive: true });
+  var reactTimer = null;
+  function react() {
+    if (reduce) return;
+    walkerEl.classList.add('react');
+    clearTimeout(reactTimer);
+    reactTimer = setTimeout(function () { walkerEl.classList.remove('react'); }, 720);
+  }
+  document.addEventListener('click', function (e) {
+    var t = e.target;
+    if (!t || !t.closest) return;
+    if (t.closest('.node, .step, .tabs button, .btn, .frag, .figure, .path li')) react();
+  }, true);
+
   var startBtn = document.getElementById('startRoute');
   if (startBtn) {
     startBtn.addEventListener('click', function () {

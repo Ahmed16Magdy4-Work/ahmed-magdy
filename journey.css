@@ -460,3 +460,31 @@ a { color: inherit; }
   pointer-events: none;
 }
 .station .wrap > .meta { color: rgba(254,226,202,.88); }
+
+/* ============ round 2: depth, life, reaction ============ */
+/* parallax: the place moves under the page */
+.world-hill { transform: translate3d(0, calc(var(--sy, 0) * -0.055px), 0); will-change: transform; }
+.world-hill.b { transform: translate3d(0, calc(var(--sy, 0) * -0.09px), 0); }
+.world-waves { transform: translate3d(0, calc(var(--sy, 0) * -0.16px), 0); will-change: transform; }
+.world-sun { animation: sunPulse 11s ease-in-out infinite; }
+@keyframes sunPulse { 0%, 100% { filter: blur(1px) brightness(1); } 50% { filter: blur(3px) brightness(1.08); } }
+.world-waves svg { animation: drift 17s ease-in-out infinite; }
+@keyframes drift { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(-14px); } }
+
+/* the character breathes when nobody is scrolling, and hops when you touch something */
+.walker:not(.walking) .walker-body { animation: breathe 4.2s ease-in-out infinite; }
+@keyframes breathe { 0%, 100% { transform: translateY(0) scaleY(1); } 50% { transform: translateY(-1px) scaleY(1.012); } }
+.walker.react .walker-body { animation: hop .34s ease-in-out 2; }
+@keyframes hop { 0%, 100% { transform: translateY(0); } 45% { transform: translateY(-7px); } }
+.walker.react .antenna-ball { animation: bob .18s ease-in-out infinite alternate; }
+
+/* stations assemble and dissolve in place instead of sliding as blocks */
+.station-inner > .wrap, .scene-sticky > .wrap {
+  transition: opacity .18s linear, transform .18s linear;
+  will-change: opacity, transform;
+}
+@media (prefers-reduced-motion: reduce) {
+  .station-inner > .wrap, .scene-sticky > .wrap { transition: none; }
+  .world-hill, .world-waves, .world-sky { transform: none; }
+  .world-sun, .world-waves svg, .walker:not(.walking) .walker-body { animation: none; }
+}
