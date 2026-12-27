@@ -871,3 +871,7 @@ a { color: inherit; }
     -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px);
   }
 }
+
+
+/* the guide can never paint outside its own box, so it can never reach a line of text */
+.walker-body svg { overflow: hidden; }
