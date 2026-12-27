@@ -539,12 +539,21 @@
   var walkRaf = null;
   var lastScrollAt = 0;
 
+  /* the caption owns the left end of the band, so the guide's lane starts after it
+     and the two can never stand on each other */
+  function captionLane() {
+    if (narrow || !bubble) return 0;
+    var bw = bubble.getBoundingClientRect().width || 0;
+    return bw ? bw + 44 : 0;
+  }
+
   function walkTarget() {
     var w = walkerBody.offsetWidth || 84;
-    var travel = Math.max(0, window.innerWidth - w - 56);
+    var lane = captionLane();
+    var travel = Math.max(0, window.innerWidth - w - 56 - lane);
     var idx = stationOrder.indexOf(currentSection);
     if (idx < 0) idx = 0;
-    return 24 + WALK_ANCHORS[idx] * travel;
+    return 24 + lane + WALK_ANCHORS[idx] * travel;
   }
 
   function walkStep() {
