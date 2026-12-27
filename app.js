@@ -478,6 +478,8 @@
     var shift = Math.max(0, figuresTrack.scrollWidth - figuresWin.clientWidth);
     var t = clamp((p - 0.10) / 0.55, 0, 1);
     figuresTrack.style.transform = 'translateX(' + (-shift * t).toFixed(1) + 'px)';
+    figuresWin.classList.toggle('at-start', t <= 0.02);
+    figuresWin.classList.toggle('at-end', t >= 0.985);
   }
 
   function paintSwap() {
