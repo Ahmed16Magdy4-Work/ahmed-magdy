@@ -67,6 +67,8 @@
   var flowEl = document.getElementById('flow');
   var flowNodes = document.getElementById('flowNodes');
   var flowDetail = document.getElementById('flowDetail');
+  var flowFill = document.getElementById('flowFill');
+  var flowLen = 0, flowTapped = false;
   var activeStage = 0;
 
   stages.forEach(function (s, i) {
@@ -76,9 +78,27 @@
     b.setAttribute('role', 'tab');
     b.setAttribute('aria-selected', i === 0 ? 'true' : 'false');
     b.innerHTML = '<span class="node-dot"></span><span class="node-name">' + s[0] + '</span>';
-    b.addEventListener('click', function () { setStage(i); });
+    b.addEventListener('click', function () { flowTapped = true; setStage(i); });
     flowNodes.appendChild(b);
   });
+
+  if (flowFill && flowFill.getTotalLength) {
+    flowLen = flowFill.getTotalLength();
+    flowFill.style.strokeDasharray = flowLen + ' ' + flowLen;
+    flowFill.style.strokeDashoffset = flowLen;
+  }
+
+  function paintFlow() {
+    var el = document.getElementById('system');
+    if (!el || !flowLen) return;
+    var r = el.getBoundingClientRect();
+    var hold = Math.max(1, r.height - window.innerHeight);
+    var p = clamp(-r.top / hold, 0, 1);
+    flowFill.style.strokeDashoffset = (flowLen * (1 - clamp(p * 1.15, 0, 1))).toFixed(1);
+    if (flowTapped) return;
+    var idx = Math.min(stages.length - 1, Math.floor(clamp(p * 1.1, 0, 0.999) * stages.length));
+    if (idx !== activeStage) setStage(idx);
+  }
 
   function setStage(i) {
     activeStage = i;
@@ -218,17 +238,7 @@
       if (!e.isIntersecting || drawn) return;
       drawn = true;
       flowEl.classList.add('drawn');
-      if (reduce) return;
-      var nodes = flowNodes.children;
-      for (var i = 0; i < nodes.length; i++) {
-        (function (idx) {
-          setTimeout(function () {
-            Array.prototype.forEach.call(nodes, function (n, j) { n.classList.toggle('on', j === idx); });
-            flowDetail.textContent = stages[idx][1];
-          }, 260 * idx);
-        })(i);
-      }
-      setTimeout(function () { setStage(0); }, 260 * nodes.length + 200);
+      paintFlow();
     });
   }, { threshold: 0.4 });
   flowObserver.observe(flowEl);
@@ -517,6 +527,7 @@
         paintSwap();
       }
       paintLoop();
+      if (!reduce) paintFlow();
       ticking = false;
     });
   }

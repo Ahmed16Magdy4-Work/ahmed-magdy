@@ -602,3 +602,7 @@ a { color: inherit; }
 
 /* the guide's bubble must not sit on top of the closing note */
 #cv .station-inner { padding-bottom: calc(var(--walker-h, 150px) + 86px); }
+
+/* the flow line draws itself as you scroll through the station */
+.flow-fill { stroke: var(--red); opacity: .85; transition: stroke-dashoffset .12s linear; }
+@media (prefers-reduced-motion: reduce) { .flow-fill { stroke-dashoffset: 0 !important; } }
