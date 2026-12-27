@@ -308,6 +308,48 @@
     clearTimeout(bubbleTimer);
     bubbleTimer = setTimeout(function () { bubble.classList.remove('show'); }, 4200);
     paintWalker();
+    kickWalker();
+  }
+
+  var WALK_ANCHORS = [0.04, 0.62, 0.26, 0.70, 0.30, 0.60, 0.28, 0.64, 0.30];
+  var walkX = 24;
+  var walkRaf = null;
+  var lastScrollAt = 0;
+
+  function walkTarget() {
+    var w = walkerBody.offsetWidth || 84;
+    var travel = Math.max(0, window.innerWidth - w - 56);
+    var idx = stationOrder.indexOf(currentSection);
+    if (idx < 0) idx = 0;
+    return 24 + WALK_ANCHORS[idx] * travel;
+  }
+
+  function walkStep() {
+    var target = walkTarget();
+    var d = target - walkX;
+    walkX += d * 0.11;
+    if (Math.abs(d) < 0.6) walkX = target;
+    walkerBody.style.left = walkX.toFixed(1) + 'px';
+    walkerEl.classList.toggle('flip', walkX > window.innerWidth / 2 - 42);
+    var moving = Math.abs(target - walkX) > 0.8;
+    var wheeling = Date.now() - lastScrollAt < 260;
+    walkerEl.classList.toggle('walking', moving || wheeling);
+    if (moving || wheeling) {
+      walkRaf = requestAnimationFrame(walkStep);
+    } else {
+      walkRaf = null;
+    }
+  }
+
+  function kickWalker() {
+    if (reduce) {
+      walkX = walkTarget();
+      walkerBody.style.left = walkX.toFixed(1) + 'px';
+      walkerEl.classList.toggle('flip', walkX > window.innerWidth / 2 - 42);
+      paintWalker();
+      return;
+    }
+    if (!walkRaf) walkRaf = requestAnimationFrame(walkStep);
   }
 
   function paintWalker() {
@@ -315,8 +357,8 @@
     var p = max > 0 ? clamp(window.scrollY / max, 0, 1) : 0;
     var w = walkerBody.offsetWidth || 84;
     var travel = window.innerWidth - w - 56;
-    var x = 24 + p * travel;
-    walkerBody.style.transform = 'translateX(' + x.toFixed(1) + 'px)';
+    var x = walkX;
+    walkerBody.style.left = x.toFixed(1) + 'px';
     if (bubble) {
       var cx = x + w / 2;
       var bw = bubble.offsetWidth || 240;
@@ -366,7 +408,8 @@
       var ty = (0.16 + row * 0.19) * h - h / 2;
       var sx = scatterX[i] * w;
       var sy = scatterY[i] * h;
-      var t = clamp((p - i * 0.045) / 0.62, 0, 1);
+      var placed = f.classList.contains('placed');
+      var t = placed ? 1 : clamp((p - i * 0.045) / 0.62, 0, 1);
       var eased = 1 - Math.pow(1 - t, 3);
       var x = lerp(sx, tx, eased);
       var y = lerp(sy, ty, eased);
@@ -460,9 +503,9 @@
   }
 
   window.addEventListener('scroll', function () {
+    lastScrollAt = Date.now();
     walkerEl.classList.add('walking');
-    clearTimeout(walkTimer);
-    walkTimer = setTimeout(function () { walkerEl.classList.remove('walking'); }, 260);
+    kickWalker();
     onScroll();
   }, { passive: true });
   var reactTimer = null;
@@ -487,8 +530,10 @@
   }
 
   window.addEventListener('resize', onScroll);
+  walkX = walkTarget();
   paintChrome();
   paintWalker();
+  kickWalker();
   setTimeout(function () { bubble.classList.add('show'); }, 900);
   setTimeout(function () { bubble.classList.remove('show'); }, 5200);
   paintAssemble();

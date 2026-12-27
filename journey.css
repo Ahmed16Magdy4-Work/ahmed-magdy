@@ -488,3 +488,10 @@ a { color: inherit; }
   .world-hill, .world-waves, .world-sky { transform: none; }
   .world-sun, .world-waves svg, .walker:not(.walking) .walker-body { animation: none; }
 }
+
+/* the character turns toward the content when it stands on the far side */
+.walker.flip .walker-body svg { transform: scaleX(-1); }
+/* fragments you can place yourself */
+.frag { cursor: pointer; }
+.frag.placed { box-shadow: 0 0 0 1px rgba(215,67,42,.35) inset; }
+.scene-hint { margin-top: 6px; color: rgba(254,226,202,.55); font-size: 11.5px; letter-spacing: .04em; }
