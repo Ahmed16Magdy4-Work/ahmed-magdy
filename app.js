@@ -593,6 +593,14 @@
     figuresTrack.style.transform = 'translateX(' + (-shift * t).toFixed(1) + 'px)';
     figuresWin.classList.toggle('at-start', t <= 0.02);
     figuresWin.classList.toggle('at-end', t >= 0.985);
+    /* a figure whose glyphs would be sliced by the window edge shows no text at all:
+       it fades in only once it is whole, so no letter is ever cut in half */
+    var wr = figuresWin.getBoundingClientRect();
+    Array.prototype.forEach.call(figuresTrack.children, function (f) {
+      var r = f.getBoundingClientRect();
+      var whole = r.left >= wr.left - 1 && r.right <= wr.right + 1;
+      f.style.opacity = whole ? '' : '0';
+    });
   }
 
   function paintSwap() {

@@ -694,7 +694,7 @@ a { color: inherit; }
 /* the numbers station: a strip of figures that travels as you scroll */
 .figures-window { overflow: hidden; margin: 30px 0 0; }
 .figures { display: flex; margin: 0; gap: 0; will-change: transform; }
-.figure { flex: 0 0 clamp(250px, 26vw, 330px); border-top: 1px solid var(--line-cream); padding: 18px 30px 12px 0; display: flex; flex-direction: column; gap: 8px; }
+.figure { flex: 0 0 clamp(250px, 26vw, 330px); border-top: 1px solid var(--line-cream); padding: 18px 30px 12px 0; display: flex; flex-direction: column; gap: 8px; transition: opacity .18s ease; }
 .figure-i { font-size: 10px; letter-spacing: .2em; color: rgba(254,226,202,.45); margin-bottom: 4px; font-variant-numeric: tabular-nums; }
 @media (max-width: 820px) {
   .figures { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); transform: none !important; }
@@ -978,4 +978,11 @@ h3, .path-title, .cv-role-head { color: var(--c-headline); }
   }
   .bubble.show { transform: none; }
   .bubble::after { display: none; }
+}
+
+/* phones: the last row of a card keeps real clearance from the caption band,
+   so a card never looks as if the dock has cut it off */
+@media (max-width: 820px) {
+  .station-inner, .scene-sticky { padding-bottom: 202px; }
+  #cv .station-inner { padding-bottom: 220px; }
 }
