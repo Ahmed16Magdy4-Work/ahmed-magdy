@@ -343,17 +343,66 @@
   var bubbleTimer = null;
 
   var sectionLines = {
-    open: ['Meet Ahmed. I will walk you through his work.', 'wave'],
-    problem: ['His production tracking was scattered.', 'walk'],
-    system: ['So he built one system for it.', 'walk'],
-    automation: ['Then he took the repeated steps out.', 'walk'],
-    publishing: ['And turned publishing into a workflow.', 'walk'],
-    numbers: ['The numbers, as he reports them.', 'paper'],
-    person: ['This is how he thinks.', 'walk'],
-    route: ['Every stop taught him something.', 'walk'],
-    cv: ['Want the whole thing? Take his CV.', 'wave']
+    open: ['Meet Ahmed. I will walk you through what he built, and how.', 'wave'],
+    problem: ['It starts with a mess: tasks, owners and progress kept apart.', 'walk'],
+    system: ['So he built one system inside ElKheta: tasks, stages, and who owns what.', 'walk'],
+    automation: ['Then he took the repeated steps out of the workflow.', 'walk'],
+    publishing: ['Next, publishing: preparation, review, publishing, then verification, in one workflow.', 'walk'],
+    numbers: ['These are his own figures, exactly as he reported them.', 'paper'],
+    person: ['How he works: understand, design, build, then prove it in the room.', 'walk'],
+    route: ['Where it started: the roles he held, and the degree behind them.', 'walk'],
+    cv: ['The whole record on paper, plus the CV and how to reach him.', 'wave']
   };
   var currentSection = 'open';
+
+  /* ---------------- narration ----------------
+     The caption is always on screen; the voice is opt-in. A tap on the sound control is
+     the gesture that unlocks audio, and from then on the voice speaks when the visitor
+     taps a station. Nothing plays on load, and nothing plays on scroll. */
+  var soundBtn = document.getElementById('sound');
+  var voiceEl = document.getElementById('voice');
+  var soundOn = false;
+
+  /* one file per station, at the repository root: open.mp3, problem.mp3, ... */
+  function voiceFile(id) { return id + '.mp3'; }
+
+  function speak(id) {
+    if (!soundOn || !voiceEl || !sectionLines[id]) return;
+    var src = voiceFile(id);
+    if (voiceEl.getAttribute('src') !== src) voiceEl.setAttribute('src', src);
+    try { voiceEl.currentTime = 0; } catch (e) {}
+    var p = voiceEl.play();
+    if (p && p.catch) p.catch(function () {});
+  }
+
+  function setSound(on) {
+    soundOn = !!on;
+    if (!soundBtn) return;
+    soundBtn.classList.toggle('on', soundOn);
+    soundBtn.setAttribute('aria-pressed', soundOn ? 'true' : 'false');
+    soundBtn.setAttribute('aria-label', soundOn ? 'Narration is on. Turn it off.' : 'Narration is off. Turn it on.');
+    var lab = soundBtn.querySelector('.sound-label');
+    if (lab) lab.textContent = soundOn ? 'Sound on' : 'Sound off';
+    if (!soundOn && voiceEl) { try { voiceEl.pause(); voiceEl.currentTime = 0; } catch (e) {} }
+  }
+
+  if (soundBtn) {
+    soundBtn.addEventListener('click', function () {
+      setSound(!soundOn);
+      if (soundOn) speak(currentSection);
+    });
+  }
+
+  /* a station tap is the gesture; the voice follows the visitor, never the scroll */
+  document.addEventListener('click', function (e) {
+    if (!soundOn || !e.target || !e.target.closest) return;
+    var a = e.target.closest('a[href^="#"]');
+    if (!a) return;
+    var id = (a.getAttribute('href') || '').slice(1);
+    if (sectionLines[id]) setTimeout(function () { speak(id); }, 80);
+  });
+
+  setSound(false);
 
   var stationNames = {
     open: 'Arrival', problem: 'The problem', system: 'The system', automation: 'The automation',
@@ -381,8 +430,8 @@
     /* the line's width changes with its text, so re-place the guide once it has laid out */
     requestAnimationFrame(function () { requestAnimationFrame(paintWalker); });
     setTimeout(paintWalker, 90);
+    /* the caption is the station's line, not a passing remark: it stays while you are here */
     clearTimeout(bubbleTimer);
-    bubbleTimer = setTimeout(function () { bubble.classList.remove('show'); }, 4200);
     paintWalker();
     kickWalker();
   }
@@ -641,6 +690,7 @@
     startBtn.addEventListener('click', function () {
       var target = document.getElementById('problem');
       if (target) target.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+      if (soundOn) setTimeout(function () { speak('problem'); }, 140);
     });
   }
 
@@ -650,7 +700,6 @@
   paintWalker();
   kickWalker();
   setTimeout(function () { bubble.classList.add('show'); }, 900);
-  setTimeout(function () { bubble.classList.remove('show'); }, 5200);
   paintAssemble();
   paintSwap();
   paintLoop();

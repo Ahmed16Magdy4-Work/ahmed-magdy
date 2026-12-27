@@ -79,6 +79,11 @@
       </g>
     </svg>
   </div>
+  <button class="sound" id="sound" type="button" aria-pressed="false" aria-label="Narration is off. Turn it on.">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path class="spk" d="M4 9.2h3.2L11.6 5v14L7.2 14.8H4z"/><path class="wave" d="M15.6 8.4a5.2 5.2 0 0 1 0 7.2"/><line class="slash" x1="4.6" y1="19.6" x2="19.6" y2="4.6"/></svg>
+    <span class="sound-label">Sound off</span>
+  </button>
+  <audio id="voice" preload="none"></audio>
 </div>
 
 <main>
