@@ -403,6 +403,8 @@
   });
 
   setSound(false);
+  /* the opening caption is written from the same table, so the first station is never stale */
+  if (bubble && sectionLines.open) bubble.textContent = sectionLines.open[0];
 
   var stationNames = {
     open: 'Arrival', problem: 'The problem', system: 'The system', automation: 'The automation',
