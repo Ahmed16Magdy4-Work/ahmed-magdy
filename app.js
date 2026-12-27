@@ -487,9 +487,9 @@
         if (!inner) return;
         var wrap = inner.querySelector('.wrap') || inner.firstElementChild;
         if (!wrap) return;
-        var inP = clamp((0.12 - p) / 0.12, 0, 1);
+        var enter = clamp(r.top / window.innerHeight, 0, 1);
         wrap.style.opacity = (1 - out * 0.92).toFixed(3);
-        wrap.style.transform = 'translate3d(' + ((out * -54) + (inP * 40)).toFixed(1) + 'px,' + (-out * 26).toFixed(1) + 'px,0)';
+        wrap.style.transform = 'translate3d(' + ((out * -54) + (enter * 44)).toFixed(1) + 'px,' + (-out * 26).toFixed(1) + 'px,0)';
       });
     }
     if (!reduce) {
