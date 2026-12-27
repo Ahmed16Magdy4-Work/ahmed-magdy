@@ -278,59 +278,10 @@
   flowObserver.observe(flowEl);
 
   /* ---------------- figures ---------------- */
+  /* the figures are his reported numbers and they are printed once, as text.
+     nothing counts up, abbreviates or rewrites them at any width: whatever
+     the screen size or the moment you look, the same digits are on screen. */
   var figures = document.getElementById('figures');
-  var counted = false;
-  var figObserver = new IntersectionObserver(function (entries) {
-    entries.forEach(function (e) {
-      if (!e.isIntersecting || counted) return;
-      counted = true;
-      var nums = e.target.querySelectorAll('.figure-num');
-      Array.prototype.forEach.call(nums, function (n, i) {
-        if (n.hasAttribute('data-static')) return;
-        var to = parseFloat(n.getAttribute('data-to'));
-        var pre = n.getAttribute('data-prefix') || '';
-        var suf = n.getAttribute('data-suffix') || '';
-        var finalText = n.textContent;
-        if (reduce) return;
-        var start = performance.now() + i * 90;
-        var dur = 1100;
-        function tick(now) {
-          var t = clamp((now - start) / dur, 0, 1);
-          var eased = 1 - Math.pow(1 - t, 3);
-          var val = Math.round(to * eased);
-          n.textContent = pre + val + suf;
-          if (t < 1) requestAnimationFrame(tick);
-          else n.textContent = finalText;
-        }
-        n.textContent = pre + '0' + suf;
-        requestAnimationFrame(tick);
-      });
-    });
-  }, { threshold: 0.3 });
-  figObserver.observe(figures);
-  if (figures) {
-    figures.addEventListener('click', function () {
-      if (reduce) return;
-      Array.prototype.forEach.call(figures.querySelectorAll('.figure-num'), function (n, i) {
-        if (n.hasAttribute('data-static')) return;
-        var to = parseFloat(n.getAttribute('data-to'));
-        var pre = n.getAttribute('data-prefix') || '';
-        var suf = n.getAttribute('data-suffix') || '';
-        var finalText = n.textContent.replace(/[0-9]/g, '') ? n.textContent : n.textContent;
-        var target = pre + to + suf;
-        var start = performance.now() + i * 60, dur = 900;
-        function tick(now) {
-          var t = clamp((now - start) / dur, 0, 1);
-          var eased = 1 - Math.pow(1 - t, 3);
-          n.textContent = pre + Math.round(to * eased) + suf;
-          if (t < 1) requestAnimationFrame(tick); else n.textContent = target;
-        }
-        n.textContent = pre + '0' + suf;
-        requestAnimationFrame(tick);
-      });
-      react();
-    });
-  }
 
   /* ---------------- scroll scenes ---------------- */
   var progressEl = document.getElementById('progress');
