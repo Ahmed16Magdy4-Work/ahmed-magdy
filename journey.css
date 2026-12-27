@@ -913,8 +913,8 @@ a { color: inherit; }
   --t-eyebrow: 10.5px;
   --t-display: clamp(26px, 3vw, 38px);
   --t-lead: 17px;
-  --t-body: 14.5px;
-  --t-caption: 12.5px;
+  --t-body: 15.5px;
+  --t-caption: 13px;
   --t-micro: 11px;
 
   --c-eyebrow: rgba(254, 226, 202, .62);
@@ -940,7 +940,7 @@ a { color: inherit; }
 
 .label, .eyebrow {
   font-size: var(--t-eyebrow);
-  letter-spacing: .18em;
+  letter-spacing: .12em;
   font-weight: 500;
   color: var(--c-eyebrow);
 }
@@ -986,3 +986,9 @@ h3, .path-title, .cv-role-head { color: var(--c-headline); }
   .station-inner, .scene-sticky { padding-bottom: 202px; }
   #cv .station-inner { padding-bottom: 220px; }
 }
+
+/* measured against the reference: its small text sits at 13-14px, its body at
+   15-17px, and its label tracking runs .08-.1em rather than .18em. Ours now
+   matches that rhythm without copying its palette. */
+.list li, .path-line { font-size: var(--t-body); }
+.tiny, .meta, .path-years, .path-org { line-height: 1.5; }
