@@ -717,19 +717,30 @@
     document.documentElement.style.setProperty('--sy', String(Math.round(window.scrollY)));
     if (!simple) {
       stationEls.forEach(function (el) {
-        var r = el.getBoundingClientRect();
-        var hold = Math.max(1, r.height - window.innerHeight);
-        var p = clamp(-r.top / hold, 0, 1);
-        var out = clamp((p - 0.72) / 0.28, 0, 1);
         var inner = el.querySelector('.station-inner, .scene-sticky');
         if (!inner) return;
         var wrap = inner.querySelector('.wrap') || inner.firstElementChild;
         if (!wrap) return;
-        var enter = clamp(r.top / window.innerHeight, 0, 1);
+        /* the fade follows the content's own exit, not the section's bottom edge:
+           a station stays fully readable until its text is genuinely leaving the
+           screen, and dissolves before it can become a sliver, so the next
+           station's content is already arriving as this one goes. */
+        var vh = window.innerHeight;
+        var lastY = wrap.__ty || 0;
+        var wr = wrap.getBoundingClientRect();
+        var cTop = wr.top - lastY;
+        var cBottom = wr.bottom - lastY;
+        var startB = vh * 0.45;
+        var endB = vh * 0.12;
+        var out = clamp((startB - cBottom) / Math.max(1, startB - endB), 0, 1);
+        var enter = clamp((vh - cTop) / (vh * 0.6), 0, 1);
         var drift = Math.min(150, window.innerWidth * 0.11);
-        wrap.style.opacity = (1 - out).toFixed(3);
-        wrap.style.visibility = out > 0.985 ? 'hidden' : 'visible';
-        wrap.style.transform = 'translate3d(' + ((out * -drift) + (enter * drift * 0.78)).toFixed(1) + 'px,' + (-out * 16).toFixed(1) + 'px,0)';
+        var op = Math.min(1 - out, enter);
+        var ty = -out * 16;
+        wrap.__ty = ty;
+        wrap.style.opacity = op.toFixed(3);
+        wrap.style.visibility = op < 0.02 ? 'hidden' : 'visible';
+        wrap.style.transform = 'translate3d(' + ((out * -drift) + (enter * drift * 0.78)).toFixed(1) + 'px,' + ty.toFixed(1) + 'px,0)';
       });
     }
     if (!simple) {
