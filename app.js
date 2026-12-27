@@ -450,9 +450,12 @@
         f.style.background = p > 0.55 ? 'rgba(47,111,99,.1)' : '';
       }
     });
-    assembleNote.textContent = p > 0.6
-      ? 'One structure a large team could actually run on.'
-      : 'Scattered across places that do not talk to each other.';
+    var allPlaced = frags.every(function (f) { return f.classList.contains('placed'); });
+    var solved = allPlaced || p > 0.6;
+    scatter.classList.toggle('solved', solved);
+    assembleNote.textContent = allPlaced
+      ? 'You just did by hand what he built into a system.'
+      : (p > 0.6 ? 'One structure a large team could actually run on.' : 'Scattered across places that do not talk to each other.');
   }
 
   function paintSwap() {
@@ -488,8 +491,10 @@
         var wrap = inner.querySelector('.wrap') || inner.firstElementChild;
         if (!wrap) return;
         var enter = clamp(r.top / window.innerHeight, 0, 1);
-        wrap.style.opacity = (1 - out * 0.92).toFixed(3);
-        wrap.style.transform = 'translate3d(' + ((out * -54) + (enter * 44)).toFixed(1) + 'px,' + (-out * 26).toFixed(1) + 'px,0)';
+        var drift = Math.min(150, window.innerWidth * 0.11);
+        wrap.style.opacity = (1 - out).toFixed(3);
+        wrap.style.visibility = out > 0.985 ? 'hidden' : 'visible';
+        wrap.style.transform = 'translate3d(' + ((out * -drift) + (enter * drift * 0.78)).toFixed(1) + 'px,' + (-out * 16).toFixed(1) + 'px,0)';
       });
     }
     if (!reduce) {
