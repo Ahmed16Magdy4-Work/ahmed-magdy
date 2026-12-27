@@ -1,0 +1,787 @@
+/* Ahmed Magdy — scroll journey */
+(function () {
+  'use strict';
+
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  /* phones get the journey as a document: no pinned frames, no scroll-progress reveals.
+     Everything that a desktop scroll would reveal is simply shown. */
+  var narrow = window.matchMedia('(max-width: 820px)').matches;
+  var simple = reduce || narrow;
+  var clamp = function (v, a, b) { return Math.max(a, Math.min(b, v)); };
+  var lerp = function (a, b, t) { return a + (b - a) * t; };
+
+  /* ---------------- reveal focus ----------------
+     When a tap reveals something, the revealed thing has to become the thing you are
+     looking at: it comes into view, and it pulses once so the change cannot be missed. */
+  function focusRevealed(el) {
+    if (!el) return;
+    var r = el.getBoundingClientRect();
+    var topBand = 88;
+    var bottomBand = window.innerHeight - (narrow ? 170 : 150);
+    if (r.top < topBand || r.bottom > bottomBand) {
+      var target = window.scrollY + r.top - Math.max(96, (window.innerHeight - Math.min(r.height, bottomBand - topBand)) / 2);
+      window.scrollTo({ top: Math.max(0, target), behavior: reduce ? 'auto' : 'smooth' });
+    }
+    el.classList.remove('focus-flash');
+    void el.offsetWidth;
+    el.classList.add('focus-flash');
+    clearTimeout(el._flashTimer);
+    el._flashTimer = setTimeout(function () { el.classList.remove('focus-flash'); }, 1600);
+  }
+
+  /* ---------------- data (his words) ---------------- */
+  var stages = [
+    ['Create', 'A task is created with its owner, its flow, and its dependencies.'],
+    ['Distribute', 'The task is assigned to the responsible team and person.'],
+    ['Execute', 'The owner works the task and moves it through the production flow.'],
+    ['Follow up', 'Progress, delays, and issues are tracked and acted on.'],
+    ['Measure', 'Performance is measured per person and per team against the KPIs.'],
+    ['Report', 'Management sees the state of production without asking for updates.']
+  ];
+
+  var publishSteps = [
+    ['Prepare', 'Content is prepared and processed before it can be reviewed.'],
+    ['Review', 'Questions are reviewed and answers confirmed in the review interface.'],
+    ['Push', 'Approved content goes through the reviewer workflow to the backend.'],
+    ['Verify', 'The published result is checked against what was approved.'],
+    ['Close', 'The operation is closed, tracked, and noted for the record.']
+  ];
+
+  var loopSteps = [
+    ['Understand', 'I start from how work actually moves between teams: the steps, the hand-offs, and where it waits.'],
+    ['Identify', 'I look for the gap between how the process is meant to run and how it runs in practice.'],
+    ['Design', 'I define the business rules, the task structure, the controls, and how progress will be seen.'],
+    ['Build', 'I build it in Sheets and Apps Script, or as an internal tool with AI-assisted development.'],
+    ['Measure', 'I test it in the real environment, measure what changed, and keep improving what people actually use.']
+  ];
+
+  var path = [
+    ['2021 – 2022', 'Sales Specialist', 'Elharamen Group', 'Managed customer inquiries and sales activity, built customer relationships, and followed up on opportunities.', [
+      'Managed customer inquiries and sales activity, and built lasting customer relationships.',
+      'Followed up on potential customers and sales opportunities, contributing to monthly revenue growth.'
+    ]],
+    ['2022 – 2023', 'Sales Manager', 'Elharamen Group', 'Led and coached a team of three. Managed more than 25 customers a month on average, and improved sales conversion from about 30% to 50%.', [
+      'Led and coached a team of three sales representatives.',
+      'Managed more than 25 customers a month on average, and achieved approximately 80% of monthly revenue targets.',
+      'Improved sales conversion from approximately 30% to 50%.'
+    ]],
+    ['2023 – 2025', 'Facilitator and Entrepreneurship Trainer', 'Tamkeen Project, Plan International', 'Delivered entrepreneurship and business development workshops, trained more than 90 participants, and helped teams turn ideas into early-stage projects.', [
+      'Delivered entrepreneurship and business development workshops using structured and game-based learning.',
+      'Trained more than 90 participants, in workshops serving more than 100.',
+      'Contributed to a program where approximately 65% of trainees launched project ideas.'
+    ]],
+    ['2024 – now', 'Operations Specialist, Operations and Systems', 'ElKheta', 'Moved into operations and production management inside a 300+ employee EdTech company, then into business systems: process design, automation, and internal tools.', [
+      'Distribute tasks and coordinate execution across production teams, and follow up on progress, deadlines, and operational performance.',
+      'Designed and built an internal task and production management system, under Production Manager supervision, covering task distribution, tracking, KPIs, issue management, and management reporting.',
+      'Built operational automation in Google Sheets and Apps Script, and consolidated operational data from more than 15 team spreadsheets into centralized reporting.'
+    ]]
+  ];
+
+  var skillGroups = [
+    ['Operations', ['Operations management', 'Task distribution and follow-up', 'Team coordination', 'Execution supervision', 'Performance monitoring', 'Operational problem solving', 'Cross-functional coordination', 'Quality and process control']],
+    ['Business analysis', ['Business requirements analysis', 'Business process analysis', 'Workflow analysis', 'Requirements translation', 'Business rules definition', 'Gap identification', 'Root-cause analysis', 'Process documentation', 'Stakeholder coordination']],
+    ['Business systems', ['Task management systems', 'Production management systems', 'Workflow design', 'Process controls', 'KPI frameworks', 'Performance tracking', 'Issue management', 'Historical traceability', 'System implementation']],
+    ['Data and reporting', ['Operational data analysis', 'Data consolidation', 'Data validation', 'KPI development', 'Performance measurement', 'Dashboard development', 'Management reporting', 'Bottleneck identification']],
+    ['Automation and tools', ['Google Sheets', 'Google Apps Script', 'Google Drive', 'Google Forms', 'Microsoft Excel', 'Microsoft Word', 'Microsoft PowerPoint', 'PDF automation', 'Workflow automation', 'AI-assisted development', 'Claude Code', 'ChatGPT', 'Claude']],
+    ['Project management', ['Project coordination', 'Workflow planning', 'Requirements management', 'Implementation planning', 'Progress monitoring', 'Testing and verification', 'Change tracking', 'Documentation', 'Rollout and training']]
+  ];
+
+  /* ---------------- build the flow ---------------- */
+  var flowEl = document.getElementById('flow');
+  var flowNodes = document.getElementById('flowNodes');
+  var flowDetail = document.getElementById('flowDetail');
+  var flowFill = document.getElementById('flowFill');
+  var flowLen = 0, flowTapped = false;
+  var activeStage = 0;
+
+  stages.forEach(function (s, i) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'node' + (i === 0 ? ' on' : '');
+    b.setAttribute('role', 'tab');
+    b.setAttribute('aria-selected', i === 0 ? 'true' : 'false');
+    b.innerHTML = '<span class="node-dot"></span><span class="node-name">' + s[0] + '</span>';
+    b.addEventListener('click', function () { flowTapped = true; setStage(i); focusRevealed(flowDetail); });
+    flowNodes.appendChild(b);
+  });
+
+  if (flowFill && flowFill.getTotalLength) {
+    flowLen = flowFill.getTotalLength();
+    flowFill.style.strokeDasharray = flowLen + ' ' + flowLen;
+    flowFill.style.strokeDashoffset = flowLen;
+  }
+
+  function paintFlow() {
+    var el = document.getElementById('system');
+    if (!el || !flowLen) return;
+    var r = el.getBoundingClientRect();
+    var hold = Math.max(1, r.height - window.innerHeight);
+    var p = clamp(-r.top / hold, 0, 1);
+    flowFill.style.strokeDashoffset = (flowLen * (1 - clamp(p * 1.15, 0, 1))).toFixed(1);
+    if (flowTapped) return;
+    var idx = Math.min(stages.length - 1, Math.floor(clamp(p * 1.1, 0, 0.999) * stages.length));
+    if (idx !== activeStage) setStage(idx);
+  }
+
+  function setStage(i) {
+    activeStage = i;
+    Array.prototype.forEach.call(flowNodes.children, function (n, j) {
+      n.classList.toggle('on', j === i);
+      n.setAttribute('aria-selected', j === i ? 'true' : 'false');
+    });
+    flowDetail.style.opacity = '0';
+    setTimeout(function () {
+      flowDetail.textContent = stages[i][1];
+      flowDetail.style.opacity = '1';
+    }, 120);
+  }
+
+  /* ---------------- stepper (publishing) ---------------- */
+  var stepWrap = document.getElementById('stepperSteps');
+  var stepDetail = document.getElementById('stepperDetail');
+  var stepCount = document.getElementById('stepCount');
+  var stepFill = document.getElementById('stepperFill');
+  var stepIndex = 0;
+
+  publishSteps.forEach(function (s, i) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'step' + (i === 0 ? ' on' : '');
+    b.setAttribute('role', 'tab');
+    b.textContent = s[0];
+    b.addEventListener('click', function () { setStep(i); focusRevealed(stepDetail); });
+    stepWrap.appendChild(b);
+  });
+
+  function setStep(i) {
+    stepIndex = (i + publishSteps.length) % publishSteps.length;
+    Array.prototype.forEach.call(stepWrap.children, function (n, j) {
+      n.classList.toggle('on', j === stepIndex);
+      n.setAttribute('aria-selected', j === stepIndex ? 'true' : 'false');
+    });
+    stepDetail.textContent = publishSteps[stepIndex][1];
+    stepCount.textContent = (stepIndex + 1) + ' / ' + publishSteps.length;
+    stepFill.style.width = ((stepIndex + 1) / publishSteps.length * 100) + '%';
+  }
+  setStep(0);
+  document.getElementById('stepPrev').addEventListener('click', function () { setStep(stepIndex - 1); });
+  document.getElementById('stepNext').addEventListener('click', function () { setStep(stepIndex + 1); });
+
+  /* ---------------- loop ---------------- */
+  var loopWrap = document.getElementById('loopSteps');
+  loopSteps.forEach(function (s) {
+    var d = document.createElement('div');
+    d.className = 'loop-step';
+    d.innerHTML = '<p class="loop-name">' + s[0] + '</p><p class="loop-detail">' + s[1] + '</p>';
+    loopWrap.appendChild(d);
+  });
+
+  /* ---------------- path ---------------- */
+  var pathEl = document.getElementById('path');
+  path.forEach(function (p) {
+    var li = document.createElement('li');
+    li.className = 'path-row';
+    var more = (p[4] || []).map(function (b) { return '<li>' + b + '</li>'; }).join('');
+    li.innerHTML = '<span class="path-years">' + p[0] + '</span><div class="path-body">'
+      + '<p class="path-title">' + p[1] + '</p><p class="path-org">' + p[2] + '</p><p class="path-line">' + p[3] + '</p>'
+      + '<ul class="path-more">' + more + '</ul>'
+      + '</div><span class="path-toggle" aria-hidden="true">+</span>';
+    li.setAttribute('role', 'button');
+    li.setAttribute('tabindex', '0');
+    li.setAttribute('aria-expanded', 'false');
+    function toggle() {
+      var open = li.classList.toggle('open');
+      li.setAttribute('aria-expanded', open ? 'true' : 'false');
+      li.querySelector('.path-toggle').textContent = open ? '\u2212' : '+';
+      if (open) {
+        focusRevealed(li.querySelector('.path-more'));
+        /* the detail grows as it opens, so settle it into view once it has */
+        setTimeout(function () {
+          if (li.classList.contains('open')) focusRevealed(li.querySelector('.path-more'));
+        }, 360);
+      }
+    }
+    li.addEventListener('click', toggle);
+    li.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); } });
+    pathEl.appendChild(li);
+  });
+
+  /* ---------------- skill tabs ---------------- */
+  var tabsEl = document.getElementById('tabs');
+  var panelEl = document.getElementById('tabPanel');
+  skillGroups.forEach(function (g, i) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'tab' + (i === 0 ? ' on' : '');
+    b.setAttribute('role', 'tab');
+    b.textContent = g[0];
+    b.addEventListener('click', function () {
+      Array.prototype.forEach.call(tabsEl.children, function (n) { n.classList.remove('on'); });
+      b.classList.add('on');
+      renderSkills(i);
+      focusRevealed(panelEl);
+    });
+    tabsEl.appendChild(b);
+  });
+  function renderSkills(i) {
+    panelEl.innerHTML = skillGroups[i][1].map(function (s) { return '<li>' + s + '</li>'; }).join('');
+  }
+  renderSkills(0);
+
+  /* ---------------- rail ---------------- */
+  var railLinks = Array.prototype.slice.call(document.querySelectorAll('.rail a'));
+  railLinks.forEach(function (a) {
+    var label = a.getAttribute('data-label');
+    var s = document.createElement('span');
+    s.textContent = label;
+    a.appendChild(s);
+    a.setAttribute('aria-label', label);
+  });
+
+  var sections = Array.prototype.slice.call(document.querySelectorAll('main section[id]'));
+  var io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      if (!e.isIntersecting) return;
+      railLinks.forEach(function (a) {
+        a.classList.toggle('on', a.getAttribute('href') === '#' + e.target.id);
+      });
+      setSection(e.target.id);
+    });
+  }, { rootMargin: '-45% 0px -50% 0px', threshold: 0 });
+  sections.forEach(function (s) { io.observe(s); });
+
+  /* ---------------- reveal ---------------- */
+  var reveals = document.querySelectorAll('.reveal');
+  if (reduce) {
+    Array.prototype.forEach.call(reveals, function (r) { r.classList.add('in'); });
+  } else {
+    var ro = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (e.isIntersecting) { e.target.classList.add('in'); ro.unobserve(e.target); }
+      });
+    }, { rootMargin: '0px 0px -12% 0px', threshold: 0.15 });
+    Array.prototype.forEach.call(reveals, function (r) { ro.observe(r); });
+  }
+
+  /* ---------------- flow draw ---------------- */
+  var drawn = false;
+  var flowObserver = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      if (!e.isIntersecting || drawn) return;
+      drawn = true;
+      flowEl.classList.add('drawn');
+      paintFlow();
+    });
+  }, { threshold: 0.4 });
+  flowObserver.observe(flowEl);
+
+  /* ---------------- figures ---------------- */
+  var figures = document.getElementById('figures');
+  var counted = false;
+  var figObserver = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      if (!e.isIntersecting || counted) return;
+      counted = true;
+      var nums = e.target.querySelectorAll('.figure-num');
+      Array.prototype.forEach.call(nums, function (n, i) {
+        if (n.hasAttribute('data-static')) return;
+        var to = parseFloat(n.getAttribute('data-to'));
+        var pre = n.getAttribute('data-prefix') || '';
+        var suf = n.getAttribute('data-suffix') || '';
+        var finalText = n.textContent;
+        if (reduce) return;
+        var start = performance.now() + i * 90;
+        var dur = 1100;
+        function tick(now) {
+          var t = clamp((now - start) / dur, 0, 1);
+          var eased = 1 - Math.pow(1 - t, 3);
+          var val = Math.round(to * eased);
+          n.textContent = pre + val + suf;
+          if (t < 1) requestAnimationFrame(tick);
+          else n.textContent = finalText;
+        }
+        n.textContent = pre + '0' + suf;
+        requestAnimationFrame(tick);
+      });
+    });
+  }, { threshold: 0.3 });
+  figObserver.observe(figures);
+  if (figures) {
+    figures.addEventListener('click', function () {
+      if (reduce) return;
+      Array.prototype.forEach.call(figures.querySelectorAll('.figure-num'), function (n, i) {
+        if (n.hasAttribute('data-static')) return;
+        var to = parseFloat(n.getAttribute('data-to'));
+        var pre = n.getAttribute('data-prefix') || '';
+        var suf = n.getAttribute('data-suffix') || '';
+        var finalText = n.textContent.replace(/[0-9]/g, '') ? n.textContent : n.textContent;
+        var target = pre + to + suf;
+        var start = performance.now() + i * 60, dur = 900;
+        function tick(now) {
+          var t = clamp((now - start) / dur, 0, 1);
+          var eased = 1 - Math.pow(1 - t, 3);
+          n.textContent = pre + Math.round(to * eased) + suf;
+          if (t < 1) requestAnimationFrame(tick); else n.textContent = target;
+        }
+        n.textContent = pre + '0' + suf;
+        requestAnimationFrame(tick);
+      });
+      react();
+    });
+  }
+
+  /* ---------------- scroll scenes ---------------- */
+  var progressEl = document.getElementById('progress');
+  var walkerEl = document.getElementById('walker');
+  var walkerBody = document.getElementById('walkerBody');
+  var roadFill = document.getElementById('roadFill');
+  var bubble = document.getElementById('bubble');
+  /* on a phone the line belongs to the dock, not to the robot: full width, never clipped */
+  if (narrow && bubble && walkerEl) { walkerEl.appendChild(bubble); }
+  var sunEl = document.getElementById('sun');
+  var walkTimer = null;
+  var bubbleTimer = null;
+
+  var sectionLines = {
+    open: ['Meet Ahmed. I will walk you through what he built, and how.', 'wave'],
+    problem: ['It starts with a mess: tasks, owners and progress kept apart.', 'walk'],
+    system: ['So he built one system inside ElKheta: tasks, stages, and who owns what.', 'walk'],
+    automation: ['Then he took the repeated steps out of the workflow.', 'walk'],
+    publishing: ['Next, publishing: preparation, review, publishing, then verification, in one workflow.', 'walk'],
+    numbers: ['These are his own figures, exactly as he reported them.', 'paper'],
+    person: ['How he works: understand, design, build, then prove it in the room.', 'walk'],
+    route: ['Where it started: the roles he held, and the degree behind them.', 'walk'],
+    cv: ['The whole record on paper, plus the CV and how to reach him.', 'wave']
+  };
+  var currentSection = 'open';
+
+  /* ---------------- narration ----------------
+     The caption is always on screen; the voice is opt-in. A tap on the sound control is
+     the gesture that unlocks audio, and from then on the voice speaks when the visitor
+     taps a station. Nothing plays on load, and nothing plays on scroll. */
+  var soundBtn = document.getElementById('sound');
+  var voiceEl = document.getElementById('voice');
+  var soundOn = false;
+
+  /* one file per station, at the repository root: open.mp3, problem.mp3, ... */
+  function voiceFile(id) { return id + '.mp3'; }
+
+  function speak(id) {
+    if (!soundOn || !voiceEl || !sectionLines[id]) return;
+    var src = voiceFile(id);
+    if (voiceEl.getAttribute('src') !== src) voiceEl.setAttribute('src', src);
+    try { voiceEl.currentTime = 0; } catch (e) {}
+    var p = voiceEl.play();
+    if (p && p.catch) p.catch(function () {});
+  }
+
+  function setSound(on) {
+    soundOn = !!on;
+    if (!soundBtn) return;
+    soundBtn.classList.toggle('on', soundOn);
+    soundBtn.setAttribute('aria-pressed', soundOn ? 'true' : 'false');
+    soundBtn.setAttribute('aria-label', soundOn ? 'Narration is on. Turn it off.' : 'Narration is off. Turn it on.');
+    var lab = soundBtn.querySelector('.sound-label');
+    if (lab) lab.textContent = soundOn ? 'Sound on' : 'Sound off';
+    if (!soundOn && voiceEl) { try { voiceEl.pause(); voiceEl.currentTime = 0; } catch (e) {} }
+  }
+
+  if (soundBtn) {
+    soundBtn.addEventListener('click', function () {
+      setSound(!soundOn);
+      if (soundOn) speak(currentSection);
+    });
+  }
+
+  /* a station tap is the gesture; the voice follows the visitor, never the scroll */
+  document.addEventListener('click', function (e) {
+    if (!soundOn || !e.target || !e.target.closest) return;
+    var a = e.target.closest('a[href^="#"]');
+    if (!a) return;
+    var id = (a.getAttribute('href') || '').slice(1);
+    if (sectionLines[id]) setTimeout(function () { speak(id); }, 80);
+  });
+
+  setSound(false);
+  /* the opening caption is written from the same table, so the first station is never stale */
+  if (bubble && sectionLines.open) bubble.textContent = sectionLines.open[0];
+
+  var stationNames = {
+    open: 'Arrival', problem: 'The problem', system: 'The system', automation: 'The automation',
+    publishing: 'Publishing hub', numbers: 'The numbers', person: 'How I work',
+    route: 'The path here', cv: 'CV and contact'
+  };
+  var stationOrder = ['open', 'problem', 'system', 'automation', 'publishing', 'numbers', 'person', 'route', 'cv'];
+  var stNum = document.getElementById('stNum');
+  var stName = document.getElementById('stName');
+  var topEl = document.querySelector('.top');
+
+  function paintStationTag(id) {
+    if (topEl) topEl.classList.toggle('on-dark', id === 'numbers' || id === 'problem' || id === 'automation');
+  }
+  paintStationTag('open');
+
+  function setSection(id) {
+    if (!sectionLines[id] || id === currentSection) return;
+    currentSection = id;
+    paintStationTag(id);
+    var line = sectionLines[id];
+    walkerEl.setAttribute('data-pose', line[1]);
+    bubble.textContent = line[0];
+    bubble.classList.add('show');
+    /* the line's width changes with its text, so re-place the guide once it has laid out */
+    requestAnimationFrame(function () { requestAnimationFrame(paintWalker); });
+    setTimeout(paintWalker, 90);
+    /* the caption is the station's line, not a passing remark: it stays while you are here */
+    clearTimeout(bubbleTimer);
+    paintWalker();
+    kickWalker();
+  }
+
+  var WALK_ANCHORS = [0.04, 0.62, 0.26, 0.70, 0.30, 0.60, 0.28, 0.64, 0.30];
+  var walkX = 24;
+  var walkRaf = null;
+  var lastScrollAt = 0;
+
+  function walkTarget() {
+    var w = walkerBody.offsetWidth || 84;
+    var travel = Math.max(0, window.innerWidth - w - 56);
+    var idx = stationOrder.indexOf(currentSection);
+    if (idx < 0) idx = 0;
+    return 24 + WALK_ANCHORS[idx] * travel;
+  }
+
+  function walkStep() {
+    var target = walkTarget();
+    var d = target - walkX;
+    walkX += d * 0.11;
+    if (Math.abs(d) < 0.6) walkX = target;
+    walkerBody.style.left = walkX.toFixed(1) + 'px';
+    walkerEl.classList.toggle('flip', walkX > window.innerWidth / 2 - 42);
+    var moving = Math.abs(target - walkX) > 0.8;
+    var wheeling = Date.now() - lastScrollAt < 260;
+    walkerEl.classList.toggle('walking', moving || wheeling);
+    if (moving || wheeling) {
+      walkRaf = requestAnimationFrame(walkStep);
+    } else {
+      walkRaf = null;
+    }
+  }
+
+  function kickWalker() {
+    if (reduce) {
+      walkX = walkTarget();
+      walkerBody.style.left = walkX.toFixed(1) + 'px';
+      walkerEl.classList.toggle('flip', walkX > window.innerWidth / 2 - 42);
+      paintWalker();
+      return;
+    }
+    if (!walkRaf) walkRaf = requestAnimationFrame(walkStep);
+  }
+
+  function paintWalker() {
+    var max = document.documentElement.scrollHeight - window.innerHeight;
+    var p = max > 0 ? clamp(window.scrollY / max, 0, 1) : 0;
+    var w = walkerBody.offsetWidth || 84;
+    var travel = window.innerWidth - w - 56;
+    var x = walkX;
+    walkerBody.style.left = x.toFixed(1) + 'px';
+    if (bubble) {
+      var cx = x + w / 2;
+      var bw = bubble.getBoundingClientRect().width || bubble.offsetWidth || 240;
+      if (narrow) {
+        /* phone: the line is anchored to the dock itself (see the mobile CSS) */
+        bubble.style.left = '';
+        bubble.style.marginLeft = '0px';
+      } else {
+        var shift = 0;
+        if (cx - bw / 2 < 14) shift = 14 - (cx - bw / 2);
+        else if (cx + bw / 2 > window.innerWidth - 14) shift = (window.innerWidth - 14) - (cx + bw / 2);
+        bubble.style.marginLeft = shift.toFixed(1) + 'px';
+        bubble.style.setProperty('--arrow', (50 - (shift / (bw || 1)) * 100).toFixed(1) + '%');
+      }
+    }
+    roadFill.style.width = (p * 100).toFixed(2) + '%';
+    if (sunEl && !reduce) {
+      sunEl.style.transform = 'translateY(' + (window.scrollY * 0.06).toFixed(1) + 'px)';
+    }
+  }
+  var openName = document.getElementById('openName');
+  var assembleScene = document.getElementById('problem');
+  var swapScene = document.getElementById('automation');
+  var loopEl = document.getElementById('loop');
+  var loopFill = document.getElementById('loopFill');
+  var loopStepEls = Array.prototype.slice.call(loopWrap.children);
+  var scatter = document.getElementById('scatter');
+  var frags = Array.prototype.slice.call(scatter.querySelectorAll('.frag'));
+  var assembleNote = document.getElementById('assembleNote');
+  var swapCount = document.getElementById('swapCount');
+  var beforeItems = Array.prototype.slice.call(document.querySelectorAll('.swap-col[data-side="before"] li'));
+  var afterItems = Array.prototype.slice.call(document.querySelectorAll('.swap-col[data-side="after"] li'));
+
+  var scatterX = [-0.36, 0.3, -0.2, 0.34, -0.32, 0.12, 0.3, -0.02];
+  var scatterY = [-0.3, -0.34, 0.02, -0.12, 0.28, 0.36, 0.14, 0.04];
+  var scatterR = [-7, 6, -3, 8, -9, 4, -5, 0];
+
+  function sceneProgress(el) {
+    var rect = el.getBoundingClientRect();
+    var total = rect.height - window.innerHeight;
+    if (total <= 0) return 0;
+    return clamp(-rect.top / total, 0, 1);
+  }
+
+  function paintAssemble() {
+    var p = sceneProgress(assembleScene);
+    var w = scatter.clientWidth;
+    var h = scatter.clientHeight;
+    frags.forEach(function (f, i) {
+      var col = i % 2;
+      var row = Math.floor(i / 2);
+      var tx = (col === 0 ? 0.26 : 0.72) * w - w / 2;
+      var ty = (0.16 + row * 0.19) * h - h / 2;
+      var sx = scatterX[i] * w;
+      var sy = scatterY[i] * h;
+      var placed = f.classList.contains('placed');
+      var t = placed ? 1 : clamp((p - i * 0.045) / 0.62, 0, 1);
+      var eased = 1 - Math.pow(1 - t, 3);
+      var x = lerp(sx, tx, eased);
+      var y = lerp(sy, ty, eased);
+      var r = lerp(scatterR[i], 0, eased);
+      var o = lerp(0.55, 1, clamp(p * 2, 0, 1));
+      f.style.transform = 'translate(calc(-50% + ' + x.toFixed(1) + 'px), calc(-50% + ' + y.toFixed(1) + 'px)) rotate(' + r.toFixed(2) + 'deg)';
+      f.style.opacity = o.toFixed(2);
+      if (i === 7) {
+        f.style.background = p > 0.55 ? 'rgba(47,111,99,.1)' : '';
+      }
+    });
+    var allPlaced = frags.every(function (f) { return f.classList.contains('placed'); });
+    var solved = allPlaced || p > 0.6;
+    scatter.classList.toggle('solved', solved);
+    assembleNote.textContent = allPlaced
+      ? 'You just did by hand what he built into a system.'
+      : (p > 0.6 ? 'One structure a large team could actually run on.' : 'Scattered across places that do not talk to each other.');
+  }
+
+  /* ---------------- figures: the strip travels as you scroll ---------------- */
+  var figuresWin = document.querySelector('.figures-window');
+  var figuresTrack = document.getElementById('figures');
+  var numbersScene = document.getElementById('numbers');
+  function paintFigures() {
+    if (!figuresWin || !figuresTrack || !numbersScene) return;
+    if (simple) { figuresWin.classList.remove('at-start', 'at-end'); return; }
+    var p = sceneProgress(numbersScene);
+    var shift = Math.max(0, figuresTrack.scrollWidth - figuresWin.clientWidth);
+    var t = clamp((p - 0.10) / 0.55, 0, 1);
+    figuresTrack.style.transform = 'translateX(' + (-shift * t).toFixed(1) + 'px)';
+    figuresWin.classList.toggle('at-start', t <= 0.02);
+    figuresWin.classList.toggle('at-end', t >= 0.985);
+  }
+
+  function paintSwap() {
+    var p = sceneProgress(swapScene);
+    var gone = Math.round(clamp(p * 1.35, 0, 1) * beforeItems.length);
+    beforeItems.forEach(function (li, i) { li.classList.toggle('gone', i < gone); });
+    var arrived = Math.round(clamp((p - 0.10) / 0.62, 0, 1) * afterItems.length);
+    afterItems.forEach(function (li, i) { li.classList.toggle('in', i < arrived); });
+    swapCount.textContent = gone + ' of ' + beforeItems.length + ' steps removed';
+  }
+
+  function paintLoop() {
+    if (simple) {
+      loopFill.style.width = '100%';
+      loopStepEls.forEach(function (s) { s.classList.add('on'); });
+      return;
+    }
+    var rect = loopEl.getBoundingClientRect();
+    var p = clamp((window.innerHeight * 0.85 - rect.top) / (rect.height + window.innerHeight * 0.2), 0, 1);
+    loopFill.style.width = (p * 100).toFixed(1) + '%';
+    var lit = Math.round(p * loopStepEls.length);
+    loopStepEls.forEach(function (s, i) { s.classList.toggle('on', i < lit); });
+  }
+
+  var stationEls = Array.prototype.slice.call(document.querySelectorAll('.station, .scene'));
+  function paintChrome() {
+    var max = document.documentElement.scrollHeight - window.innerHeight;
+    progressEl.style.width = (max > 0 ? (window.scrollY / max) * 100 : 0) + '%';
+    document.documentElement.style.setProperty('--sy', String(Math.round(window.scrollY)));
+    if (!simple) {
+      stationEls.forEach(function (el) {
+        var r = el.getBoundingClientRect();
+        var hold = Math.max(1, r.height - window.innerHeight);
+        var p = clamp(-r.top / hold, 0, 1);
+        var out = clamp((p - 0.72) / 0.28, 0, 1);
+        var inner = el.querySelector('.station-inner, .scene-sticky');
+        if (!inner) return;
+        var wrap = inner.querySelector('.wrap') || inner.firstElementChild;
+        if (!wrap) return;
+        var enter = clamp(r.top / window.innerHeight, 0, 1);
+        var drift = Math.min(150, window.innerWidth * 0.11);
+        wrap.style.opacity = (1 - out).toFixed(3);
+        wrap.style.visibility = out > 0.985 ? 'hidden' : 'visible';
+        wrap.style.transform = 'translate3d(' + ((out * -drift) + (enter * drift * 0.78)).toFixed(1) + 'px,' + (-out * 16).toFixed(1) + 'px,0)';
+      });
+    }
+    if (!simple) {
+      var y = Math.min(window.scrollY, window.innerHeight);
+      var t = clamp(y / (window.innerHeight * 0.9), 0, 1);
+      openName.style.transform = 'translateY(' + (-t * 60).toFixed(1) + 'px)';
+      openName.style.opacity = (1 - t * 0.75).toFixed(2);
+    }
+  }
+
+  var ticking = false;
+  function onScroll() {
+    if (ticking) return;
+    ticking = true;
+    requestAnimationFrame(function () {
+      paintChrome();
+      paintWalker();
+      if (!simple) {
+        paintAssemble();
+        paintSwap();
+        paintFigures();
+        paintFlow();
+      }
+      paintLoop();
+      ticking = false;
+    });
+  }
+
+  var scatterNote = document.querySelector('#problem .scene-note');
+  frags.forEach(function (f) {
+    f.addEventListener('click', function () {
+      var placed = f.classList.toggle('placed');
+      if (placed) focusRevealed(f);
+      if (scatterNote && frags.every(function (x) { return x.classList.contains('placed'); })) focusRevealed(scatterNote);
+    });
+  });
+
+  if (simple) {
+    frags.forEach(function (f, i) {
+      var col = i % 2, row = Math.floor(i / 2);
+      f.style.transform = 'translate(calc(-50% + ' + ((col === 0 ? 0.26 : 0.72) * 100 - 50) + '%), calc(-50% + ' + ((0.16 + row * 0.19) * 100 - 50) + '%))';
+      f.style.opacity = '1';
+    });
+    beforeItems.forEach(function (li) { li.classList.add('gone'); });
+    afterItems.forEach(function (li) { li.classList.add('in'); });
+    loopStepEls.forEach(function (s) { s.classList.add('on'); });
+    paintWalker();
+  }
+
+  window.addEventListener('scroll', function () {
+    lastScrollAt = Date.now();
+    walkerEl.classList.add('walking');
+    kickWalker();
+    onScroll();
+  }, { passive: true });
+  var reactTimer = null;
+  function react() {
+    if (reduce) return;
+    walkerEl.classList.add('react');
+    clearTimeout(reactTimer);
+    reactTimer = setTimeout(function () { walkerEl.classList.remove('react'); }, 720);
+  }
+  document.addEventListener('click', function (e) {
+    var t = e.target;
+    if (!t || !t.closest) return;
+    if (t.closest('.node, .step, .tabs button, .btn, .frag, .figure, .path li')) react();
+  }, true);
+
+  var startBtn = document.getElementById('startRoute');
+  if (startBtn) {
+    startBtn.addEventListener('click', function () {
+      var target = document.getElementById('problem');
+      if (target) target.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+      if (soundOn) setTimeout(function () { speak('problem'); }, 140);
+    });
+  }
+
+  window.addEventListener('resize', onScroll);
+  walkX = walkTarget();
+  paintChrome();
+  paintWalker();
+  kickWalker();
+  setTimeout(function () { bubble.classList.add('show'); }, 900);
+  paintAssemble();
+  paintSwap();
+  paintLoop();
+
+  var devY = /[?&]y=(\d+)/.exec(location.search);
+  if (devY) { document.documentElement.style.scrollBehavior = 'auto'; window.scrollTo(0, parseInt(devY[1], 10)); paintChrome(); paintAssemble(); paintSwap(); paintLoop(); setTimeout(function(){ document.title = 'Y=' + window.scrollY + ' H=' + document.documentElement.scrollHeight + ' VH=' + window.innerHeight; }, 300); }
+
+  /* ---------------- station fit ----------------
+     A station has to fit the frame above the guide's band. When its composition is
+     taller than the space it has, the whole inner scales down a notch instead of
+     bleeding under the guide. Measured, not hand-nudged, so it holds at any height. */
+  var stationInners = Array.prototype.slice.call(document.querySelectorAll('.station-inner'));
+
+  function fitStations() {
+    var narrow = window.innerWidth <= 820;
+    stationInners.forEach(function (el) {
+      el.style.removeProperty('--fit');
+      el.style.removeProperty('--fit-top');
+      if (narrow) return;
+      var cs = getComputedStyle(el);
+      var padTop = parseFloat(cs.paddingTop || 0);
+      var padBottom = parseFloat(cs.paddingBottom || 0);
+      var avail = el.offsetHeight - padTop - padBottom;
+      var kids = Array.prototype.slice.call(el.children);
+      if (!kids.length || !(avail > 0)) return;
+      var contentH = 0;
+      kids.forEach(function (k) {
+        var m = getComputedStyle(k);
+        contentH += k.offsetHeight + parseFloat(m.marginTop || 0) + parseFloat(m.marginBottom || 0);
+      });
+      if (contentH > avail + 2) {
+        el.style.setProperty('--fit-top', padTop + 'px');
+        el.style.setProperty('--fit', Math.max(0.78, avail / contentH).toFixed(3));
+      }
+    });
+  }
+
+  fitStations();
+  if (document.fonts && document.fonts.ready) { document.fonts.ready.then(fitStations); }
+  var fitTimer = null;
+  window.addEventListener('resize', function () {
+    clearTimeout(fitTimer);
+    fitTimer = setTimeout(fitStations, 140);
+  });
+  window.addEventListener('orientationchange', function () { setTimeout(fitStations, 200); });
+
+  /* ---------------- CV drawer ---------------- */
+  var drawer = document.getElementById('drawer');
+  var openBtn = document.getElementById('openCv');
+  var closeBtn = document.getElementById('closeCv');
+  var lastFocus = null;
+
+  function openDrawer() {
+    lastFocus = document.activeElement;
+    drawer.classList.add('open');
+    drawer.setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
+    closeBtn.focus();
+  }
+  function closeDrawer() {
+    drawer.classList.remove('open');
+    drawer.setAttribute('aria-hidden', 'true');
+    document.body.style.overflow = '';
+    if (lastFocus) lastFocus.focus();
+  }
+  openBtn.addEventListener('click', openDrawer);
+  closeBtn.addEventListener('click', closeDrawer);
+  drawer.addEventListener('click', function (e) {
+    if (e.target === drawer) closeDrawer();
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && drawer.classList.contains('open')) closeDrawer();
+    if (e.key === 'ArrowRight' && document.activeElement && document.activeElement.classList.contains('step')) {
+      setStep(stepIndex + 1);
+    }
+  });
+
+  /* keyboard support on the flow */
+  flowNodes.addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowRight') { setStage(Math.min(activeStage + 1, stages.length - 1)); }
+    if (e.key === 'ArrowLeft') { setStage(Math.max(activeStage - 1, 0)); }
+  });
+})();
