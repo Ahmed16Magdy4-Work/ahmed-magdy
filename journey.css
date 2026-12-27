@@ -1027,12 +1027,18 @@ h3, .path-title, .cv-role-head { color: var(--c-headline); }
   /* a solid stage at the bottom of the frame: the guide stands on it and the caption
      sits on it, so neither can ever cover a line. Content dims out above it. */
   .walker::before {
-    content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 104px;
-    background: #0b3430; pointer-events: none; z-index: -1;
+    content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 96px;
+    pointer-events: none; z-index: -1;
+    /* the guide walks on the shore, not on a UI bar: deep sea with a lit horizon line */
+    background:
+      linear-gradient(to bottom, #0a3a36 0%, #093430 55%, #072b28 100%),
+      radial-gradient(120% 80% at 50% 0%, rgba(127,196,189,.14) 0%, rgba(127,196,189,0) 60%);
+    background-blend-mode: normal;
+    border-top: 1px solid rgba(127,196,189,.16);
   }
-  .walker-body { bottom: 6px; }
+  .walker-body { bottom: 4px; }
   .walker::after {
-    content: ''; position: absolute; left: 0; right: 0; bottom: 104px; height: 84px;
+    content: ''; position: absolute; left: 0; right: 0; bottom: 96px; height: 92px;
     background: linear-gradient(to top, #0b3430 0%, rgba(11,52,48,.86) 45%, rgba(11,52,48,0) 100%);
     pointer-events: none; z-index: -1;
   }
