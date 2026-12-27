@@ -995,3 +995,62 @@ h3, .path-title, .cv-role-head { color: var(--c-headline); }
 
 /* a split card is a second stop on a phone: same surface, its own breathing room */
 .split-card { margin-top: 18px; }
+
+/* ================= the caption lives in the station, not over it =================
+   It is the station's line, so it is part of that station's layout, in the band the
+   station already reserves. It cannot cover text because it is not an overlay. */
+.station-caption {
+  position: relative; z-index: 2;
+  display: inline-block; margin: 0; padding: 8px 16px;
+  background: var(--paper); color: var(--ink);
+  border-radius: 999px; font-size: 13px; line-height: 1.35;
+  max-width: min(62ch, 92%);
+  box-shadow: 0 12px 26px -16px rgba(6, 42, 39, .7);
+}
+.station-inner > .station-caption { margin-top: 18px; }
+.scene-sticky > .station-caption { margin-top: 18px; }
+
+/* the fixed line in the band is retired: the caption is the station's own */
+.bubble { display: none !important; }
+/* desktop keeps the caption in the band for now (see the note at the end of the file);
+   the station's own caption is the phone's answer */
+@media (min-width: 821px) {
+  .station-caption { display: none; }
+  .bubble { display: block !important; bottom: 12px !important; left: var(--pad) !important; right: auto !important;
+    max-width: 54ch; white-space: normal; text-align: left; transform: translateY(6px) scale(.985); }
+  .bubble.show { transform: none; }
+  .bubble::after { display: none; }
+  /* a thin solid strip at the very bottom of the frame: content passing behind it is
+     hidden, and it sits below the last line a reader is looking at */
+  .walker::before {
+    content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 44px;
+    background: #0b3430; pointer-events: none; z-index: -1;
+  }
+}
+
+/* the band is opaque behind the guide so nothing reads through it, with a fade above
+   so a line dims out instead of being sliced at a hard edge */
+@media (max-width: 820px) {
+  .walker {
+    background: linear-gradient(to top, rgba(11,52,48,.99) 0 62%, rgba(11,52,48,.96) 74%, rgba(11,52,48,.62) 88%, rgba(11,52,48,0) 100%);
+  }
+}
+
+/* phones: content scrolls in its own region that ends at the band's top edge, so no
+   line of text can pass under the guide and no card can run behind it */
+@media (max-width: 820px) {
+  html, body { height: 100%; overflow: hidden; }
+  main {
+    position: fixed; left: 0; right: 0; top: 0; bottom: 152px;
+    overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+  }
+  /* the last lines dim out before the container's edge, so no glyph is ever cut */
+  main {
+    -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 56px), rgba(0,0,0,0) 100%);
+    mask-image: linear-gradient(to bottom, #000 calc(100% - 56px), rgba(0,0,0,0) 100%);
+  }
+  .walker {
+    background: linear-gradient(to top, rgba(11,52,48,.99) 0 70%, rgba(11,52,48,.97) 88%, rgba(11,52,48,.9) 100%);
+  }
+}

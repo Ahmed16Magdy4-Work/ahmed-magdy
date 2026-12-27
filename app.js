@@ -358,6 +358,7 @@
   };
   var currentSection = 'open';
 
+
   /* ---------------- narration ----------------
      The caption is always on screen; the voice is opt-in. A tap on the sound control is
      the gesture that unlocks audio, and from then on the voice speaks when the visitor
@@ -418,6 +419,22 @@
     route: 'The path here', cv: 'CV and contact'
   };
   var stationOrder = ['open', 'problem', 'system', 'automation', 'publishing', 'numbers', 'person', 'route', 'cv'];
+
+  /* the caption belongs to its station: it sits in the station's own layout, in the
+     band the station reserves for the guide, so it can never lie over a line of text */
+  (function buildCaptions() {
+    stationOrder.forEach(function (id) {
+      var sec = document.getElementById(id);
+      if (!sec || !sectionLines[id]) return;
+      var host = sec.querySelector('.station-inner') || sec.querySelector('.scene-sticky');
+      if (!host) return;
+      var cap = document.createElement('p');
+      cap.className = 'station-caption';
+      cap.setAttribute('data-for', id);
+      cap.textContent = sectionLines[id][0];
+      host.appendChild(cap);
+    });
+  })();
 
   /* on a phone a card taller than the window is always sliced by the fixed band,
      so a tall card becomes two stops instead: same surface, one after the other */
@@ -545,7 +562,7 @@
 
   function paintWalker() {
     var max = document.documentElement.scrollHeight - window.innerHeight;
-    var p = max > 0 ? clamp(window.scrollY / max, 0, 1) : 0;
+    var p = max > 0 ? clamp(scrollY() / max, 0, 1) : 0;
     var w = walkerBody.offsetWidth || 84;
     var travel = window.innerWidth - w - 56;
     var x = walkX;
@@ -565,7 +582,7 @@
     }
     roadFill.style.width = (p * 100).toFixed(2) + '%';
     if (sunEl && !reduce) {
-      sunEl.style.transform = 'translateY(' + (window.scrollY * 0.06).toFixed(1) + 'px)';
+      sunEl.style.transform = 'translateY(' + (scrollY() * 0.06).toFixed(1) + 'px)';
     }
   }
   var openName = document.getElementById('openName');
@@ -672,8 +689,8 @@
   var stationEls = Array.prototype.slice.call(document.querySelectorAll('.station, .scene'));
   function paintChrome() {
     var max = document.documentElement.scrollHeight - window.innerHeight;
-    progressEl.style.width = (max > 0 ? (window.scrollY / max) * 100 : 0) + '%';
-    document.documentElement.style.setProperty('--sy', String(Math.round(window.scrollY)));
+    progressEl.style.width = (max > 0 ? (scrollY() / max) * 100 : 0) + '%';
+    document.documentElement.style.setProperty('--sy', String(Math.round(scrollY())));
     if (!simple) {
       stationEls.forEach(function (el) {
         var r = el.getBoundingClientRect();
@@ -692,7 +709,7 @@
       });
     }
     if (!simple) {
-      var y = Math.min(window.scrollY, window.innerHeight);
+      var y = Math.min(scrollY(), window.innerHeight);
       var t = clamp(y / (window.innerHeight * 0.9), 0, 1);
       openName.style.transform = 'translateY(' + (-t * 60).toFixed(1) + 'px)';
       openName.style.opacity = (1 - t * 0.75).toFixed(2);
@@ -766,6 +783,13 @@
     });
   }
 
+  if (narrow) {
+    pageScroller = document.querySelector('main');
+    if (pageScroller) {
+      pageScroller.addEventListener('scroll', onScroll, { passive: true });
+      pageScroller.style.scrollBehavior = reduce ? 'auto' : 'smooth';
+    }
+  }
   window.addEventListener('resize', onScroll);
   walkX = walkTarget();
   paintChrome();
@@ -808,6 +832,12 @@
 
   function fitStations() {
     var narrow = window.innerWidth <= 820;
+
+  /* phones: the page scrolls inside main, which stops above the guide's band, so no
+     line of text can ever pass under it. Every scroll read goes through here. */
+  var pageScroller = null;
+  function scrollY() { return pageScroller ? pageScroller.scrollTop : window.scrollY; }
+  function scrollMax() { return pageScroller ? (pageScroller.scrollHeight - pageScroller.clientHeight) : (document.documentElement.scrollHeight - window.innerHeight); }
     stationInners.forEach(function (el) {
       el.style.removeProperty('--fit');
       el.style.removeProperty('--fit-top');
