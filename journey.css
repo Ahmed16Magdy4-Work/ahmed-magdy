@@ -561,3 +561,25 @@ a { color: inherit; }
   .open-proof { grid-template-columns: repeat(2, minmax(0,1fr)); gap: 16px 18px; }
   .open-proof b { font-size: 24px; }
 }
+
+/* short viewports: keep the hero above the guide's bubble */
+@media (max-height: 800px) {
+  .open-name { font-size: clamp(52px, 10.5vw, 118px); margin-bottom: 20px; }
+  .open-line { font-size: clamp(17px, 2.1vw, 22px); margin-bottom: 14px; }
+  .open-proof { margin-top: 16px; padding-top: 13px; }
+  .open-proof b { font-size: 25px; }
+  .open-proof span { font-size: 10px; }
+  .open-caveat { margin-top: 8px; }
+  .open-foot { margin-top: 16px; }
+}
+@media (max-height: 720px) {
+  .open-name { font-size: clamp(46px, 9vw, 100px); margin-bottom: 16px; }
+  .open-proof { margin-top: 12px; padding-top: 11px; }
+  .open-proof b { font-size: 22px; }
+}
+
+/* the guide's bubble owns the lower-left on short screens */
+@media (max-height: 800px) {
+  .station-hero .cue { display: none; }
+  .station-hero .open-foot { justify-content: space-between; }
+}
