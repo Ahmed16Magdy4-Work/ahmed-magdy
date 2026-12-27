@@ -472,7 +472,7 @@
     var p = sceneProgress(swapScene);
     var gone = Math.round(clamp(p * 1.35, 0, 1) * beforeItems.length);
     beforeItems.forEach(function (li, i) { li.classList.toggle('gone', i < gone); });
-    var arrived = Math.round(clamp((p - 0.15) / 0.85, 0, 1) * afterItems.length);
+    var arrived = Math.round(clamp((p - 0.10) / 0.62, 0, 1) * afterItems.length);
     afterItems.forEach(function (li, i) { li.classList.toggle('in', i < arrived); });
     swapCount.textContent = gone + ' of ' + beforeItems.length + ' steps removed';
   }

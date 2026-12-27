@@ -606,3 +606,79 @@ a { color: inherit; }
 /* the flow line draws itself as you scroll through the station */
 .flow-fill { stroke: var(--red); opacity: .85; transition: stroke-dashoffset .12s linear; }
 @media (prefers-reduced-motion: reduce) { .flow-fill { stroke-dashoffset: 0 !important; } }
+
+/* short viewports: a station must fit inside the sticky frame */
+@media (max-height: 820px) and (min-width: 821px) {
+  .station-inner { padding-top: 40px; }
+  .panel { padding: 28px 32px; }
+  .station .display { font-size: clamp(28px, 3.4vw, 42px); }
+  .station .meta { font-size: 11.5px; }
+  .flow { margin-top: 22px; }
+  .flow-line { height: 84px; }
+  .flow-nodes { margin-top: -60px; }
+  .flow-detail { font-size: 15px; margin-top: 18px; }
+  .list li { font-size: 13px; margin-bottom: 7px; }
+  .two { margin-top: 24px; gap: 28px; }
+}
+
+@media (max-height: 820px) and (min-width: 821px) {
+  .station-inner { padding-top: 26px; padding-bottom: calc(var(--walker-h, 118px) + 4px); }
+  .panel { padding: 24px 30px; }
+  .flow { margin-top: 16px; }
+  .flow-detail { margin-top: 12px; }
+  .two { margin-top: 18px; }
+  .list li { font-size: 12.5px; margin-bottom: 5px; }
+  .station .label { margin-bottom: 6px; }
+}
+
+@media (max-height: 820px) and (min-width: 821px) {
+  .station-inner { align-items: flex-start; padding-top: 68px; }
+  .station .display { font-size: clamp(26px, 3vw, 38px); }
+  .panel .body.wide { font-size: 13.5px; line-height: 1.5; }
+}
+
+@media (max-height: 820px) and (min-width: 821px) {
+  .list li { font-size: 12px; margin-bottom: 4px; line-height: 1.42; }
+  .flow-detail { font-size: 14px; margin-top: 10px; }
+  .panel .body.wide { font-size: 13px; }
+  .two { margin-top: 14px; }
+}
+
+@media (max-height: 820px) and (min-width: 821px) {
+  .station-inner { padding-top: 62px; }
+  .panel { padding: 16px 26px; }
+  .flow { margin-top: 10px; }
+  .flow-detail { margin-top: 8px; }
+  .list li { margin-bottom: 3px; }
+  .two { margin-top: 10px; }
+  .panel .body.wide { font-size: 12.5px; }
+  .station .meta { font-size: 11px; }
+}
+
+/* short viewports: the guide's bubble moves beside him so it never sits on the panel */
+@media (max-height: 820px) and (min-width: 821px) {
+  .bubble {
+    bottom: auto; top: 6px; left: calc(100% + 16px); transform: translate(-6px, 0) scale(.96);
+  }
+  .bubble.show { transform: translate(0, 0) scale(1); }
+  .bubble::after {
+    top: 50%; left: -10px; margin-left: 0; margin-top: -5px;
+    border-top-color: transparent; border-right-color: var(--paper); border-left-color: transparent;
+  }
+  .panel { padding: 12px 22px; }
+  .flow { margin-top: 6px; }
+  .flow-detail { margin-top: 6px; }
+  .two { margin-top: 8px; }
+  .list li { line-height: 1.38; }
+}
+
+/* short viewports: the closing station must keep its caveat clear of the guide */
+@media (max-height: 820px) and (min-width: 821px) {
+  #cv .panel { margin-top: 16px !important; padding: 16px 24px; }
+  #cv .actions { margin-top: 12px; }
+  #cv .contact-grid { gap: 9px; margin-top: 10px; }
+  #cv .card { padding: 9px 13px; }
+  #cv .panel .body.wide { font-size: 12.5px; }
+  #cv .tiny { margin-top: 10px; }
+  #cv .station-inner { padding-bottom: calc(var(--walker-h) + 40px); }
+}
