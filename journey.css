@@ -1016,7 +1016,7 @@ h3, .path-title, .cv-role-head { color: var(--c-headline); }
    the station's own caption is the phone's answer */
 @media (min-width: 821px) {
   .station-caption { display: none; }
-  .bubble { display: block !important; bottom: 12px !important; left: var(--pad) !important; right: auto !important;
+  .bubble { display: block !important; bottom: 36px !important; left: var(--pad) !important; right: auto !important;
     max-width: 54ch; white-space: normal; text-align: left; transform: translateY(6px) scale(.985); }
   .bubble.show { transform: none; }
   .bubble::after { display: none; }
@@ -1024,12 +1024,15 @@ h3, .path-title, .cv-role-head { color: var(--c-headline); }
      hidden, and it sits below the last line a reader is looking at */
   /* a solid strip holds the caption, and a long fade above it dims the next line
      out instead of cutting it at the strip's edge */
+  /* a solid stage at the bottom of the frame: the guide stands on it and the caption
+     sits on it, so neither can ever cover a line. Content dims out above it. */
   .walker::before {
-    content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 44px;
+    content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 104px;
     background: #0b3430; pointer-events: none; z-index: -1;
   }
+  .walker-body { bottom: 6px; }
   .walker::after {
-    content: ''; position: absolute; left: 0; right: 0; bottom: 44px; height: 84px;
+    content: ''; position: absolute; left: 0; right: 0; bottom: 104px; height: 84px;
     background: linear-gradient(to top, #0b3430 0%, rgba(11,52,48,.86) 45%, rgba(11,52,48,0) 100%);
     pointer-events: none; z-index: -1;
   }
