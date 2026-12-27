@@ -339,7 +339,8 @@
   var roadFill = document.getElementById('roadFill');
   var bubble = document.getElementById('bubble');
   /* on a phone the line belongs to the dock, not to the robot: full width, never clipped */
-  if (narrow && bubble && walkerEl) { walkerEl.appendChild(bubble); }
+  /* the caption always belongs to the guide's band, not to the robot's moving box */
+  if (bubble && walkerEl) { walkerEl.appendChild(bubble); }
   var sunEl = document.getElementById('sun');
   var walkTimer = null;
   var bubbleTimer = null;
@@ -401,7 +402,10 @@
     var a = e.target.closest('a[href^="#"]');
     if (!a) return;
     var id = (a.getAttribute('href') || '').slice(1);
-    if (sectionLines[id]) setTimeout(function () { speak(id); }, 80);
+    if (!sectionLines[id]) return;
+    captionLockUntil = Date.now() + 1800;
+    setSection(id, true);
+    setTimeout(function () { speak(id); }, 80);
   });
 
   setSound(false);
@@ -432,8 +436,13 @@
   }
   paintStationTag('open');
 
-  function setSection(id) {
+  /* a tapped station owns the caption until the page arrives there, so the words on
+     screen and the words being spoken are always the same station */
+  var captionLockUntil = 0;
+
+  function setSection(id, force) {
     if (!sectionLines[id] || id === currentSection) return;
+    if (!force && Date.now() < captionLockUntil) return;
     currentSection = id;
     paintStationTag(id);
     var line = sectionLines[id];
@@ -505,11 +514,9 @@
         bubble.style.left = '';
         bubble.style.marginLeft = '0px';
       } else {
-        var shift = 0;
-        if (cx - bw / 2 < 14) shift = 14 - (cx - bw / 2);
-        else if (cx + bw / 2 > window.innerWidth - 14) shift = (window.innerWidth - 14) - (cx + bw / 2);
-        bubble.style.marginLeft = shift.toFixed(1) + 'px';
-        bubble.style.setProperty('--arrow', (50 - (shift / (bw || 1)) * 100).toFixed(1) + '%');
+        /* desktop: the caption sits in the band below the content, at a fixed edge */
+        bubble.style.left = '';
+        bubble.style.marginLeft = '0px';
       }
     }
     roadFill.style.width = (p * 100).toFixed(2) + '%';
@@ -744,12 +751,14 @@
         var m = getComputedStyle(k);
         contentH += k.offsetHeight + parseFloat(m.marginTop || 0) + parseFloat(m.marginBottom || 0);
       });
+      /* a card can overflow its own wrapper, so the wrapper's own overflow counts too */
+      contentH = Math.max(contentH, el.scrollHeight - padTop - padBottom);
       if (contentH > avail + 2) {
         el.style.setProperty('--fit-top', padTop + 'px');
         /* a scaled station is laid out from its top edge, not centred on an
            overflowing box, so nothing is pushed above the frame */
         el.classList.add('scaled');
-        el.style.setProperty('--fit', Math.max(0.74, avail / contentH).toFixed(3));
+        el.style.setProperty('--fit', Math.max(0.5, avail / contentH).toFixed(3));
       }
     });
   }

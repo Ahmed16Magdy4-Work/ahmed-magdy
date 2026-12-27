@@ -39,7 +39,7 @@
   --pad: clamp(20px, 4vw, 44px);
   --max: 1060px;
   /* the band now holds the caption line as well as the guide: content is fitted above it */
-  --walker-h: 164px;
+  --walker-h: clamp(120px, 19vh, 164px);
 }
 
 * { box-sizing: border-box; }
@@ -904,4 +904,78 @@ a { color: inherit; }
   .sound { right: 10px; top: 8px; bottom: auto; height: 30px; padding: 0 10px; }
   .sound-label { display: none; }
   .bubble { right: 54px; }
+}
+
+/* ================= the type and colour system =================
+   One scale, one role per kind of line, one palette every station shares.
+   Two contexts only: on the sea, and on paper. Nothing is coloured station by station. */
+:root {
+  --t-eyebrow: 10.5px;
+  --t-display: clamp(26px, 3vw, 38px);
+  --t-lead: 17px;
+  --t-body: 14.5px;
+  --t-caption: 12.5px;
+  --t-micro: 11px;
+
+  --c-eyebrow: rgba(254, 226, 202, .62);
+  --c-headline: #fff8ee;
+  --c-lead: rgba(255, 246, 236, .92);
+  --c-body: rgba(255, 246, 236, .82);
+  --c-caption: rgba(254, 226, 202, .64);
+  --c-rule: rgba(254, 226, 202, .22);
+  --c-numeral: #fee2ca;
+  --c-accent: #ef9a6a;
+}
+/* paper: the same roles, read on a light surface */
+.panel, .drawer-body, .drawer, .figures-window, .cv-card {
+  --c-eyebrow: #9a7c62;
+  --c-headline: #2b1403;
+  --c-lead: #3d2412;
+  --c-body: #5a4331;
+  --c-caption: #8a715c;
+  --c-rule: rgba(43, 20, 3, .1);
+  --c-numeral: #2b1403;
+  --c-accent: #c4693f;
+}
+
+.label, .eyebrow {
+  font-size: var(--t-eyebrow);
+  letter-spacing: .18em;
+  font-weight: 500;
+  color: var(--c-eyebrow);
+}
+.label.cream, .scene-copy .label, .station .label.cream { color: var(--c-eyebrow); }
+.display { color: var(--c-headline); }
+.body { font-size: var(--t-body); color: var(--c-body); line-height: 1.62; }
+.body.strong { color: var(--c-lead); font-weight: 500; }
+.body.on-sea { color: var(--c-body); }
+.tiny, .meta, .path-years, .path-org, .swap-count, .loop-detail, .caveat, .figures-note {
+  font-size: var(--t-caption);
+  color: var(--c-caption);
+}
+.list li, .path-line { color: var(--c-body); }
+h3, .path-title, .cv-role-head { color: var(--c-headline); }
+/* numerals are a role of their own: they line up and they are the brightest thing in the row */
+.figure-num, .fig-num, .num, .figures-window .n, .stat-num {
+  color: var(--c-numeral);
+  font-variant-numeric: tabular-nums lining-nums;
+  font-feature-settings: "tnum" 1, "lnum" 1;
+  letter-spacing: -.02em;
+}
+/* the numbers station's three roles: index, numeral, label */
+.figure-i { font-size: var(--t-eyebrow); letter-spacing: .16em; color: var(--c-caption); font-variant-numeric: tabular-nums; }
+.figure-label { font-size: var(--t-caption); color: var(--c-body); line-height: 1.45; }
+/* rules are one weight everywhere */
+.path li, .cv-role, .swap-col, .loop-rail, .stepper-rail { border-color: var(--c-rule); }
+
+/* desktop: the caption lives in the guide's band, at the left edge of the column,
+   so it can never sit on a card no matter where the guide has walked to */
+@media (min-width: 821px) {
+  .bubble {
+    left: var(--pad); right: auto; bottom: calc(var(--walker-h) - 42px);
+    max-width: 54ch; white-space: normal; text-align: left;
+    transform: translateY(6px) scale(.985);
+  }
+  .bubble.show { transform: none; }
+  .bubble::after { display: none; }
 }
