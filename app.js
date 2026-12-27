@@ -3,6 +3,10 @@
   'use strict';
 
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  /* phones get the journey as a document: no pinned frames, no scroll-progress reveals.
+     Everything that a desktop scroll would reveal is simply shown. */
+  var narrow = window.matchMedia('(max-width: 820px)').matches;
+  var simple = reduce || narrow;
   var clamp = function (v, a, b) { return Math.max(a, Math.min(b, v)); };
   var lerp = function (a, b, t) { return a + (b - a) * t; };
 
@@ -401,11 +405,19 @@
     if (bubble) {
       var cx = x + w / 2;
       var bw = bubble.offsetWidth || 240;
-      var shift = 0;
-      if (cx - bw / 2 < 14) shift = 14 - (cx - bw / 2);
-      else if (cx + bw / 2 > window.innerWidth - 14) shift = (window.innerWidth - 14) - (cx + bw / 2);
-      bubble.style.marginLeft = shift.toFixed(1) + 'px';
-      bubble.style.setProperty('--arrow', (50 - (shift / (bw || 1)) * 100).toFixed(1) + '%');
+      if (narrow) {
+        /* phone: the line sits beside him inside the dock, never off the edge */
+        var bl = clamp(x + w + 8, 14, Math.max(14, window.innerWidth - bw - 14));
+        bubble.style.left = (bl - x).toFixed(1) + 'px';
+        bubble.style.marginLeft = '0px';
+        bubble.style.setProperty('--arrow', (50 + ((x + w / 2) - (bl + bw / 2)) / (bw || 1) * 100).toFixed(1) + '%');
+      } else {
+        var shift = 0;
+        if (cx - bw / 2 < 14) shift = 14 - (cx - bw / 2);
+        else if (cx + bw / 2 > window.innerWidth - 14) shift = (window.innerWidth - 14) - (cx + bw / 2);
+        bubble.style.marginLeft = shift.toFixed(1) + 'px';
+        bubble.style.setProperty('--arrow', (50 - (shift / (bw || 1)) * 100).toFixed(1) + '%');
+      }
     }
     roadFill.style.width = (p * 100).toFixed(2) + '%';
     if (sunEl && !reduce) {
@@ -474,6 +486,7 @@
   var numbersScene = document.getElementById('numbers');
   function paintFigures() {
     if (!figuresWin || !figuresTrack || !numbersScene) return;
+    if (simple) { figuresWin.classList.remove('at-start', 'at-end'); return; }
     var p = sceneProgress(numbersScene);
     var shift = Math.max(0, figuresTrack.scrollWidth - figuresWin.clientWidth);
     var t = clamp((p - 0.10) / 0.55, 0, 1);
@@ -492,6 +505,11 @@
   }
 
   function paintLoop() {
+    if (simple) {
+      loopFill.style.width = '100%';
+      loopStepEls.forEach(function (s) { s.classList.add('on'); });
+      return;
+    }
     var rect = loopEl.getBoundingClientRect();
     var p = clamp((window.innerHeight * 0.85 - rect.top) / (rect.height + window.innerHeight * 0.2), 0, 1);
     loopFill.style.width = (p * 100).toFixed(1) + '%';
@@ -504,7 +522,7 @@
     var max = document.documentElement.scrollHeight - window.innerHeight;
     progressEl.style.width = (max > 0 ? (window.scrollY / max) * 100 : 0) + '%';
     document.documentElement.style.setProperty('--sy', String(Math.round(window.scrollY)));
-    if (!reduce) {
+    if (!simple) {
       stationEls.forEach(function (el) {
         var r = el.getBoundingClientRect();
         var hold = Math.max(1, r.height - window.innerHeight);
@@ -521,7 +539,7 @@
         wrap.style.transform = 'translate3d(' + ((out * -drift) + (enter * drift * 0.78)).toFixed(1) + 'px,' + (-out * 16).toFixed(1) + 'px,0)';
       });
     }
-    if (!reduce) {
+    if (!simple) {
       var y = Math.min(window.scrollY, window.innerHeight);
       var t = clamp(y / (window.innerHeight * 0.9), 0, 1);
       openName.style.transform = 'translateY(' + (-t * 60).toFixed(1) + 'px)';
@@ -536,13 +554,13 @@
     requestAnimationFrame(function () {
       paintChrome();
       paintWalker();
-      if (!reduce) {
+      if (!simple) {
         paintAssemble();
         paintSwap();
         paintFigures();
+        paintFlow();
       }
       paintLoop();
-      if (!reduce) paintFlow();
       ticking = false;
     });
   }
@@ -551,7 +569,7 @@
     f.addEventListener('click', function () { f.classList.toggle('placed'); });
   });
 
-  if (reduce) {
+  if (simple) {
     frags.forEach(function (f, i) {
       var col = i % 2, row = Math.floor(i / 2);
       f.style.transform = 'translate(calc(-50% + ' + ((col === 0 ? 0.26 : 0.72) * 100 - 50) + '%), calc(-50% + ' + ((0.16 + row * 0.19) * 100 - 50) + '%))';
