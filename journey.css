@@ -528,7 +528,9 @@ a { color: inherit; }
 .path-row.open .path-line { display: none; }
 .path-row.open .path-more li { font-size: 11.5px; line-height: 1.45; margin-bottom: 4px; }
 .path-row.open .path-more { max-height: none; }
-.path-row:focus-visible { outline: 2px solid var(--red); outline-offset: 4px; border-radius: 8px; }
+.path-row:focus-visible { outline: none; }
+/* the ring is for people moving with the keyboard, not for a tap */
+html.kbd-nav .path-row:focus-visible { outline: 2px solid var(--red); outline-offset: 4px; border-radius: 8px; }
 
 /* bullets are not path rows */
 .path .path-more li {
@@ -1344,4 +1346,8 @@ h1:focus-visible, h2:focus-visible, h3:focus-visible, [tabindex="-1"]:focus-visi
   #route .path-row .path-toggle { display: none; }
   #route .path-row.open { background: none; padding-left: 0; margin-left: 0; }
   #route .path-row.open .path-line { display: block; }
+}
+@media (max-width: 760px) {
+  /* a row that is open reads as state, not as focus */
+  #route .path-row.open { background: rgba(43,20,3,.035); border-radius: 10px; }
 }

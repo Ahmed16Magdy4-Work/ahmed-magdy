@@ -886,6 +886,19 @@
     loopStepEls.forEach(function (s, i) { s.classList.toggle('on', i < lit); });
   }
 
+  /* a focus ring only when someone is actually moving with the keyboard */
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Tab' || e.key === 'ArrowDown' || e.key === 'ArrowUp' || e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+      document.documentElement.classList.add('kbd-nav');
+    }
+  }, true);
+  document.addEventListener('pointerdown', function () { document.documentElement.classList.remove('kbd-nav'); }, true);
+  /* wide screens show the whole education record: no fold to open */
+  (function () {
+    var edu = document.querySelector('#route details.fold-block');
+    if (edu && window.matchMedia('(min-width: 761px)').matches) edu.open = true;
+  })();
+
   var stationEls = Array.prototype.slice.call(document.querySelectorAll('.station, .scene'));
   function paintChrome() {
     var max = document.documentElement.scrollHeight - window.innerHeight;
