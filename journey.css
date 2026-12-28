@@ -1271,3 +1271,15 @@ h1:focus-visible, h2:focus-visible, h3:focus-visible, [tabindex="-1"]:focus-visi
   .station .station-inner { padding-bottom: 50px; }
   .station-guide { padding-bottom: 46px; }
 }
+
+/* the plain-page action sits apart from the stations, with no marker of its own */
+.nav-plain { margin-top: 6px; border-top: 1px solid rgba(43,20,3,.14); border-radius: 0 0 11px 11px; }
+.nav-plain-icon { min-width: 16px; font-size: 13px; color: var(--sea); }
+/* current station is a state, not a focus ring */
+.nav-list a:focus-visible { outline: none; background: rgba(31,125,117,.14); }
+.nav-list a[aria-current="true"] { background: rgba(31,125,117,.16); }
+@media (max-width: 760px) {
+  #person .chips li { padding: 3px 8px; font-size: 10.5px; }
+  #person .loop-steps { gap: 4px 12px; }
+  #person .panel + .panel { margin-top: 10px; }
+}
