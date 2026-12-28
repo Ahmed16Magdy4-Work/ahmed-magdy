@@ -1288,3 +1288,40 @@ h1:focus-visible, h2:focus-visible, h3:focus-visible, [tabindex="-1"]:focus-visi
   #person .two.gap > .panel:first-child { padding-bottom: 22px; }
 }
 @media (max-width: 760px) { #person .panel { padding: 14px; } }
+/* phones: the five loop lines stay readable inside the card */
+@media (max-width: 760px) {
+  #person .loop { margin: 16px 0 0; }
+  #person .loop-rail { display: none; }
+  #person .loop-steps { display: block; margin-top: 0; gap: 0; }
+  #person .loop-step { padding: 0 0 0 15px; margin: 0 0 8px; }
+  #person .loop-step:last-child { margin-bottom: 0; }
+  #person .loop-step::before { top: 5px; left: 0; width: 7px; height: 7px; border-width: 1px; }
+  #person .loop-name { font-size: 12.5px; margin: 0 0 1px; }
+  #person .loop-step .loop-detail { display: block; font-size: 11.5px; line-height: 1.45; margin: 0; }
+  #person .two.gap > .panel:first-child .body { font-size: 12.5px; line-height: 1.5; }
+  #person .two.gap > .panel:first-child { padding: 12px 14px; }
+  #person .two.gap > .panel:first-child .label { margin-bottom: 4px; }
+}
+@media (max-width: 760px) {
+  /* the AI note reads as a caption under the loop, not a heavy card */
+  #person .two.gap { margin-top: 10px; gap: 12px; }
+  #person .two.gap > .panel:first-child {
+    background: none; box-shadow: none; border-radius: 0; padding: 10px 0 0;
+    border-top: 1px solid var(--line-soft);
+  }
+  #person .two.gap > .panel:first-child .label { margin-bottom: 3px; font-size: 9.5px; }
+  #person .two.gap > .panel:first-child .body { font-size: 12px; line-height: 1.45; margin: 0; }
+  /* the loop's five lines, tighter */
+  #person .loop-step { margin-bottom: 7px; }
+  #person .loop-step .loop-detail { font-size: 11px; line-height: 1.36; }
+  #person .loop-name { font-size: 12px; }
+  /* skills as plain wrapped names rather than pills */
+  #person .chips { gap: 2px 12px; margin-top: 10px; }
+  #person .chips li { background: none; border: 0; padding: 2px 0; font-size: 11px; border-radius: 0; }
+  #person .panel[style] { margin-top: 14px !important; }
+}
+@media (max-width: 760px) { :root { --top-safe: 140px; } }
+@media (max-width: 760px) {
+  #person .two.gap > .panel:first-child .label { color: rgba(254,226,202,.72); }
+  #person .two.gap > .panel:first-child .body { color: rgba(254,226,202,.9); }
+}
