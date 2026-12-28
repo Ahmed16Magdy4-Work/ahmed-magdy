@@ -474,6 +474,12 @@
         }
         if (!list.children.length) { tail.parentNode.removeChild(tail); break; }
       }
+      /* a panel that handed everything to the cards behind it is left holding nothing
+         but its label: drop the empty card instead of showing a box with no content */
+      var leftovers = Array.prototype.slice.call(panel.children).filter(function (k) {
+        return !(k.classList && k.classList.contains('label'));
+      });
+      if (!leftovers.length) panel.style.display = 'none';
     });
   }
   splitTallCards();
