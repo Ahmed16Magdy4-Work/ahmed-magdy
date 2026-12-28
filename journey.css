@@ -1138,3 +1138,12 @@ h3, .path-title, .cv-role-head { color: var(--c-headline); }
   .sn-btn { flex: 1 1 0; max-width: none; text-align: center; }
 }
 .station-count { display: none; }
+
+/* programmatic focus moves the reader without drawing a box: the ring is for keyboards */
+h1:focus, h2:focus, h3:focus, p:focus, div:focus, ul:focus, [tabindex="-1"]:focus,
+h1:focus-visible, h2:focus-visible, h3:focus-visible, [tabindex="-1"]:focus-visible { outline: none; }
+
+/* while the sections menu is open nothing behind it is readable or tappable */
+.nav-scrim { position: fixed; inset: 0; z-index: 70; background: rgba(6,42,39,.78); backdrop-filter: blur(3px); }
+.nav-scrim[hidden] { display: none; }
+.nav-list a:focus-visible { outline: 2px solid var(--red); outline-offset: -2px; border-radius: 11px; }

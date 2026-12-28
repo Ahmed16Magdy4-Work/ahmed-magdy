@@ -477,12 +477,19 @@
       navListItems.push(a);
     });
   }
+  var navScrim = document.getElementById('navScrim');
   function setNavOpen(open) {
     if (!navList || !navToggle) return;
     navList.hidden = !open;
+    if (navScrim) navScrim.hidden = !open;
     navToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
     navToggle.classList.toggle('open', open);
+    if (open) { var first = navList.querySelector('a'); if (first) first.focus({ preventScroll: true }); }
   }
+  if (navScrim) navScrim.addEventListener('click', function () { setNavOpen(false); });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && navList && !navList.hidden) setNavOpen(false);
+  });
   if (navToggle) {
     navToggle.addEventListener('click', function () { setNavOpen(navList.hidden); });
   }
