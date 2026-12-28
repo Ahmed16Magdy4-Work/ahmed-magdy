@@ -331,17 +331,32 @@
   var soundBtn = document.getElementById('sound');
   var voiceEl = document.getElementById('voice');
   var soundOn = false;
+  var voiceTimer;
 
   /* one file per station, at the repository root: open.mp3, problem.mp3, ... */
   function voiceFile(id) { return id + '.mp3'; }
 
+  /* the first gesture anywhere on the page is what unlocks audio; after it the
+     browser lets the voice start on its own when the visitor reaches a station */
+  var unlocked = false;
+  function unlock() { unlocked = true; }
+  ['pointerdown', 'touchstart', 'keydown'].forEach(function (ev) {
+    window.addEventListener(ev, unlock, { once: true, passive: true, capture: true });
+  });
+
   function speak(id) {
     if (!soundOn || !voiceEl || !sectionLines[id]) return;
     var src = voiceFile(id);
-    if (voiceEl.getAttribute('src') !== src) voiceEl.setAttribute('src', src);
+    if (voiceEl.getAttribute('src') !== src) {
+      voiceEl.setAttribute('src', src);
+      try { voiceEl.load(); } catch (e) {}
+    }
     try { voiceEl.currentTime = 0; } catch (e) {}
     var p = voiceEl.play();
-    if (p && p.catch) p.catch(function () {});
+    if (p && p.catch) p.catch(function (err) {
+      /* never let the control say on while nothing plays */
+      if (err && (err.name === 'NotAllowedError' || err.name === 'NotSupportedError')) setSound(false);
+    });
   }
 
   function setSound(on) {
@@ -357,9 +372,11 @@
 
   if (soundBtn) {
     soundBtn.addEventListener('click', function () {
+      unlocked = true;
       setSound(!soundOn);
       if (soundOn) speak(currentSection);
     });
+    if (voiceEl) voiceEl.addEventListener('error', function () { if (soundOn) setSound(false); });
   }
 
   /* a station tap is the gesture; the voice follows the visitor, never the scroll */
@@ -370,8 +387,9 @@
     var id = (a.getAttribute('href') || '').slice(1);
     if (!sectionLines[id]) return;
     captionLockUntil = Date.now() + 1800;
+    var same = id === currentSection;
     setSection(id, true);
-    setTimeout(function () { speak(id); }, 80);
+    if (same) speak(id);
   });
 
   setSound(false);
@@ -486,6 +504,10 @@
     if (!force && Date.now() < captionLockUntil) return;
     currentSection = id;
     paintStationTag(id);
+    if (soundOn && unlocked) {
+      clearTimeout(voiceTimer);
+      voiceTimer = setTimeout(function () { if (currentSection === id) speak(id); }, 220);
+    }
     var line = sectionLines[id];
     walkerEl.setAttribute('data-pose', line[1]);
     bubble.textContent = line[0];
@@ -800,7 +822,6 @@
       var target = document.getElementById('problem');
       if (target) target.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
       setTimeout(function () { focusStation('problem'); }, reduce ? 0 : 420);
-      if (soundOn) setTimeout(function () { speak('problem'); }, 140);
     });
   }
   Array.prototype.forEach.call(document.querySelectorAll('a[href^="#"]'), function (a) {
