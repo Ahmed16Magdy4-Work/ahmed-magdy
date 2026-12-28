@@ -204,6 +204,8 @@
     li.setAttribute('tabindex', '0');
     li.setAttribute('aria-expanded', 'false');
     function toggle() {
+      /* on wide screens the whole record is already visible: no fold, no tint */
+      if (window.matchMedia('(min-width: 761px)').matches) return;
       var open = li.classList.toggle('open');
       li.setAttribute('aria-expanded', open ? 'true' : 'false');
       li.querySelector('.path-toggle').textContent = open ? '\u2212' : '+';

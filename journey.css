@@ -1338,3 +1338,10 @@ h1:focus-visible, h2:focus-visible, h3:focus-visible, [tabindex="-1"]:focus-visi
   #route .path-row { grid-template-columns: 84px 1fr 18px !important; gap: 10px !important; }
   #route .path-years { font-size: 9.5px; letter-spacing: .06em; }
 }
+@media (min-width: 761px) {
+  #route .two.gap { align-items: start; }
+  #route .path-row { cursor: default; padding-right: 0; }
+  #route .path-row .path-toggle { display: none; }
+  #route .path-row.open { background: none; padding-left: 0; margin-left: 0; }
+  #route .path-row.open .path-line { display: block; }
+}
