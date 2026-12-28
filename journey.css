@@ -80,6 +80,14 @@ a { color: inherit; }
   position: absolute; left: -6%; right: -6%; bottom: 18vh; height: 26vh;
   background: radial-gradient(120% 100% at 50% 100%, rgba(111,143,74,.55) 0%, rgba(111,143,74,.18) 46%, rgba(111,143,74,0) 72%);
   border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+  /* the hill is a rectangle whose gradient still carries ~20% alpha at its side edges:
+     as the parallax lifts it, those edges would paint as a pale bar. Fade them out. */
+  -webkit-mask-image: linear-gradient(to right, rgba(0,0,0,0) 0%, #000 22%, #000 78%, rgba(0,0,0,0) 100%),
+    linear-gradient(to top, rgba(0,0,0,0) 0%, #000 30%, #000 100%);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(to right, rgba(0,0,0,0) 0%, #000 22%, #000 78%, rgba(0,0,0,0) 100%),
+    linear-gradient(to top, rgba(0,0,0,0) 0%, #000 30%, #000 100%);
+  mask-composite: intersect;
 }
 .world-hill.b { left: 24%; right: -24%; bottom: 12vh; height: 20vh; opacity: .7; }
 .world-waves { position: absolute; left: 0; right: 0; bottom: 0; height: 22vh; opacity: .5; }
@@ -1351,4 +1359,3 @@ h1:focus-visible, h2:focus-visible, h3:focus-visible, [tabindex="-1"]:focus-visi
   /* a row that is open reads as state, not as focus */
   #route .path-row.open { background: rgba(43,20,3,.035); border-radius: 10px; }
 }
-.contact-note { margin: 4px 0 0; opacity: .8; }
