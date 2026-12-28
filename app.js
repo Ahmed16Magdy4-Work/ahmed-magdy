@@ -191,7 +191,8 @@
   path.forEach(function (p, pi) {
     var li = document.createElement('li');
     li.className = 'path-row';
-    var more = (p[4] || []).map(function (b) { return '<li>' + b + '</li>'; }).join('');
+    /* the bullet detail lives in the CV drawer and the PDF: the page keeps the line */
+    var more = '';
     li.innerHTML = '<span class="path-years">' + p[0] + '</span><div class="path-body">'
       + '<p class="path-title">' + p[1] + '</p><p class="path-org">' + p[2] + '</p><p class="path-line">' + p[3] + '</p>'
       + '<ul class="path-more">' + more + '</ul>'
@@ -438,7 +439,7 @@
 
   function paintStationNav(idx) {
     var nav = document.getElementById('stationNav');
-    if (nav) nav.hidden = (idx === 0);
+    if (nav) nav.hidden = (idx === 0 || idx === stationOrder.length - 1);
     if (prevBtn) {
       var prevId = stationOrder[idx - 1];
       prevBtn.disabled = !prevId;

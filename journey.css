@@ -1134,8 +1134,6 @@ h3, .path-title, .cv-role-head { color: var(--c-headline); }
   .nav-toggle { display: inline-flex; }
   .brand-name { display: none; }
   .hire { padding-left: 14px; padding-right: 14px; }
-  .station-nav { left: 12px; right: 12px; bottom: calc(var(--walker-h) + env(safe-area-inset-bottom, 0px) + 2px); justify-content: space-between; }
-  .sn-btn { flex: 1 1 0; max-width: none; text-align: center; }
 }
 .station-count { display: none; }
 
@@ -1169,3 +1167,17 @@ h1:focus-visible, h2:focus-visible, h3:focus-visible, [tabindex="-1"]:focus-visi
 .open-actions .btn { color: var(--cream); border-color: rgba(254,226,202,.5); background: rgba(6,42,39,.28); }
 .open-actions .btn:hover { background: rgba(6,42,39,.42); color: #fff6ec; }
 .actions-note { margin: 10px 0 0; opacity: .8; }
+
+/* the fixed previous/next bar must never sit on content: every station clears it */
+@media (max-width: 760px) {
+  .station .station-inner { padding-bottom: 64px; }
+  .station-hero .open-inner { padding-bottom: calc(var(--walker-h) + 8px); }
+  /* the bar lives in the header band, and the band grows to hold it, so it can
+     never sit on a line of content at any scroll position */
+  :root { --top-safe: 138px; }
+  .station-nav { top: 86px; bottom: auto; left: 12px; right: 12px; justify-content: space-between; }
+  .sn-btn { flex: 1 1 0; max-width: none; text-align: center; }
+}
+@media (max-width: 760px) {
+  .station-guide { padding-bottom: 58px; }
+}
