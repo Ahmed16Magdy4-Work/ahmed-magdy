@@ -430,12 +430,71 @@
   /* the opening caption is written from the same table, so the first station is never stale */
   if (bubble && sectionLines.open) bubble.textContent = sectionLines.open[0];
 
+  var navToggle = document.getElementById('navToggle');
+  var navList = document.getElementById('navList');
+  var navListItems = [];
+  var prevBtn = document.getElementById('prevStation');
+  var nextBtn = document.getElementById('nextStation');
+
+  function paintStationNav(idx) {
+    if (prevBtn) {
+      var prevId = stationOrder[idx - 1];
+      prevBtn.disabled = !prevId;
+      prevBtn.textContent = prevId ? 'Previous: ' + (stationNames[prevId] || '') : 'Previous';
+    }
+    if (nextBtn) {
+      var nextId = stationOrder[idx + 1];
+      nextBtn.disabled = !nextId;
+      nextBtn.textContent = nextId ? 'Next: ' + (stationNames[nextId] || '') : 'Next';
+    }
+  }
+
+  function goStation(id) {
+    var target = document.getElementById(id);
+    if (!target) return;
+    target.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+    setTimeout(function () { focusStation(id); }, reduce ? 0 : 420);
+  }
+
   var stationNames = {
     open: 'Arrival', problem: 'The problem', system: 'The system', automation: 'The automation',
     publishing: 'Publishing hub', numbers: 'The numbers', person: 'How I work',
     route: 'The path here', cv: 'CV and contact'
   };
-  var stationOrder = ['open', 'problem', 'system', 'automation', 'publishing', 'numbers', 'person', 'route', 'cv'];
+  var stationOrder = ['open', 'problem', 'system', 'automation', 'numbers', 'person', 'publishing', 'route', 'cv'];
+
+  if (navList) {
+    stationOrder.forEach(function (id, i) {
+      var a = document.createElement('a');
+      a.href = '#' + id;
+      a.innerHTML = '<span class="nav-num">' + (i + 1) + '</span><span class="nav-name">' + (stationNames[id] || id) + '</span>';
+      a.addEventListener('click', function (e) {
+        e.preventDefault();
+        setNavOpen(false);
+        goStation(id);
+      });
+      navList.appendChild(a);
+      navListItems.push(a);
+    });
+  }
+  function setNavOpen(open) {
+    if (!navList || !navToggle) return;
+    navList.hidden = !open;
+    navToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+    navToggle.classList.toggle('open', open);
+  }
+  if (navToggle) {
+    navToggle.addEventListener('click', function () { setNavOpen(navList.hidden); });
+  }
+  if (prevBtn) prevBtn.addEventListener('click', function () {
+    var i = stationOrder.indexOf(currentSection);
+    if (i > 0) goStation(stationOrder[i - 1]);
+  });
+  if (nextBtn) nextBtn.addEventListener('click', function () {
+    var i = stationOrder.indexOf(currentSection);
+    if (i > -1 && i < stationOrder.length - 1) goStation(stationOrder[i + 1]);
+  });
+  paintStationNav(0);
 
   /* phones have no band and no fixed overlay: the guide and its line belong to the
      station, at the end of it, so neither can ever sit on a line of text */
@@ -544,16 +603,23 @@
     if (!force && Date.now() < captionLockUntil) return;
     currentSection = id;
     paintStationTag(id);
+    var sIdx = stationOrder.indexOf(id);
+    if (sIdx > -1) {
+      paintStationNav(sIdx);
+      Array.prototype.forEach.call(navListItems, function (a) {
+        if (a.getAttribute('href') === '#' + id) { a.setAttribute('aria-current', 'true'); } else { a.removeAttribute('aria-current'); }
+      });
+    }
     if (soundOn && unlocked) {
       clearTimeout(voiceTimer);
       voiceTimer = setTimeout(function () {
         if (currentSection !== id || Date.now() < itemLockUntil) return;
         speak(id);
-      }, 220);
+      }, 1200);
     }
     var line = sectionLines[id];
     walkerEl.setAttribute('data-pose', line[1]);
-    bubble.textContent = line[0];
+    bubble.textContent = (stationOrder.indexOf(id) + 1) + ' of ' + stationOrder.length + ' · ' + line[0];
     bubble.classList.add('show');
     /* the line's width changes with its text, so re-place the guide once it has laid out */
     requestAnimationFrame(function () { requestAnimationFrame(paintWalker); });

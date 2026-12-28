@@ -32,6 +32,11 @@
     <span class="brand-mark">AM</span>
     <span class="brand-name">Ahmed Magdy</span>
   </a>
+  <button class="nav-toggle" id="navToggle" type="button" aria-expanded="false" aria-controls="navList">
+    <span class="nav-toggle-label">Sections</span>
+    <span class="nav-toggle-mark" aria-hidden="true">+</span>
+  </button>
+  <nav class="nav-list" id="navList" aria-label="Stations" hidden></nav>
   <a class="hire" href="#cv">Hire me</a>
 </header>
 
@@ -40,9 +45,9 @@
   <a href="#problem" data-label="The problem"></a>
   <a href="#system" data-label="The system"></a>
   <a href="#automation" data-label="Automation"></a>
-  <a href="#publishing" data-label="Publishing Hub"></a>
   <a href="#numbers" data-label="The numbers"></a>
   <a href="#person" data-label="How I work"></a>
+  <a href="#publishing" data-label="Publishing Hub"></a>
   <a href="#route" data-label="The path here"></a>
   <a href="#cv" data-label="CV and contact"></a>
 </nav>
@@ -86,6 +91,11 @@
   <audio id="voice" preload="none"></audio>
 </div>
 
+<div class="station-nav" id="stationNav">
+  <button class="sn-btn sn-prev" id="prevStation" type="button">Previous</button>
+  <button class="sn-btn sn-next" id="nextStation" type="button">Next</button>
+</div>
+
 <main>
 
   <!-- 00 -->
@@ -104,7 +114,6 @@
       </ul>
       <p class="open-caveat">Figures from his own reporting, not independently audited.</p>
       <div class="open-foot">
-        <span class="cue"><span class="cue-line" aria-hidden="true"></span> Scroll. It starts with a mess.</span>
         <button class="btn btn-primary btn-start" id="startRoute" type="button">Start the route</button>
         <span class="open-now">Currently Operations Specialist, Operations and Systems at ElKheta</span>
       </div>
@@ -221,42 +230,11 @@
     </div>
   </section>
 
-  <!-- 04 -->
-  <section class="station act" id="publishing">
-    <div class="station-inner">
-    <div class="wrap">
-      <p class="label cream">04 · Publishing Hub</p>
-      <h2 class="display">A publishing workflow that replaced manual steps.</h2>
-      <p class="meta">ElKheta · Project Management Courses · Builder, implementation and workflow development · Version 1, November 2026</p>
-      <div class="panel">
-        <p class="body wide">An internal production workflow built to replace several manual publishing steps with a structured preparation, review, publishing, and verification process.</p>
-        <div class="stepper" id="stepper">
-          <div class="stepper-rail" aria-hidden="true"><span class="stepper-fill" id="stepperFill"></span></div>
-          <div class="stepper-steps" id="stepperSteps" role="tablist" aria-label="The publishing workflow"></div>
-          <div class="stepper-body">
-            <p class="stepper-detail" id="stepperDetail" role="tabpanel"></p>
-            <div class="stepper-nav">
-              <button class="btn btn-quiet" id="stepPrev" type="button" aria-label="Previous step">Previous</button>
-              <span class="tiny" id="stepCount">1 / 5</span>
-              <button class="btn btn-quiet" id="stepNext" type="button" aria-label="Next step">Next</button>
-            </div>
-          </div>
-        </div>
-        <ul class="list result reveal">
-          <li>Publishing moved from a set of manual steps to one workflow with status, verification, and a record of each operation.</li>
-          <li>The business owner keeps business logic, priorities, and approvals. My responsibility is the technical build and implementation inside the approved scope.</li>
-          <li>Version 1 was designed to run without ongoing AI execution costs.</li>
-        </ul>
-      </div>
-    </div>
-    </div>
-  </section>
-
   <!-- 05 -->
   <section class="station act act-numbers" id="numbers">
     <div class="station-inner">
     <div class="wrap">
-      <p class="label cream">05 · The numbers</p>
+      <p class="label cream">04 · The numbers</p>
       <h2 class="display">What the work moved.</h2>
       <div class="figures-window">
         <div class="figures" id="figures">
@@ -282,7 +260,7 @@
   <section class="station act" id="person">
     <div class="station-inner">
     <div class="wrap">
-      <p class="label cream">06 · How I work</p>
+      <p class="label cream">05 · How I work</p>
       <h2 class="display">Understand, design, build, then prove it in the room.</h2>
       <div class="panel" style="margin-top:30px">
         <div class="loop" id="loop">
@@ -302,6 +280,37 @@
           <div class="tabs" id="tabs" role="tablist" aria-label="Skill groups"></div>
           <ul class="chips" id="tabPanel" role="tabpanel"></ul>
         </div>
+      </div>
+    </div>
+    </div>
+  </section>
+
+  <!-- 04 -->
+  <section class="station act" id="publishing">
+    <div class="station-inner">
+    <div class="wrap">
+      <p class="label cream">06 · Publishing Hub</p>
+      <h2 class="display">A publishing workflow that replaced manual steps.</h2>
+      <p class="meta">ElKheta · Project Management Courses · Builder, implementation and workflow development · Version 1, November 2026</p>
+      <div class="panel">
+        <p class="body wide">An internal production workflow built to replace several manual publishing steps with a structured preparation, review, publishing, and verification process.</p>
+        <div class="stepper" id="stepper">
+          <div class="stepper-rail" aria-hidden="true"><span class="stepper-fill" id="stepperFill"></span></div>
+          <div class="stepper-steps" id="stepperSteps" role="tablist" aria-label="The publishing workflow"></div>
+          <div class="stepper-body">
+            <p class="stepper-detail" id="stepperDetail" role="tabpanel"></p>
+            <div class="stepper-nav">
+              <button class="btn btn-quiet" id="stepPrev" type="button" aria-label="Previous step">Previous</button>
+              <span class="tiny" id="stepCount">1 / 5</span>
+              <button class="btn btn-quiet" id="stepNext" type="button" aria-label="Next step">Next</button>
+            </div>
+          </div>
+        </div>
+        <ul class="list result reveal">
+          <li>Publishing moved from a set of manual steps to one workflow with status, verification, and a record of each operation.</li>
+          <li>The business owner keeps business logic, priorities, and approvals. My responsibility is the technical build and implementation inside the approved scope.</li>
+          <li>Version 1 was designed to run without ongoing AI execution costs.</li>
+        </ul>
       </div>
     </div>
     </div>
