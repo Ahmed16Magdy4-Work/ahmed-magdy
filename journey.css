@@ -1325,3 +1325,12 @@ h1:focus-visible, h2:focus-visible, h3:focus-visible, [tabindex="-1"]:focus-visi
   #person .two.gap > .panel:first-child .label { color: rgba(254,226,202,.72); }
   #person .two.gap > .panel:first-child .body { color: rgba(254,226,202,.9); }
 }
+/* phones: a station ends and the next begins without a blank screen between */
+@media (max-width: 760px) {
+  .station .station-inner { padding-bottom: 8px; }
+  .station-guide { padding-bottom: 10px; }
+}
+@media (max-width: 760px) {
+  .station-guide { margin-top: 0; }
+  .station .station-inner { padding-bottom: 0; }
+}
