@@ -1087,7 +1087,11 @@
   function contentSpan(el, padTop, padBottom) {
     var box = el.getBoundingClientRect();
     var top = box.top + padTop;
-    var limit = box.top + el.offsetHeight - padBottom;
+    /* on a wide screen the band's own fade sits above the guide: content that reaches
+       into it is dimmed and reads as cut, so the fit has to stop above the fade, not
+       at the padding edge. */
+    var fade = window.innerWidth > 820 ? 24 : 0;
+    var limit = box.top + el.offsetHeight - padBottom - fade;
     var deepest = top;
     var nodes = el.querySelectorAll('*');
     for (var i = 0; i < nodes.length; i++) {

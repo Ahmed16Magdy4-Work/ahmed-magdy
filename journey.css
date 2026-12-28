@@ -413,9 +413,11 @@ a { color: inherit; }
 
 /* header legible over sky and over the sea bands */
 .brand {
-  background: rgba(15, 84, 78, .5);
+  /* no backdrop blur on the header chrome: on a jump scroll the browser re-samples the
+     backdrop and paints a pale blurred copy of this row behind it for a moment. A
+     slightly denser fill keeps the same legibility with nothing to re-sample. */
+  background: rgba(15, 84, 78, .62);
   padding: 7px 15px 7px 8px; border-radius: 999px;
-  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
   border: 1px solid rgba(254,226,202,.18);
 }
 .top.on-dark .brand { background: rgba(9, 60, 56, .55); }
@@ -1035,7 +1037,9 @@ h3, .path-title, .cv-role-head { color: var(--c-headline); }
    the station's own caption is the phone's answer */
 @media (min-width: 821px) {
   .station-caption { display: none; }
-  .bubble { display: block !important; bottom: 36px !important; left: var(--pad) !important; right: auto !important;
+  /* top must be cleared too: a short viewport pins the bubble to the walker's top edge,
+     and leaving both top and bottom set stretches the caption into an empty box */
+  .bubble { display: block !important; top: auto !important; bottom: 36px !important; left: var(--pad) !important; right: auto !important;
     max-width: 54ch; white-space: normal; text-align: left; transform: translateY(6px) scale(.985); }
   .bubble.show { transform: none; }
   .bubble::after { display: none; }
@@ -1139,9 +1143,9 @@ h3, .path-title, .cv-role-head { color: var(--c-headline); }
   color: rgba(254,226,202,.8); }
 
 .station-nav { position: fixed; right: 14px; bottom: 14px; z-index: 60; display: flex; gap: 8px; }
-.sn-btn { border: 1px solid rgba(254,226,202,.42); background: rgba(6,42,39,.62); color: var(--cream);
+.sn-btn { border: 1px solid rgba(254,226,202,.42); background: rgba(6,42,39,.72); color: var(--cream);
   font: inherit; font-size: 11.5px; letter-spacing: .02em; padding: 9px 13px; border-radius: 999px; cursor: pointer;
-  backdrop-filter: blur(6px); max-width: 46vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  max-width: 46vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .sn-btn:disabled { opacity: .32; cursor: default; }
 @media (max-width: 760px) {
   .nav-toggle { display: inline-flex; }
