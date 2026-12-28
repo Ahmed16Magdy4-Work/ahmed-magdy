@@ -1287,3 +1287,4 @@ h1:focus-visible, h2:focus-visible, h3:focus-visible, [tabindex="-1"]:focus-visi
   #person .two.gap { align-items: start; }
   #person .two.gap > .panel:first-child { padding-bottom: 22px; }
 }
+@media (max-width: 760px) { #person .panel { padding: 14px; } }
