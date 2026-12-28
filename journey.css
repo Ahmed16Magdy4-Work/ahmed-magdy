@@ -1207,3 +1207,41 @@ h1:focus-visible, h2:focus-visible, h3:focus-visible, [tabindex="-1"]:focus-visi
   .station-hero .open-proof { gap: 0 16px; }
   .station-hero .open-foot { margin-top: 6px; }
 }
+
+/* phones: the after column is what the tap reveals inline, so it does not also
+   need to sit in the scroll as a second list */
+@media (max-width: 760px) {
+  .swap-col[data-side="after"] { display: none; }
+  .swap { grid-template-columns: 1fr; }
+}
+@media (max-width: 760px) {
+  #numbers .figures { grid-template-columns: repeat(2, minmax(0,1fr)); }
+  #cv .panel { padding-top: 18px; }
+}
+@media (max-width: 760px) {
+  .fold-block > summary { cursor: pointer; font-size: 12.5px; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-2); list-style: none; padding: 6px 0; }
+  .fold-block > summary::-webkit-details-marker { display: none; }
+  .fold-block > summary::before { content: "+ "; color: var(--red); }
+  .fold-block[open] > summary::before { content: "\2212 "; }
+}
+@media (max-width: 760px) {
+  .station-hero { padding-bottom: calc(var(--walker-h) + 4px); }
+  .station-hero .open-name { margin-bottom: 10px; }
+  .station-hero .open-line { margin-bottom: 8px; }
+  .station-hero .open-proof { padding-top: 10px; }
+  .station-hero .open-caveat { margin: 6px 0 0; }
+  .station-hero .open-now { margin-top: 8px; }
+  .station-hero .open-actions { margin-top: 10px; }
+  #publishing .panel, #cv .panel { padding: 18px 16px; }
+  #cv .contact-grid { gap: 8px; }
+  #cv .card { padding: 10px 12px; }
+}
+@media (max-width: 760px) {
+  #publishing .stepper { margin-top: 8px; }
+  #publishing .stepper-body { padding-top: 10px; }
+  #publishing .stepper-nav { margin-top: 8px; }
+  #person .chips li { padding: 4px 9px; font-size: 11px; }
+  #person .panel { padding: 16px; }
+  #route .panel { padding: 16px; }
+  #numbers .figure { padding: 12px 12px 12px 0; }
+}
