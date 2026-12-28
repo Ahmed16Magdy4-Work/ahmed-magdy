@@ -111,7 +111,7 @@
     b.setAttribute('role', 'tab');
     b.setAttribute('aria-selected', i === 0 ? 'true' : 'false');
     b.innerHTML = '<span class="node-dot"></span><span class="node-name">' + s[0] + '</span>';
-    b.addEventListener('click', function () { flowTapped = true; setStage(i); focusRevealed(flowDetail); refit(); });
+    b.addEventListener('click', function () { flowTapped = true; setStage(i); speakItem('nodes-' + (i + 1)); focusRevealed(flowDetail); refit(); });
     flowNodes.appendChild(b);
   });
 
@@ -159,7 +159,7 @@
     b.className = 'step' + (i === 0 ? ' on' : '');
     b.setAttribute('role', 'tab');
     b.textContent = s[0];
-    b.addEventListener('click', function () { setStep(i); focusRevealed(stepDetail); refit(); });
+    b.addEventListener('click', function () { setStep(i); speakItem('steps-' + (i + 1)); focusRevealed(stepDetail); refit(); });
     stepWrap.appendChild(b);
   });
 
@@ -188,7 +188,7 @@
 
   /* ---------------- path ---------------- */
   var pathEl = document.getElementById('path');
-  path.forEach(function (p) {
+  path.forEach(function (p, pi) {
     var li = document.createElement('li');
     li.className = 'path-row';
     var more = (p[4] || []).map(function (b) { return '<li>' + b + '</li>'; }).join('');
@@ -205,6 +205,7 @@
       li.querySelector('.path-toggle').textContent = open ? '\u2212' : '+';
       refit();
       if (open) {
+        speakItem('roles-' + (pi + 1));
         focusRevealed(li.querySelector('.path-more'));
         /* the detail grows as it opens, so settle it into view once it has */
         setTimeout(function () {
@@ -232,6 +233,7 @@
       b.classList.add('on');
       b.setAttribute('aria-selected', 'true');
       renderSkills(i);
+      speakItem('skills-' + (i + 1));
       focusRevealed(panelEl);
       refit();
     });
@@ -369,7 +371,18 @@
     'fig-4': 'items/fig-4.mp3', 'fig-5': 'items/fig-5.mp3', 'fig-6': 'items/fig-6.mp3',
     'fig-7': 'items/fig-7.mp3',
     'step-1': 'items/step-1.mp3', 'step-2': 'items/step-2.mp3', 'step-3': 'items/step-3.mp3',
-    'step-4': 'items/step-4.mp3', 'step-5': 'items/step-5.mp3', 'step-6': 'items/step-6.mp3'
+    'step-4': 'items/step-4.mp3', 'step-5': 'items/step-5.mp3', 'step-6': 'items/step-6.mp3',
+    'skills-1': 'items/skills-1.mp3', 'skills-2': 'items/skills-2.mp3', 'skills-3': 'items/skills-3.mp3',
+    'skills-4': 'items/skills-4.mp3', 'skills-5': 'items/skills-5.mp3', 'skills-6': 'items/skills-6.mp3',
+    'roles-1': 'items/roles-1.mp3', 'roles-2': 'items/roles-2.mp3', 'roles-3': 'items/roles-3.mp3',
+    'roles-4': 'items/roles-4.mp3',
+    'frag-1': 'items/frag-1.mp3', 'frag-2': 'items/frag-2.mp3', 'frag-3': 'items/frag-3.mp3',
+    'frag-4': 'items/frag-4.mp3', 'frag-5': 'items/frag-5.mp3', 'frag-6': 'items/frag-6.mp3',
+    'frag-7': 'items/frag-7.mp3', 'frag-8': 'items/frag-8.mp3',
+    'nodes-1': 'items/nodes-1.mp3', 'nodes-2': 'items/nodes-2.mp3', 'nodes-3': 'items/nodes-3.mp3',
+    'nodes-4': 'items/nodes-4.mp3', 'nodes-5': 'items/nodes-5.mp3', 'nodes-6': 'items/nodes-6.mp3',
+    'steps-1': 'items/steps-1.mp3', 'steps-2': 'items/steps-2.mp3', 'steps-3': 'items/steps-3.mp3',
+    'steps-4': 'items/steps-4.mp3', 'steps-5': 'items/steps-5.mp3'
   };
   var itemLockUntil = 0;
   function speakItem(key) {
@@ -788,7 +801,7 @@
   }
 
   var scatterNote = document.querySelector('#problem .scene-note');
-  frags.forEach(function (f) {
+  frags.forEach(function (f, fragIndex) {
     f.setAttribute('role', 'button');
     f.setAttribute('tabindex', '0');
     if (!f.hasAttribute('aria-pressed')) f.setAttribute('aria-pressed', 'false');
@@ -796,8 +809,9 @@
       if (e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar') { e.preventDefault(); f.click(); }
     });
   });
-  frags.forEach(function (f) {
+  frags.forEach(function (f, fragIndex) {
     f.addEventListener('click', function () {
+      speakItem('frag-' + (fragIndex + 1));
       var placed = f.classList.toggle('placed');
       f.setAttribute('aria-pressed', placed ? 'true' : 'false');
       if (placed) { focusRevealed(f); refit(); }
