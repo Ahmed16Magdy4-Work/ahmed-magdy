@@ -344,9 +344,8 @@
     window.addEventListener(ev, unlock, { once: true, passive: true, capture: true });
   });
 
-  function speak(id) {
-    if (!soundOn || !voiceEl || !sectionLines[id]) return;
-    var src = voiceFile(id);
+  function playFile(src) {
+    if (!soundOn || !voiceEl || !unlocked) return;
     if (voiceEl.getAttribute('src') !== src) {
       voiceEl.setAttribute('src', src);
       try { voiceEl.load(); } catch (e) {}
@@ -357,6 +356,28 @@
       /* never let the control say on while nothing plays */
       if (err && (err.name === 'NotAllowedError' || err.name === 'NotSupportedError')) setSound(false);
     });
+  }
+
+  function speak(id) {
+    if (!sectionLines[id]) return;
+    playFile(voiceFile(id));
+  }
+
+  /* one short line per thing a visitor can tap, recorded in the same voice */
+  var itemVoice = {
+    'fig-1': 'items/fig-1.mp3', 'fig-2': 'items/fig-2.mp3', 'fig-3': 'items/fig-3.mp3',
+    'fig-4': 'items/fig-4.mp3', 'fig-5': 'items/fig-5.mp3', 'fig-6': 'items/fig-6.mp3',
+    'fig-7': 'items/fig-7.mp3',
+    'step-1': 'items/step-1.mp3', 'step-2': 'items/step-2.mp3', 'step-3': 'items/step-3.mp3',
+    'step-4': 'items/step-4.mp3', 'step-5': 'items/step-5.mp3', 'step-6': 'items/step-6.mp3'
+  };
+  var itemLockUntil = 0;
+  function speakItem(key) {
+    if (!itemVoice[key]) return;
+    clearTimeout(voiceTimer);
+    /* an item's own line wins over a station line that is about to start */
+    itemLockUntil = Date.now() + 1600;
+    playFile(itemVoice[key]);
   }
 
   function setSound(on) {
@@ -512,7 +533,10 @@
     paintStationTag(id);
     if (soundOn && unlocked) {
       clearTimeout(voiceTimer);
-      voiceTimer = setTimeout(function () { if (currentSection === id) speak(id); }, 220);
+      voiceTimer = setTimeout(function () {
+        if (currentSection !== id || Date.now() < itemLockUntil) return;
+        speak(id);
+      }, 220);
     }
     var line = sectionLines[id];
     walkerEl.setAttribute('data-pose', line[1]);
@@ -939,6 +963,7 @@
       figureSrcTitle.textContent = figureNotes[i][0];
       figureSrcBody.textContent = figureNotes[i][1];
       figureSrc.hidden = false;
+      speakItem('fig-' + (i + 1));
       focusRevealed(figureSrc);
     }
     f.addEventListener('click', pick);
@@ -976,6 +1001,7 @@
       afterItems.forEach(function (a) {
         a.classList.toggle('hit', a.textContent.trim() === swapReplace[i]);
       });
+      speakItem('step-' + (i + 1));
       var gone = beforeItems.filter(function (x) { return x.classList.contains('gone'); }).length;
       swapCount.textContent = gone + ' of ' + beforeItems.length + ' steps removed';
     }
