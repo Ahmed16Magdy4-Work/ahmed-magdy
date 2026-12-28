@@ -1351,3 +1351,4 @@ h1:focus-visible, h2:focus-visible, h3:focus-visible, [tabindex="-1"]:focus-visi
   /* a row that is open reads as state, not as focus */
   #route .path-row.open { background: rgba(43,20,3,.035); border-radius: 10px; }
 }
+.contact-note { margin: 4px 0 0; opacity: .8; }
