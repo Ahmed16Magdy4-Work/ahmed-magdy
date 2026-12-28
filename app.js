@@ -479,6 +479,11 @@
       navList.appendChild(a);
       navListItems.push(a);
     });
+    var plain = document.createElement('a');
+    plain.href = './read.html';
+    plain.className = 'nav-plain';
+    plain.innerHTML = '<span class="nav-num">·</span><span class="nav-name">Read it as a page</span>';
+    navList.appendChild(plain);
   }
   var navScrim = document.getElementById('navScrim');
   function setNavOpen(open) {
