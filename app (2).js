@@ -13,15 +13,25 @@
   /* ---------------- reveal focus ----------------
      When a tap reveals something, the revealed thing has to become the thing you are
      looking at: it comes into view, and it pulses once so the change cannot be missed. */
+  function topSafe() {
+    var v = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--top-safe'));
+    return isNaN(v) ? 88 : v;
+  }
+  /* after a tap the thing the tap produced has to be the thing you are looking at:
+     it is scrolled into the band between the fixed header and the guide, and it
+     takes real focus, so the keyboard and a screen reader land on it too. */
   function focusRevealed(el) {
     if (!el) return;
+    var safe = topSafe();
     var r = el.getBoundingClientRect();
-    var topBand = 88;
+    var topBand = safe + 8;
     var bottomBand = window.innerHeight - (narrow ? 170 : 150);
     if (r.top < topBand || r.bottom > bottomBand) {
-      var target = window.scrollY + r.top - Math.max(96, (window.innerHeight - Math.min(r.height, bottomBand - topBand)) / 2);
+      var target = window.scrollY + r.top - Math.max(safe + 16, (window.innerHeight - Math.min(r.height, bottomBand - topBand)) / 2);
       window.scrollTo({ top: Math.max(0, target), behavior: reduce ? 'auto' : 'smooth' });
     }
+    if (!el.hasAttribute('tabindex')) el.setAttribute('tabindex', '-1');
+    try { el.focus({ preventScroll: true }); } catch (e) {}
     el.classList.remove('focus-flash');
     void el.offsetWidth;
     el.classList.add('focus-flash');
@@ -101,7 +111,7 @@
     b.setAttribute('role', 'tab');
     b.setAttribute('aria-selected', i === 0 ? 'true' : 'false');
     b.innerHTML = '<span class="node-dot"></span><span class="node-name">' + s[0] + '</span>';
-    b.addEventListener('click', function () { flowTapped = true; setStage(i); focusRevealed(flowDetail); refit(); });
+    b.addEventListener('click', function () { flowTapped = true; setStage(i); speakItem('nodes-' + (i + 1)); focusRevealed(flowDetail); refit(); });
     flowNodes.appendChild(b);
   });
 
@@ -149,7 +159,7 @@
     b.className = 'step' + (i === 0 ? ' on' : '');
     b.setAttribute('role', 'tab');
     b.textContent = s[0];
-    b.addEventListener('click', function () { setStep(i); focusRevealed(stepDetail); refit(); });
+    b.addEventListener('click', function () { setStep(i); speakItem('steps-' + (i + 1)); focusRevealed(stepDetail); refit(); });
     stepWrap.appendChild(b);
   });
 
@@ -164,8 +174,8 @@
     stepFill.style.width = ((stepIndex + 1) / publishSteps.length * 100) + '%';
   }
   setStep(0);
-  document.getElementById('stepPrev').addEventListener('click', function () { setStep(stepIndex - 1); });
-  document.getElementById('stepNext').addEventListener('click', function () { setStep(stepIndex + 1); });
+  document.getElementById('stepPrev').addEventListener('click', function () { setStep(stepIndex - 1); focusRevealed(stepDetail); });
+  document.getElementById('stepNext').addEventListener('click', function () { setStep(stepIndex + 1); focusRevealed(stepDetail); });
 
   /* ---------------- loop ---------------- */
   var loopWrap = document.getElementById('loopSteps');
@@ -178,10 +188,11 @@
 
   /* ---------------- path ---------------- */
   var pathEl = document.getElementById('path');
-  path.forEach(function (p) {
+  path.forEach(function (p, pi) {
     var li = document.createElement('li');
     li.className = 'path-row';
-    var more = (p[4] || []).map(function (b) { return '<li>' + b + '</li>'; }).join('');
+    /* the bullet detail lives in the CV drawer and the PDF: the page keeps the line */
+    var more = '';
     li.innerHTML = '<span class="path-years">' + p[0] + '</span><div class="path-body">'
       + '<p class="path-title">' + p[1] + '</p><p class="path-org">' + p[2] + '</p><p class="path-line">' + p[3] + '</p>'
       + '<ul class="path-more">' + more + '</ul>'
@@ -195,10 +206,14 @@
       li.querySelector('.path-toggle').textContent = open ? '\u2212' : '+';
       refit();
       if (open) {
-        focusRevealed(li.querySelector('.path-more'));
-        /* the detail grows as it opens, so settle it into view once it has */
+        speakItem('roles-' + (pi + 1));
+        /* the bullet detail lives in the CV now, so when there is none the row
+           itself is what the viewport and the focus go to */
+        var more = li.querySelector('.path-more');
+        var target = more && more.children.length ? more : li;
+        focusRevealed(target);
         setTimeout(function () {
-          if (li.classList.contains('open')) focusRevealed(li.querySelector('.path-more'));
+          if (li.classList.contains('open')) focusRevealed(target);
         }, 360);
       }
     }
@@ -215,11 +230,14 @@
     b.type = 'button';
     b.className = 'tab' + (i === 0 ? ' on' : '');
     b.setAttribute('role', 'tab');
+    b.setAttribute('aria-selected', i === 0 ? 'true' : 'false');
     b.textContent = g[0];
     b.addEventListener('click', function () {
-      Array.prototype.forEach.call(tabsEl.children, function (n) { n.classList.remove('on'); });
+      Array.prototype.forEach.call(tabsEl.children, function (n) { n.classList.remove('on'); n.setAttribute('aria-selected', 'false'); });
       b.classList.add('on');
+      b.setAttribute('aria-selected', 'true');
       renderSkills(i);
+      speakItem('skills-' + (i + 1));
       focusRevealed(panelEl);
       refit();
     });
@@ -245,7 +263,9 @@
     entries.forEach(function (e) {
       if (!e.isIntersecting) return;
       railLinks.forEach(function (a) {
-        a.classList.toggle('on', a.getAttribute('href') === '#' + e.target.id);
+        var on = a.getAttribute('href') === '#' + e.target.id;
+        a.classList.toggle('on', on);
+        if (on) { a.setAttribute('aria-current', 'true'); } else { a.removeAttribute('aria-current'); }
       });
       setSection(e.target.id);
     });
@@ -278,59 +298,10 @@
   flowObserver.observe(flowEl);
 
   /* ---------------- figures ---------------- */
+  /* the figures are his reported numbers and they are printed once, as text.
+     nothing counts up, abbreviates or rewrites them at any width: whatever
+     the screen size or the moment you look, the same digits are on screen. */
   var figures = document.getElementById('figures');
-  var counted = false;
-  var figObserver = new IntersectionObserver(function (entries) {
-    entries.forEach(function (e) {
-      if (!e.isIntersecting || counted) return;
-      counted = true;
-      var nums = e.target.querySelectorAll('.figure-num');
-      Array.prototype.forEach.call(nums, function (n, i) {
-        if (n.hasAttribute('data-static')) return;
-        var to = parseFloat(n.getAttribute('data-to'));
-        var pre = n.getAttribute('data-prefix') || '';
-        var suf = n.getAttribute('data-suffix') || '';
-        var finalText = n.textContent;
-        if (reduce) return;
-        var start = performance.now() + i * 90;
-        var dur = 1100;
-        function tick(now) {
-          var t = clamp((now - start) / dur, 0, 1);
-          var eased = 1 - Math.pow(1 - t, 3);
-          var val = Math.round(to * eased);
-          n.textContent = pre + val + suf;
-          if (t < 1) requestAnimationFrame(tick);
-          else n.textContent = finalText;
-        }
-        n.textContent = pre + '0' + suf;
-        requestAnimationFrame(tick);
-      });
-    });
-  }, { threshold: 0.3 });
-  figObserver.observe(figures);
-  if (figures) {
-    figures.addEventListener('click', function () {
-      if (reduce) return;
-      Array.prototype.forEach.call(figures.querySelectorAll('.figure-num'), function (n, i) {
-        if (n.hasAttribute('data-static')) return;
-        var to = parseFloat(n.getAttribute('data-to'));
-        var pre = n.getAttribute('data-prefix') || '';
-        var suf = n.getAttribute('data-suffix') || '';
-        var finalText = n.textContent.replace(/[0-9]/g, '') ? n.textContent : n.textContent;
-        var target = pre + to + suf;
-        var start = performance.now() + i * 60, dur = 900;
-        function tick(now) {
-          var t = clamp((now - start) / dur, 0, 1);
-          var eased = 1 - Math.pow(1 - t, 3);
-          n.textContent = pre + Math.round(to * eased) + suf;
-          if (t < 1) requestAnimationFrame(tick); else n.textContent = target;
-        }
-        n.textContent = pre + '0' + suf;
-        requestAnimationFrame(tick);
-      });
-      react();
-    });
-  }
 
   /* ---------------- scroll scenes ---------------- */
   var progressEl = document.getElementById('progress');
@@ -366,17 +337,64 @@
   var soundBtn = document.getElementById('sound');
   var voiceEl = document.getElementById('voice');
   var soundOn = false;
+  var voiceTimer;
 
   /* one file per station, at the repository root: open.mp3, problem.mp3, ... */
   function voiceFile(id) { return id + '.mp3'; }
 
-  function speak(id) {
-    if (!soundOn || !voiceEl || !sectionLines[id]) return;
-    var src = voiceFile(id);
-    if (voiceEl.getAttribute('src') !== src) voiceEl.setAttribute('src', src);
+  /* the first gesture anywhere on the page is what unlocks audio; after it the
+     browser lets the voice start on its own when the visitor reaches a station */
+  var unlocked = false;
+  function unlock() { unlocked = true; }
+  ['pointerdown', 'touchstart', 'keydown'].forEach(function (ev) {
+    window.addEventListener(ev, unlock, { once: true, passive: true, capture: true });
+  });
+
+  function playFile(src) {
+    if (!soundOn || !voiceEl || !unlocked) return;
+    if (voiceEl.getAttribute('src') !== src) {
+      voiceEl.setAttribute('src', src);
+      try { voiceEl.load(); } catch (e) {}
+    }
     try { voiceEl.currentTime = 0; } catch (e) {}
     var p = voiceEl.play();
-    if (p && p.catch) p.catch(function () {});
+    if (p && p.catch) p.catch(function (err) {
+      /* never let the control say on while nothing plays */
+      if (err && (err.name === 'NotAllowedError' || err.name === 'NotSupportedError')) setSound(false);
+    });
+  }
+
+  function speak(id) {
+    if (!sectionLines[id]) return;
+    playFile(voiceFile(id));
+  }
+
+  /* one short line per thing a visitor can tap, recorded in the same voice */
+  var itemVoice = {
+    'fig-1': 'items/fig-1.mp3', 'fig-2': 'items/fig-2.mp3', 'fig-3': 'items/fig-3.mp3',
+    'fig-4': 'items/fig-4.mp3', 'fig-5': 'items/fig-5.mp3', 'fig-6': 'items/fig-6.mp3',
+    'fig-7': 'items/fig-7.mp3',
+    'step-1': 'items/step-1.mp3', 'step-2': 'items/step-2.mp3', 'step-3': 'items/step-3.mp3',
+    'step-4': 'items/step-4.mp3', 'step-5': 'items/step-5.mp3', 'step-6': 'items/step-6.mp3',
+    'skills-1': 'items/skills-1.mp3', 'skills-2': 'items/skills-2.mp3', 'skills-3': 'items/skills-3.mp3',
+    'skills-4': 'items/skills-4.mp3', 'skills-5': 'items/skills-5.mp3', 'skills-6': 'items/skills-6.mp3',
+    'roles-1': 'items/roles-1.mp3', 'roles-2': 'items/roles-2.mp3', 'roles-3': 'items/roles-3.mp3',
+    'roles-4': 'items/roles-4.mp3',
+    'frag-1': 'items/frag-1.mp3', 'frag-2': 'items/frag-2.mp3', 'frag-3': 'items/frag-3.mp3',
+    'frag-4': 'items/frag-4.mp3', 'frag-5': 'items/frag-5.mp3', 'frag-6': 'items/frag-6.mp3',
+    'frag-7': 'items/frag-7.mp3', 'frag-8': 'items/frag-8.mp3',
+    'nodes-1': 'items/nodes-1.mp3', 'nodes-2': 'items/nodes-2.mp3', 'nodes-3': 'items/nodes-3.mp3',
+    'nodes-4': 'items/nodes-4.mp3', 'nodes-5': 'items/nodes-5.mp3', 'nodes-6': 'items/nodes-6.mp3',
+    'steps-1': 'items/steps-1.mp3', 'steps-2': 'items/steps-2.mp3', 'steps-3': 'items/steps-3.mp3',
+    'steps-4': 'items/steps-4.mp3', 'steps-5': 'items/steps-5.mp3'
+  };
+  var itemLockUntil = 0;
+  function speakItem(key) {
+    if (!itemVoice[key]) return;
+    clearTimeout(voiceTimer);
+    /* an item's own line wins over a station line that is about to start */
+    itemLockUntil = Date.now() + 1600;
+    playFile(itemVoice[key]);
   }
 
   function setSound(on) {
@@ -392,9 +410,11 @@
 
   if (soundBtn) {
     soundBtn.addEventListener('click', function () {
+      unlocked = true;
       setSound(!soundOn);
       if (soundOn) speak(currentSection);
     });
+    if (voiceEl) voiceEl.addEventListener('error', function () { if (soundOn) setSound(false); });
   }
 
   /* a station tap is the gesture; the voice follows the visitor, never the scroll */
@@ -405,20 +425,141 @@
     var id = (a.getAttribute('href') || '').slice(1);
     if (!sectionLines[id]) return;
     captionLockUntil = Date.now() + 1800;
+    var same = id === currentSection;
     setSection(id, true);
-    setTimeout(function () { speak(id); }, 80);
+    if (same) speak(id);
   });
 
   setSound(false);
   /* the opening caption is written from the same table, so the first station is never stale */
   if (bubble && sectionLines.open) bubble.textContent = sectionLines.open[0];
 
+  var navToggle = document.getElementById('navToggle');
+  var navList = document.getElementById('navList');
+  var navListItems = [];
+  var prevBtn = document.getElementById('prevStation');
+  var nextBtn = document.getElementById('nextStation');
+
+  function paintStationNav(idx) {
+    var nav = document.getElementById('stationNav');
+    if (nav) nav.hidden = (idx === 0 || idx === stationOrder.length - 1);
+    var phone = window.matchMedia('(max-width: 760px)').matches;
+    if (prevBtn) {
+      var prevId = stationOrder[idx - 1];
+      prevBtn.disabled = !prevId;
+      prevBtn.textContent = prevId ? (phone ? '\u2039 ' + (stationNames[prevId] || '') : 'Previous: ' + (stationNames[prevId] || '')) : 'Previous';
+    }
+    if (nextBtn) {
+      var nextId = stationOrder[idx + 1];
+      nextBtn.disabled = !nextId;
+      nextBtn.textContent = nextId ? (phone ? (stationNames[nextId] || '') + ' \u203a' : 'Next: ' + (stationNames[nextId] || '')) : 'Next';
+    }
+  }
+
+  function goStation(id) {
+    var target = document.getElementById(id);
+    if (!target) return;
+    target.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+    setTimeout(function () { focusStation(id); }, reduce ? 0 : 420);
+    setSection(id, true);
+    /* the station is linkable: a colleague can be sent straight to it */
+    if (history.replaceState) history.replaceState(null, '', '#' + id);
+  }
+
+  var topBtn = document.getElementById('topStation');
+  if (topBtn) topBtn.addEventListener('click', function () { goStation('open'); });
+
+  /* swipe between stations on a phone, arrows on a keyboard */
+  var touchX = null, touchY = null;
+  window.addEventListener('touchstart', function (e) {
+    if (!e.touches || e.touches.length !== 1) { touchX = null; return; }
+    touchX = e.touches[0].clientX; touchY = e.touches[0].clientY;
+  }, { passive: true });
+  window.addEventListener('touchend', function (e) {
+    if (touchX === null || !e.changedTouches || !e.changedTouches.length) return;
+    var dx = e.changedTouches[0].clientX - touchX;
+    var dy = e.changedTouches[0].clientY - touchY;
+    touchX = null;
+    if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.6) return;
+    var i = stationOrder.indexOf(currentSection);
+    if (i < 0) return;
+    /* a right swipe belongs to the browser's back gesture on a phone, so the
+       swipe only ever moves forward; back is the Previous control and the arrows */
+    if (dx < 0 && i < stationOrder.length - 1) goStation(stationOrder[i + 1]);
+  }, { passive: true });
+  document.addEventListener('keydown', function (e) {
+    if (e.altKey || e.ctrlKey || e.metaKey) return;
+    var el = document.activeElement;
+    var tag = (el && el.tagName) || '';
+    if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+    /* inside a control that uses the arrows itself, the arrows stay with it */
+    if (el && el.closest && el.closest('.flow-nodes, .stepper-steps, .tabs, #path, .nav-list')) return;
+    var i = stationOrder.indexOf(currentSection);
+    if (i < 0) return;
+    if (e.key === 'ArrowRight' && i < stationOrder.length - 1) { goStation(stationOrder[i + 1]); }
+    if (e.key === 'ArrowLeft' && i > 0) { goStation(stationOrder[i - 1]); }
+  });
+
+  /* a link with a station fragment lands on that station */
+  (function landOnHash() {
+    var id = (location.hash || '').replace('#', '');
+    if (!id || stationOrder.indexOf(id) < 0) return;
+    setTimeout(function () { goStation(id); }, 260);
+    /* the page settles at the top first; hold the landed station after that */
+    setTimeout(function () { goStation(id); setSection(id, true); }, 1100);
+  })();
+
   var stationNames = {
     open: 'Arrival', problem: 'The problem', system: 'The system', automation: 'The automation',
     publishing: 'Publishing hub', numbers: 'The numbers', person: 'How I work',
     route: 'The path here', cv: 'CV and contact'
   };
-  var stationOrder = ['open', 'problem', 'system', 'automation', 'publishing', 'numbers', 'person', 'route', 'cv'];
+  var stationOrder = ['open', 'problem', 'system', 'automation', 'numbers', 'person', 'publishing', 'route', 'cv'];
+
+  if (navList) {
+    stationOrder.forEach(function (id, i) {
+      var a = document.createElement('a');
+      a.href = '#' + id;
+      a.innerHTML = '<span class="nav-num">' + (i + 1) + '</span><span class="nav-name">' + (stationNames[id] || id) + '</span>';
+      a.addEventListener('click', function (e) {
+        e.preventDefault();
+        setNavOpen(false);
+        goStation(id);
+      });
+      navList.appendChild(a);
+      navListItems.push(a);
+    });
+    var plain = document.createElement('a');
+    plain.href = './read.html';
+    plain.className = 'nav-plain';
+    plain.innerHTML = '<span class="nav-num">·</span><span class="nav-name">Read it as a page</span>';
+    navList.appendChild(plain);
+  }
+  var navScrim = document.getElementById('navScrim');
+  function setNavOpen(open) {
+    if (!navList || !navToggle) return;
+    navList.hidden = !open;
+    if (navScrim) navScrim.hidden = !open;
+    navToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+    navToggle.classList.toggle('open', open);
+    if (open) { var first = navList.querySelector('a'); if (first) first.focus({ preventScroll: true }); }
+  }
+  if (navScrim) navScrim.addEventListener('click', function () { setNavOpen(false); });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && navList && !navList.hidden) setNavOpen(false);
+  });
+  if (navToggle) {
+    navToggle.addEventListener('click', function () { setNavOpen(navList.hidden); });
+  }
+  if (prevBtn) prevBtn.addEventListener('click', function () {
+    var i = stationOrder.indexOf(currentSection);
+    if (i > 0) goStation(stationOrder[i - 1]);
+  });
+  if (nextBtn) nextBtn.addEventListener('click', function () {
+    var i = stationOrder.indexOf(currentSection);
+    if (i > -1 && i < stationOrder.length - 1) goStation(stationOrder[i + 1]);
+  });
+  paintStationNav(0);
 
   /* phones have no band and no fixed overlay: the guide and its line belong to the
      station, at the end of it, so neither can ever sit on a line of text */
@@ -491,6 +632,12 @@
         }
         if (!list.children.length) { tail.parentNode.removeChild(tail); break; }
       }
+      /* a panel that handed everything to the cards behind it is left holding nothing
+         but its label: drop the empty card instead of showing a box with no content */
+      var leftovers = Array.prototype.slice.call(panel.children).filter(function (k) {
+        return !(k.classList && k.classList.contains('label'));
+      });
+      if (!leftovers.length) panel.style.display = 'none';
     });
   }
   splitTallCards();
@@ -521,9 +668,23 @@
     if (!force && Date.now() < captionLockUntil) return;
     currentSection = id;
     paintStationTag(id);
+    var sIdx = stationOrder.indexOf(id);
+    if (sIdx > -1) {
+      paintStationNav(sIdx);
+      Array.prototype.forEach.call(navListItems, function (a) {
+        if (a.getAttribute('href') === '#' + id) { a.setAttribute('aria-current', 'true'); } else { a.removeAttribute('aria-current'); }
+      });
+    }
+    if (soundOn && unlocked) {
+      clearTimeout(voiceTimer);
+      voiceTimer = setTimeout(function () {
+        if (currentSection !== id || Date.now() < itemLockUntil) return;
+        speak(id);
+      }, 1200);
+    }
     var line = sectionLines[id];
     walkerEl.setAttribute('data-pose', line[1]);
-    bubble.textContent = line[0];
+    bubble.textContent = (stationOrder.indexOf(id) + 1) + ' of ' + stationOrder.length + ' · ' + line[0];
     bubble.classList.add('show');
     /* the line's width changes with its text, so re-place the guide once it has laid out */
     requestAnimationFrame(function () { requestAnimationFrame(paintWalker); });
@@ -689,6 +850,7 @@
   }
 
   function paintSwap() {
+    if (swapTouched) return;
     var p = sceneProgress(swapScene);
     var gone = Math.round(clamp(p * 1.35, 0, 1) * beforeItems.length);
     beforeItems.forEach(function (li, i) { li.classList.toggle('gone', i < gone); });
@@ -717,19 +879,30 @@
     document.documentElement.style.setProperty('--sy', String(Math.round(window.scrollY)));
     if (!simple) {
       stationEls.forEach(function (el) {
-        var r = el.getBoundingClientRect();
-        var hold = Math.max(1, r.height - window.innerHeight);
-        var p = clamp(-r.top / hold, 0, 1);
-        var out = clamp((p - 0.72) / 0.28, 0, 1);
         var inner = el.querySelector('.station-inner, .scene-sticky');
         if (!inner) return;
         var wrap = inner.querySelector('.wrap') || inner.firstElementChild;
         if (!wrap) return;
-        var enter = clamp(r.top / window.innerHeight, 0, 1);
+        /* the fade follows the content's own exit, not the section's bottom edge:
+           a station stays fully readable until its text is genuinely leaving the
+           screen, and dissolves before it can become a sliver, so the next
+           station's content is already arriving as this one goes. */
+        var vh = window.innerHeight;
+        var lastY = wrap.__ty || 0;
+        var wr = wrap.getBoundingClientRect();
+        var cTop = wr.top - lastY;
+        var cBottom = wr.bottom - lastY;
+        var startB = vh * 0.45;
+        var endB = vh * 0.12;
+        var out = clamp((startB - cBottom) / Math.max(1, startB - endB), 0, 1);
+        var enter = clamp((vh - cTop) / (vh * 0.6), 0, 1);
         var drift = Math.min(150, window.innerWidth * 0.11);
-        wrap.style.opacity = (1 - out).toFixed(3);
-        wrap.style.visibility = out > 0.985 ? 'hidden' : 'visible';
-        wrap.style.transform = 'translate3d(' + ((out * -drift) + (enter * drift * 0.78)).toFixed(1) + 'px,' + (-out * 16).toFixed(1) + 'px,0)';
+        var op = Math.min(1 - out, enter);
+        var ty = -out * 16;
+        wrap.__ty = ty;
+        wrap.style.opacity = op.toFixed(3);
+        wrap.style.visibility = op < 0.02 ? 'hidden' : 'visible';
+        wrap.style.transform = 'translate3d(' + ((out * -drift) + (enter * drift * 0.78)).toFixed(1) + 'px,' + ty.toFixed(1) + 'px,0)';
       });
     }
     if (!simple) {
@@ -759,9 +932,19 @@
   }
 
   var scatterNote = document.querySelector('#problem .scene-note');
-  frags.forEach(function (f) {
+  frags.forEach(function (f, fragIndex) {
+    f.setAttribute('role', 'button');
+    f.setAttribute('tabindex', '0');
+    if (!f.hasAttribute('aria-pressed')) f.setAttribute('aria-pressed', 'false');
+    f.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar') { e.preventDefault(); f.click(); }
+    });
+  });
+  frags.forEach(function (f, fragIndex) {
     f.addEventListener('click', function () {
+      speakItem('frag-' + (fragIndex + 1));
       var placed = f.classList.toggle('placed');
+      f.setAttribute('aria-pressed', placed ? 'true' : 'false');
       if (placed) { focusRevealed(f); refit(); }
       if (scatterNote && frags.every(function (x) { return x.classList.contains('placed'); })) focusRevealed(scatterNote);
     });
@@ -798,16 +981,34 @@
     if (t.closest('.node, .step, .tabs button, .btn, .frag, .figure, .path li')) react();
   }, true);
 
+  /* a jump to a station must land the reader on that station's first line, not
+     leave the keyboard on a button that has just scrolled off the screen */
+  function focusStation(id) {
+    var target = document.getElementById(id);
+    if (!target) return;
+    var head = target.querySelector('h1, h2');
+    if (!head) return;
+    if (!head.hasAttribute('tabindex')) head.setAttribute('tabindex', '-1');
+    try { head.focus({ preventScroll: true }); } catch (e) {}
+  }
+  var heroCv = document.getElementById('heroCv');
+  if (heroCv) heroCv.addEventListener('click', function () { openDrawer(); });
   var startBtn = document.getElementById('startRoute');
   if (startBtn) {
     startBtn.addEventListener('click', function () {
       var target = document.getElementById('problem');
       if (target) target.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
-      if (soundOn) setTimeout(function () { speak('problem'); }, 140);
+      setTimeout(function () { focusStation('problem'); }, reduce ? 0 : 420);
     });
   }
+  Array.prototype.forEach.call(document.querySelectorAll('a[href^="#"]'), function (a) {
+    a.addEventListener('click', function () {
+      var id = (a.getAttribute('href') || '').slice(1);
+      if (id) setTimeout(function () { focusStation(id); }, reduce ? 0 : 420);
+    });
+  });
 
-  window.addEventListener('resize', onScroll);
+  window.addEventListener('resize', function () { onScroll(); paintStationNav(stationOrder.indexOf(currentSection)); });
   walkX = walkTarget();
   paintChrome();
   paintWalker();
@@ -881,6 +1082,82 @@
   });
   window.addEventListener('orientationchange', function () { setTimeout(fitStations, 200); });
 
+  /* ---------------- tap a figure to see where it comes from ---------------- */
+  var figureEls = Array.prototype.slice.call(document.querySelectorAll('.figure'));
+  var figureSrc = document.getElementById('figureSrc');
+  var figureSrcTitle = document.getElementById('figureSrcTitle');
+  var figureSrcBody = document.getElementById('figureSrcBody');
+  var figureNotes = [
+    ['01 · 50–60%', 'Less repetitive operational work in the workflows he automated: PDF handling, Drive organization, attendance and overtime, payslips, data validation, and reporting.'],
+    ['02 · 5–10 hrs', 'Time saved each week once those workflows ran on their own instead of by hand.'],
+    ['03 · 40%+', 'Fewer data-entry errors after validation and error checking were built into the sheets, before anything is used.'],
+    ['04 · 15+', 'Team spreadsheets consolidated into centralized reporting, as listed in his role at ElKheta.'],
+    ['05 · 25', 'Data Entry spreadsheets supported by the workflows he built for task distribution and monitoring.'],
+    ['06 · 300+', 'The size of the organization these operations support: ElKheta, an EdTech company in Alexandria.'],
+    ['07 · 200k+', 'Videos in the production operation that these systems are in scope of.']
+  ];
+  figureEls.forEach(function (f, i) {
+    f.setAttribute('role', 'button');
+    f.setAttribute('tabindex', '0');
+    f.setAttribute('aria-expanded', 'false');
+    f.setAttribute('aria-controls', 'figureSrc');
+    function pick() {
+      var wasOpen = f.classList.contains('sel');
+      figureEls.forEach(function (x) { x.classList.remove('sel'); x.setAttribute('aria-expanded', 'false'); });
+      if (wasOpen) { figureSrc.hidden = true; return; }
+      f.classList.add('sel');
+      f.setAttribute('aria-expanded', 'true');
+      figureSrcTitle.textContent = figureNotes[i][0];
+      figureSrcBody.textContent = figureNotes[i][1];
+      figureSrc.hidden = false;
+      speakItem('fig-' + (i + 1));
+      focusRevealed(figureSrc);
+    }
+    f.addEventListener('click', pick);
+    f.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar') { e.preventDefault(); pick(); }
+    });
+  });
+
+  /* ---------------- tap a manual step to see what replaced it ---------------- */
+  var swapTouched = false;
+  var swapReplace = [
+    'Automated PDF generation and processing',
+    'Automated folder creation and Drive organization',
+    'HR attendance and fingerprint workflows',
+    'Automated payslip generation and archiving',
+    'Data Entry task distribution and monitoring',
+    'Automated reporting and dashboards'
+  ];
+  beforeItems.forEach(function (li, i) {
+    li.setAttribute('role', 'button');
+    li.setAttribute('tabindex', '0');
+    li.setAttribute('aria-pressed', 'false');
+    function remove() {
+      swapTouched = true;
+      li.classList.add('gone');
+      li.setAttribute('aria-pressed', 'true');
+      var next = li.nextElementSibling;
+      var out = next && next.classList.contains('swap-out') ? next : null;
+      if (!out) {
+        out = document.createElement('p');
+        out.className = 'swap-out';
+        out.textContent = 'replaced by ' + swapReplace[i];
+        li.insertAdjacentElement('afterend', out);
+      }
+      afterItems.forEach(function (a) {
+        a.classList.toggle('hit', a.textContent.trim() === swapReplace[i]);
+      });
+      speakItem('step-' + (i + 1));
+      var gone = beforeItems.filter(function (x) { return x.classList.contains('gone'); }).length;
+      swapCount.textContent = gone + ' of ' + beforeItems.length + ' steps removed';
+    }
+    li.addEventListener('click', remove);
+    li.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar') { e.preventDefault(); remove(); }
+    });
+  });
+
   /* ---------------- CV drawer ---------------- */
   var drawer = document.getElementById('drawer');
   var openBtn = document.getElementById('openCv');
@@ -898,10 +1175,32 @@
     drawer.classList.remove('open');
     drawer.setAttribute('aria-hidden', 'true');
     document.body.style.overflow = '';
-    if (lastFocus) lastFocus.focus();
+    if (!lastFocus) return;
+    var target = lastFocus;
+    var tries = 0;
+    function back() {
+      if (!document.body.contains(target)) return;
+      target.focus({ preventScroll: true });
+      if (document.activeElement === target) return;
+      if (++tries > 6) {
+        var h = document.querySelector('#cv h2, #cv .display');
+        if (h) { h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); }
+        return;
+      }
+      setTimeout(back, 80);
+    }
+    back();
   }
   openBtn.addEventListener('click', openDrawer);
   closeBtn.addEventListener('click', closeDrawer);
+  drawer.addEventListener('keydown', function (e) {
+    if (e.key !== 'Tab') return;
+    var f = Array.prototype.slice.call(drawer.querySelectorAll('a[href], button'));
+    if (!f.length) return;
+    var first = f[0], last = f[f.length - 1];
+    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+  });
   drawer.addEventListener('click', function (e) {
     if (e.target === drawer) closeDrawer();
   });
