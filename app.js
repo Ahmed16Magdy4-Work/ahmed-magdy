@@ -396,7 +396,7 @@
 
   /* one file per station, at the repository root of the language: open.mp3, problem.mp3, ...
      the Arabic set lives in audio/, and falls back to the English recording until it exists */
-  function voiceFile(id) { return AUDIO + id + '.mp3'; }
+  function voiceFile(id) { return AUDIO + (AUDIO ? 'st-' : '') + id + '.mp3'; }
 
   /* the first gesture anywhere on the page is what unlocks audio; after it the
      browser lets the voice start on its own when the visitor reaches a station */
@@ -1357,4 +1357,34 @@
     if (e.key === 'ArrowRight') { setStage(Math.min(activeStage + 1, stages.length - 1)); }
     if (e.key === 'ArrowLeft') { setStage(Math.max(activeStage - 1, 0)); }
   });
+})();
+
+/* ---------------- phone fit, and the caption on the first screen ----------------
+   Both pages, both languages. Two things only: the header has to fit a 390 screen
+   (the language switch made it a fifth control), and a caption that lands below the
+   fold is not a caption. Nothing else about either page changes. */
+(function () {
+  var fit = document.createElement('style');
+  fit.textContent = [
+    '.hire,.lang-switch{flex:0 0 auto;white-space:nowrap;}',
+    '@media (max-width:820px){',
+    '.station-guide{position:sticky !important;bottom:calc(10px + env(safe-area-inset-bottom,0px)) !important;',
+    'z-index:60;display:block !important;background:#fff6ec !important;color:#2b1403 !important;',
+    'border:1px solid rgba(43,20,3,.14);box-shadow:0 12px 26px -14px rgba(6,42,39,.7);',
+    'font-size:12.5px !important;line-height:1.65 !important;padding:9px 14px !important;',
+    'border-radius:14px !important;max-width:92% !important;}',
+    'html[dir="rtl"] .station-caption{text-align:right !important;}',
+    '.station-guide{background:none !important;border:0 !important;box-shadow:none !important;padding:0 !important;}',
+    '.station-inner{overflow:visible !important;}',
+    '}',
+    '@media (max-width:520px){',
+    '.top{padding:0 10px;gap:6px;}',
+    '.nav-toggle{padding:0 10px;}',
+    '.nav-toggle-label{display:none;}',
+    '.brand-mark{width:28px;height:28px;font-size:10px;}',
+    '.lang-switch{padding:6px 10px !important;font-size:11.5px !important;}',
+    '.hire{padding:10px 16px !important;font-size:13px !important;}',
+    '}'
+  ].join('');
+  document.head.appendChild(fit);
 })();
