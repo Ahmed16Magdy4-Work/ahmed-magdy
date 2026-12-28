@@ -1249,3 +1249,7 @@ h1:focus-visible, h2:focus-visible, h3:focus-visible, [tabindex="-1"]:focus-visi
 /* an emptied detail list must not render as a stray bar inside the card */
 .path-more:empty { display: none; }
 .path-more.focus-flash:empty { background: none; }
+
+/* an open role card is a deliberate state, not a flash: a calm tint, no ring */
+.path-row.focus-flash { animation: none; background: rgba(215,67,42,.045); }
+.path-row.open { background: rgba(215,67,42,.045); }
