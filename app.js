@@ -460,7 +460,53 @@
     if (!target) return;
     target.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
     setTimeout(function () { focusStation(id); }, reduce ? 0 : 420);
+    setSection(id, true);
+    /* the station is linkable: a colleague can be sent straight to it */
+    if (history.replaceState) history.replaceState(null, '', '#' + id);
   }
+
+  var topBtn = document.getElementById('topStation');
+  if (topBtn) topBtn.addEventListener('click', function () { goStation('open'); });
+
+  /* swipe between stations on a phone, arrows on a keyboard */
+  var touchX = null, touchY = null;
+  window.addEventListener('touchstart', function (e) {
+    if (!e.touches || e.touches.length !== 1) { touchX = null; return; }
+    touchX = e.touches[0].clientX; touchY = e.touches[0].clientY;
+  }, { passive: true });
+  window.addEventListener('touchend', function (e) {
+    if (touchX === null || !e.changedTouches || !e.changedTouches.length) return;
+    var dx = e.changedTouches[0].clientX - touchX;
+    var dy = e.changedTouches[0].clientY - touchY;
+    touchX = null;
+    if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.6) return;
+    var i = stationOrder.indexOf(currentSection);
+    if (i < 0) return;
+    /* a right swipe belongs to the browser's back gesture on a phone, so the
+       swipe only ever moves forward; back is the Previous control and the arrows */
+    if (dx < 0 && i < stationOrder.length - 1) goStation(stationOrder[i + 1]);
+  }, { passive: true });
+  document.addEventListener('keydown', function (e) {
+    if (e.altKey || e.ctrlKey || e.metaKey) return;
+    var el = document.activeElement;
+    var tag = (el && el.tagName) || '';
+    if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+    /* inside a control that uses the arrows itself, the arrows stay with it */
+    if (el && el.closest && el.closest('.flow-nodes, .stepper-steps, .tabs, #path, .nav-list')) return;
+    var i = stationOrder.indexOf(currentSection);
+    if (i < 0) return;
+    if (e.key === 'ArrowRight' && i < stationOrder.length - 1) { goStation(stationOrder[i + 1]); }
+    if (e.key === 'ArrowLeft' && i > 0) { goStation(stationOrder[i - 1]); }
+  });
+
+  /* a link with a station fragment lands on that station */
+  (function landOnHash() {
+    var id = (location.hash || '').replace('#', '');
+    if (!id || stationOrder.indexOf(id) < 0) return;
+    setTimeout(function () { goStation(id); }, 260);
+    /* the page settles at the top first; hold the landed station after that */
+    setTimeout(function () { goStation(id); setSection(id, true); }, 1100);
+  })();
 
   var stationNames = {
     open: 'Arrival', problem: 'The problem', system: 'The system', automation: 'The automation',

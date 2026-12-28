@@ -1253,3 +1253,21 @@ h1:focus-visible, h2:focus-visible, h3:focus-visible, [tabindex="-1"]:focus-visi
 /* an open role card is a deliberate state, not a flash: a calm tint, no ring */
 .path-row.focus-flash { animation: none; background: rgba(215,67,42,.045); }
 .path-row.open { background: rgba(215,67,42,.045); }
+
+/* the band carries three controls on a phone: back, previous, next */
+.sn-top { flex: 0 0 auto !important; padding-left: 12px; padding-right: 12px; }
+@media (max-width: 760px) {
+  .sn-btn.sn-prev, .sn-btn.sn-next { flex: 1 1 0; }
+  .sn-btn.sn-top { flex: 0 0 56px; }
+}
+@media (max-width: 760px) {
+  .station-hero .open-actions { margin-top: 8px; gap: 6px; }
+  .station-hero .open-proof { margin-top: 8px; }
+  #cv .panel { padding: 14px 14px 18px; }
+  #cv .contact-grid { gap: 6px; }
+  #cv .card { padding: 8px 10px; }
+}
+@media (max-width: 760px) {
+  .station .station-inner { padding-bottom: 50px; }
+  .station-guide { padding-bottom: 46px; }
+}
