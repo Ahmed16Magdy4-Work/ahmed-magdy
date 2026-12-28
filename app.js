@@ -443,15 +443,16 @@
   function paintStationNav(idx) {
     var nav = document.getElementById('stationNav');
     if (nav) nav.hidden = (idx === 0 || idx === stationOrder.length - 1);
+    var phone = window.matchMedia('(max-width: 760px)').matches;
     if (prevBtn) {
       var prevId = stationOrder[idx - 1];
       prevBtn.disabled = !prevId;
-      prevBtn.textContent = prevId ? 'Previous: ' + (stationNames[prevId] || '') : 'Previous';
+      prevBtn.textContent = prevId ? (phone ? '\u2039 ' + (stationNames[prevId] || '') : 'Previous: ' + (stationNames[prevId] || '')) : 'Previous';
     }
     if (nextBtn) {
       var nextId = stationOrder[idx + 1];
       nextBtn.disabled = !nextId;
-      nextBtn.textContent = nextId ? 'Next: ' + (stationNames[nextId] || '') : 'Next';
+      nextBtn.textContent = nextId ? (phone ? (stationNames[nextId] || '') + ' \u203a' : 'Next: ' + (stationNames[nextId] || '')) : 'Next';
     }
   }
 
@@ -1007,7 +1008,7 @@
     });
   });
 
-  window.addEventListener('resize', onScroll);
+  window.addEventListener('resize', function () { onScroll(); paintStationNav(stationOrder.indexOf(currentSection)); });
   walkX = walkTarget();
   paintChrome();
   paintWalker();
