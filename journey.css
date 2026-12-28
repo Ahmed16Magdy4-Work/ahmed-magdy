@@ -1283,3 +1283,6 @@ h1:focus-visible, h2:focus-visible, h3:focus-visible, [tabindex="-1"]:focus-visi
   #person .loop-steps { gap: 4px 12px; }
   #person .panel + .panel { margin-top: 10px; }
 }
+@media (min-width: 761px) {
+  #person .two.gap > .panel:first-child { display: flex; flex-direction: column; justify-content: center; }
+}
