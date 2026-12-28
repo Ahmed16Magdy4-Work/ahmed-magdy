@@ -188,6 +188,7 @@
 
   /* ---------------- path ---------------- */
   var pathEl = document.getElementById('path');
+  var pathFolds = [];
   /* most recent role first: a recruiter should meet the current work before the ladder */
   var pathOrder = path.map(function (_, i) { return i; }).reverse();
   pathOrder.forEach(function (pi) {
@@ -200,9 +201,23 @@
       + '<p class="path-title">' + p[1] + '</p><p class="path-org">' + p[2] + '</p><p class="path-line">' + p[3] + '</p>'
       + '<ul class="path-more">' + more + '</ul>'
       + '</div><span class="path-toggle" aria-hidden="true">+</span>';
-    li.setAttribute('role', 'button');
-    li.setAttribute('tabindex', '0');
-    li.setAttribute('aria-expanded', 'false');
+    /* the fold only exists on a phone. On a wide screen the whole record is already
+       visible, so the row must not be announced as a button that does nothing. */
+    function paintFold() {
+      if (window.matchMedia('(max-width: 760px)').matches) {
+        li.setAttribute('role', 'button');
+        li.setAttribute('tabindex', '0');
+        li.setAttribute('aria-expanded', li.classList.contains('open') ? 'true' : 'false');
+      } else {
+        li.removeAttribute('role');
+        li.removeAttribute('tabindex');
+        li.removeAttribute('aria-expanded');
+        li.classList.remove('open');
+        var tg = li.querySelector('.path-toggle');
+        if (tg) tg.textContent = '+';
+      }
+    }
+    pathFolds.push(paintFold);
     function toggle() {
       /* on wide screens the whole record is already visible: no fold, no tint */
       if (window.matchMedia('(min-width: 761px)').matches) return;
@@ -235,6 +250,8 @@
     var tg = first.querySelector('.path-toggle');
     if (tg) tg.textContent = '\u2212';
   })();
+  /* the row's role follows the fold: a button on a phone, a plain row on a wide screen */
+  pathFolds.forEach(function (f) { f(); });
 
   /* ---------------- skill tabs ---------------- */
   var tabsEl = document.getElementById('tabs');
@@ -431,7 +448,10 @@
     if (voiceEl) voiceEl.addEventListener('error', function () { if (soundOn) setSound(false); });
   }
 
-  /* a station tap is the gesture; the voice follows the visitor, never the scroll */
+  /* a station tap is the gesture; the voice follows the visitor, never the scroll.
+     Only in-page station links are wired here: a link that leaves the page or starts a
+     download (read.html, cv.pdf) is deliberately silent, because its line would be cut
+     off by the navigation it causes. */
   document.addEventListener('click', function (e) {
     if (!soundOn || !e.target || !e.target.closest) return;
     var a = e.target.closest('a[href^="#"]');
@@ -562,6 +582,8 @@
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape' && navList && !navList.hidden) setNavOpen(false);
   });
+  /* the menu button opens and closes a list of stations; it is silent itself, and each
+     row inside it speaks the line of the station it goes to */
   if (navToggle) {
     navToggle.addEventListener('click', function () { setNavOpen(navList.hidden); });
   }
@@ -1035,7 +1057,11 @@
     });
   });
 
-  window.addEventListener('resize', function () { onScroll(); paintStationNav(stationOrder.indexOf(currentSection)); });
+  window.addEventListener('resize', function () {
+    onScroll();
+    paintStationNav(stationOrder.indexOf(currentSection));
+    pathFolds.forEach(function (f) { f(); });
+  });
   walkX = walkTarget();
   paintChrome();
   paintWalker();
@@ -1191,6 +1217,9 @@
   var closeBtn = document.getElementById('closeCv');
   var lastFocus = null;
 
+  /* the CV drawer is a reading surface, not a station: opening it, downloading from it
+     and closing it are deliberately silent, and the CV station's own line is the one
+     that describes it. Nothing here speaks, so nothing here can speak the wrong line. */
   function openDrawer() {
     lastFocus = document.activeElement;
     drawer.classList.add('open');
