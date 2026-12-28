@@ -257,7 +257,9 @@
     entries.forEach(function (e) {
       if (!e.isIntersecting) return;
       railLinks.forEach(function (a) {
-        a.classList.toggle('on', a.getAttribute('href') === '#' + e.target.id);
+        var on = a.getAttribute('href') === '#' + e.target.id;
+        a.classList.toggle('on', on);
+        if (on) { a.setAttribute('aria-current', 'true'); } else { a.removeAttribute('aria-current'); }
       });
       setSection(e.target.id);
     });
@@ -734,6 +736,14 @@
 
   var scatterNote = document.querySelector('#problem .scene-note');
   frags.forEach(function (f) {
+    f.setAttribute('role', 'button');
+    f.setAttribute('tabindex', '0');
+    if (!f.hasAttribute('aria-pressed')) f.setAttribute('aria-pressed', 'false');
+    f.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar') { e.preventDefault(); f.click(); }
+    });
+  });
+  frags.forEach(function (f) {
     f.addEventListener('click', function () {
       var placed = f.classList.toggle('placed');
       f.setAttribute('aria-pressed', placed ? 'true' : 'false');
@@ -890,10 +900,32 @@
     drawer.classList.remove('open');
     drawer.setAttribute('aria-hidden', 'true');
     document.body.style.overflow = '';
-    if (lastFocus) lastFocus.focus();
+    if (!lastFocus) return;
+    var target = lastFocus;
+    var tries = 0;
+    function back() {
+      if (!document.body.contains(target)) return;
+      target.focus({ preventScroll: true });
+      if (document.activeElement === target) return;
+      if (++tries > 6) {
+        var h = document.querySelector('#cv h2, #cv .display');
+        if (h) { h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); }
+        return;
+      }
+      setTimeout(back, 80);
+    }
+    back();
   }
   openBtn.addEventListener('click', openDrawer);
   closeBtn.addEventListener('click', closeDrawer);
+  drawer.addEventListener('keydown', function (e) {
+    if (e.key !== 'Tab') return;
+    var f = Array.prototype.slice.call(drawer.querySelectorAll('a[href], button'));
+    if (!f.length) return;
+    var first = f[0], last = f[f.length - 1];
+    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+  });
   drawer.addEventListener('click', function (e) {
     if (e.target === drawer) closeDrawer();
   });

@@ -123,7 +123,7 @@
           <p class="tiny scene-note" id="assembleNote">Scattered across places that do not talk to each other.</p>
           <p class="tiny scene-hint">Tap a fragment to put it in place yourself.</p>
         </div>
-        <div class="scatter" id="scatter" aria-hidden="true">
+        <div class="scatter" id="scatter" role="group" aria-label="Fragments to put in place">
           <span class="frag" data-i="0">Tasks</span>
           <span class="frag" data-i="1">Ownership</span>
           <span class="frag" data-i="2">Progress</span>
@@ -234,7 +234,7 @@
           <div class="stepper-rail" aria-hidden="true"><span class="stepper-fill" id="stepperFill"></span></div>
           <div class="stepper-steps" id="stepperSteps" role="tablist" aria-label="The publishing workflow"></div>
           <div class="stepper-body">
-            <p class="stepper-detail" id="stepperDetail"></p>
+            <p class="stepper-detail" id="stepperDetail" role="tabpanel"></p>
             <div class="stepper-nav">
               <button class="btn btn-quiet" id="stepPrev" type="button" aria-label="Previous step">Previous</button>
               <span class="tiny" id="stepCount">1 / 5</span>
@@ -296,7 +296,7 @@
         <div class="panel">
           <p class="label">Skills</p>
           <div class="tabs" id="tabs" role="tablist" aria-label="Skill groups"></div>
-          <ul class="chips" id="tabPanel"></ul>
+          <ul class="chips" id="tabPanel" role="tabpanel"></ul>
         </div>
       </div>
     </div>
