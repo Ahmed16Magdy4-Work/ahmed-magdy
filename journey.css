@@ -1174,7 +1174,7 @@ h1:focus-visible, h2:focus-visible, h3:focus-visible, [tabindex="-1"]:focus-visi
   .station-hero .open-inner { padding-bottom: calc(var(--walker-h) + 8px); }
   /* the bar lives in the header band, and the band grows to hold it, so it can
      never sit on a line of content at any scroll position */
-  :root { --top-safe: 138px; }
+  :root { --top-safe: 150px; }
   .station-nav { top: 86px; bottom: auto; left: 12px; right: 12px; justify-content: space-between; }
   .sn-btn { flex: 1 1 0; max-width: none; text-align: center; }
 }
@@ -1245,3 +1245,7 @@ h1:focus-visible, h2:focus-visible, h3:focus-visible, [tabindex="-1"]:focus-visi
   #route .panel { padding: 16px; }
   #numbers .figure { padding: 12px 12px 12px 0; }
 }
+
+/* an emptied detail list must not render as a stray bar inside the card */
+.path-more:empty { display: none; }
+.path-more.focus-flash:empty { background: none; }

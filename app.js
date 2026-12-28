@@ -207,10 +207,13 @@
       refit();
       if (open) {
         speakItem('roles-' + (pi + 1));
-        focusRevealed(li.querySelector('.path-more'));
-        /* the detail grows as it opens, so settle it into view once it has */
+        /* the bullet detail lives in the CV now, so when there is none the row
+           itself is what the viewport and the focus go to */
+        var more = li.querySelector('.path-more');
+        var target = more && more.children.length ? more : li;
+        focusRevealed(target);
         setTimeout(function () {
-          if (li.classList.contains('open')) focusRevealed(li.querySelector('.path-more'));
+          if (li.classList.contains('open')) focusRevealed(target);
         }, 360);
       }
     }
