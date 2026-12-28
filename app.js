@@ -338,7 +338,7 @@
     publishing: ['Next, publishing: preparation, review, publishing, then verification, in one workflow.', 'walk'],
     numbers: ['These are his own figures, exactly as he reported them.', 'paper'],
     person: ['How he works: understand, design, build, then prove it in the room.', 'walk'],
-    route: ['Where it started: the roles he held, and the degree behind them.', 'walk'],
+    route: ['The path here: the roles he held, newest first, and the degree behind them.', 'walk'],
     cv: ['The whole record on paper, plus the CV and how to reach him.', 'wave']
   };
   var currentSection = 'open';
