@@ -437,6 +437,8 @@
   var nextBtn = document.getElementById('nextStation');
 
   function paintStationNav(idx) {
+    var nav = document.getElementById('stationNav');
+    if (nav) nav.hidden = (idx === 0);
     if (prevBtn) {
       var prevId = stationOrder[idx - 1];
       prevBtn.disabled = !prevId;
@@ -933,6 +935,8 @@
     if (!head.hasAttribute('tabindex')) head.setAttribute('tabindex', '-1');
     try { head.focus({ preventScroll: true }); } catch (e) {}
   }
+  var heroCv = document.getElementById('heroCv');
+  if (heroCv) heroCv.addEventListener('click', function () { openDrawer(); });
   var startBtn = document.getElementById('startRoute');
   if (startBtn) {
     startBtn.addEventListener('click', function () {
