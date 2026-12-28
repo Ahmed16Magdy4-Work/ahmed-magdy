@@ -1093,3 +1093,15 @@ h3, .path-title, .cv-role-head { color: var(--c-headline); }
 .scene-copy::before {
   background: radial-gradient(closest-side, rgba(255,246,236,.34) 0%, rgba(255,246,236,.2) 40%, rgba(255,246,236,.06) 70%, rgba(255,246,236,0) 100%);
 }
+
+/* ---------------- tap-to-reveal: figures and the automation swap ---------------- */
+.figure { cursor: pointer; }
+.figure.sel { border-top-color: var(--paper); }
+.figure.sel .figure-num { color: var(--paper); }
+.figure-src { margin: 26px 0 0; padding: 18px 20px 20px; border: 1px solid rgba(254,226,202,.3); border-radius: 14px; background: rgba(6,42,39,.32); max-width: 720px; }
+.figure-src .label { color: var(--cream); opacity: .72; }
+.figure-src .body { color: var(--paper); margin: 8px 0 0; }
+.swap-col[data-side="before"] li { cursor: pointer; }
+.swap-out { margin: 2px 0 10px 14px; font-size: 12.5px; line-height: 1.45; color: #14605a; }
+.swap-out::before { content: "\2192  "; opacity: .7; }
+.swap-col[data-side="after"] li.hit { color: var(--red); font-weight: 600; }

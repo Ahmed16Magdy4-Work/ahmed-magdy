@@ -654,6 +654,7 @@
   }
 
   function paintSwap() {
+    if (swapTouched) return;
     var p = sceneProgress(swapScene);
     var gone = Math.round(clamp(p * 1.35, 0, 1) * beforeItems.length);
     beforeItems.forEach(function (li, i) { li.classList.toggle('gone', i < gone); });
@@ -882,6 +883,80 @@
     fitTimer = setTimeout(fitStations, 140);
   });
   window.addEventListener('orientationchange', function () { setTimeout(fitStations, 200); });
+
+  /* ---------------- tap a figure to see where it comes from ---------------- */
+  var figureEls = Array.prototype.slice.call(document.querySelectorAll('.figure'));
+  var figureSrc = document.getElementById('figureSrc');
+  var figureSrcTitle = document.getElementById('figureSrcTitle');
+  var figureSrcBody = document.getElementById('figureSrcBody');
+  var figureNotes = [
+    ['01 · 50–60%', 'Less repetitive operational work in the workflows he automated: PDF handling, Drive organization, attendance and overtime, payslips, data validation, and reporting.'],
+    ['02 · 5–10 hrs', 'Time saved each week once those workflows ran on their own instead of by hand.'],
+    ['03 · 40%+', 'Fewer data-entry errors after validation and error checking were built into the sheets, before anything is used.'],
+    ['04 · 15+', 'Team spreadsheets consolidated into centralized reporting, as listed in his role at ElKheta.'],
+    ['05 · 25', 'Data Entry spreadsheets supported by the workflows he built for task distribution and monitoring.'],
+    ['06 · 300+', 'The size of the organization these operations support: ElKheta, an EdTech company in Alexandria.'],
+    ['07 · 200k+', 'Videos in the production operation that these systems are in scope of.']
+  ];
+  figureEls.forEach(function (f, i) {
+    f.setAttribute('role', 'button');
+    f.setAttribute('tabindex', '0');
+    f.setAttribute('aria-expanded', 'false');
+    f.setAttribute('aria-controls', 'figureSrc');
+    function pick() {
+      var wasOpen = f.classList.contains('sel');
+      figureEls.forEach(function (x) { x.classList.remove('sel'); x.setAttribute('aria-expanded', 'false'); });
+      if (wasOpen) { figureSrc.hidden = true; return; }
+      f.classList.add('sel');
+      f.setAttribute('aria-expanded', 'true');
+      figureSrcTitle.textContent = figureNotes[i][0];
+      figureSrcBody.textContent = figureNotes[i][1];
+      figureSrc.hidden = false;
+      focusRevealed(figureSrc);
+    }
+    f.addEventListener('click', pick);
+    f.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar') { e.preventDefault(); pick(); }
+    });
+  });
+
+  /* ---------------- tap a manual step to see what replaced it ---------------- */
+  var swapTouched = false;
+  var swapReplace = [
+    'Automated PDF generation and processing',
+    'Automated folder creation and Drive organization',
+    'HR attendance and fingerprint workflows',
+    'Automated payslip generation and archiving',
+    'Data Entry task distribution and monitoring',
+    'Automated reporting and dashboards'
+  ];
+  beforeItems.forEach(function (li, i) {
+    li.setAttribute('role', 'button');
+    li.setAttribute('tabindex', '0');
+    li.setAttribute('aria-pressed', 'false');
+    function remove() {
+      swapTouched = true;
+      li.classList.add('gone');
+      li.setAttribute('aria-pressed', 'true');
+      var next = li.nextElementSibling;
+      var out = next && next.classList.contains('swap-out') ? next : null;
+      if (!out) {
+        out = document.createElement('p');
+        out.className = 'swap-out';
+        out.textContent = 'replaced by ' + swapReplace[i];
+        li.insertAdjacentElement('afterend', out);
+      }
+      afterItems.forEach(function (a) {
+        a.classList.toggle('hit', a.textContent.trim() === swapReplace[i]);
+      });
+      var gone = beforeItems.filter(function (x) { return x.classList.contains('gone'); }).length;
+      swapCount.textContent = gone + ' of ' + beforeItems.length + ' steps removed';
+    }
+    li.addEventListener('click', remove);
+    li.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar') { e.preventDefault(); remove(); }
+    });
+  });
 
   /* ---------------- CV drawer ---------------- */
   var drawer = document.getElementById('drawer');
