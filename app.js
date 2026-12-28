@@ -188,7 +188,10 @@
 
   /* ---------------- path ---------------- */
   var pathEl = document.getElementById('path');
-  path.forEach(function (p, pi) {
+  /* most recent role first: a recruiter should meet the current work before the ladder */
+  var pathOrder = path.map(function (_, i) { return i; }).reverse();
+  pathOrder.forEach(function (pi) {
+    var p = path[pi];
     var li = document.createElement('li');
     li.className = 'path-row';
     /* the bullet detail lives in the CV drawer and the PDF: the page keeps the line */
@@ -221,6 +224,15 @@
     li.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); } });
     pathEl.appendChild(li);
   });
+  /* the current role reads open: it is the one a recruiter needs without a tap */
+  (function () {
+    var first = pathEl.firstElementChild;
+    if (!first) return;
+    first.classList.add('open');
+    first.setAttribute('aria-expanded', 'true');
+    var tg = first.querySelector('.path-toggle');
+    if (tg) tg.textContent = '\u2212';
+  })();
 
   /* ---------------- skill tabs ---------------- */
   var tabsEl = document.getElementById('tabs');

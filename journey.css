@@ -1334,3 +1334,7 @@ h1:focus-visible, h2:focus-visible, h3:focus-visible, [tabindex="-1"]:focus-visi
   .station-guide { margin-top: 0; }
   .station .station-inner { padding-bottom: 0; }
 }
+@media (max-width: 760px) {
+  #route .path-row { grid-template-columns: 84px 1fr 18px !important; gap: 10px !important; }
+  #route .path-years { font-size: 9.5px; letter-spacing: .06em; }
+}
