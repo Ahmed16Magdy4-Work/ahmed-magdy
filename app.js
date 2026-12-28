@@ -13,15 +13,25 @@
   /* ---------------- reveal focus ----------------
      When a tap reveals something, the revealed thing has to become the thing you are
      looking at: it comes into view, and it pulses once so the change cannot be missed. */
+  function topSafe() {
+    var v = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--top-safe'));
+    return isNaN(v) ? 88 : v;
+  }
+  /* after a tap the thing the tap produced has to be the thing you are looking at:
+     it is scrolled into the band between the fixed header and the guide, and it
+     takes real focus, so the keyboard and a screen reader land on it too. */
   function focusRevealed(el) {
     if (!el) return;
+    var safe = topSafe();
     var r = el.getBoundingClientRect();
-    var topBand = 88;
+    var topBand = safe + 8;
     var bottomBand = window.innerHeight - (narrow ? 170 : 150);
     if (r.top < topBand || r.bottom > bottomBand) {
-      var target = window.scrollY + r.top - Math.max(96, (window.innerHeight - Math.min(r.height, bottomBand - topBand)) / 2);
+      var target = window.scrollY + r.top - Math.max(safe + 16, (window.innerHeight - Math.min(r.height, bottomBand - topBand)) / 2);
       window.scrollTo({ top: Math.max(0, target), behavior: reduce ? 'auto' : 'smooth' });
     }
+    if (!el.hasAttribute('tabindex')) el.setAttribute('tabindex', '-1');
+    try { el.focus({ preventScroll: true }); } catch (e) {}
     el.classList.remove('focus-flash');
     void el.offsetWidth;
     el.classList.add('focus-flash');
@@ -164,8 +174,8 @@
     stepFill.style.width = ((stepIndex + 1) / publishSteps.length * 100) + '%';
   }
   setStep(0);
-  document.getElementById('stepPrev').addEventListener('click', function () { setStep(stepIndex - 1); });
-  document.getElementById('stepNext').addEventListener('click', function () { setStep(stepIndex + 1); });
+  document.getElementById('stepPrev').addEventListener('click', function () { setStep(stepIndex - 1); focusRevealed(stepDetail); });
+  document.getElementById('stepNext').addEventListener('click', function () { setStep(stepIndex + 1); focusRevealed(stepDetail); });
 
   /* ---------------- loop ---------------- */
   var loopWrap = document.getElementById('loopSteps');
@@ -215,10 +225,12 @@
     b.type = 'button';
     b.className = 'tab' + (i === 0 ? ' on' : '');
     b.setAttribute('role', 'tab');
+    b.setAttribute('aria-selected', i === 0 ? 'true' : 'false');
     b.textContent = g[0];
     b.addEventListener('click', function () {
-      Array.prototype.forEach.call(tabsEl.children, function (n) { n.classList.remove('on'); });
+      Array.prototype.forEach.call(tabsEl.children, function (n) { n.classList.remove('on'); n.setAttribute('aria-selected', 'false'); });
       b.classList.add('on');
+      b.setAttribute('aria-selected', 'true');
       renderSkills(i);
       focusRevealed(panelEl);
       refit();
@@ -724,6 +736,7 @@
   frags.forEach(function (f) {
     f.addEventListener('click', function () {
       var placed = f.classList.toggle('placed');
+      f.setAttribute('aria-pressed', placed ? 'true' : 'false');
       if (placed) { focusRevealed(f); refit(); }
       if (scatterNote && frags.every(function (x) { return x.classList.contains('placed'); })) focusRevealed(scatterNote);
     });
@@ -760,14 +773,31 @@
     if (t.closest('.node, .step, .tabs button, .btn, .frag, .figure, .path li')) react();
   }, true);
 
+  /* a jump to a station must land the reader on that station's first line, not
+     leave the keyboard on a button that has just scrolled off the screen */
+  function focusStation(id) {
+    var target = document.getElementById(id);
+    if (!target) return;
+    var head = target.querySelector('h1, h2');
+    if (!head) return;
+    if (!head.hasAttribute('tabindex')) head.setAttribute('tabindex', '-1');
+    try { head.focus({ preventScroll: true }); } catch (e) {}
+  }
   var startBtn = document.getElementById('startRoute');
   if (startBtn) {
     startBtn.addEventListener('click', function () {
       var target = document.getElementById('problem');
       if (target) target.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+      setTimeout(function () { focusStation('problem'); }, reduce ? 0 : 420);
       if (soundOn) setTimeout(function () { speak('problem'); }, 140);
     });
   }
+  Array.prototype.forEach.call(document.querySelectorAll('a[href^="#"]'), function (a) {
+    a.addEventListener('click', function () {
+      var id = (a.getAttribute('href') || '').slice(1);
+      if (id) setTimeout(function () { focusStation(id); }, reduce ? 0 : 420);
+    });
+  });
 
   window.addEventListener('resize', onScroll);
   walkX = walkTarget();
