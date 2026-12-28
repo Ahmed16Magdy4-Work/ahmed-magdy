@@ -2,6 +2,19 @@
 (function () {
   'use strict';
 
+  /* ---------------- language and audio base ----------------
+     One page, two languages: the Arabic mirror supplies its strings through window.AR
+     and its recordings under audio/. Everything else is the same code path. */
+  var RTL = document.documentElement.getAttribute('dir') === 'rtl';
+  var ARX = window.AR || null;
+  var AUDIO = (document.documentElement.lang === 'ar') ? 'audio/' : '';
+  function T(key, def) { return (ARX && ARX.ui && ARX.ui[key]) || def; }
+  function fmt(key, def, vars) {
+    var s = T(key, def);
+    for (var k in vars) { s = s.replace('{' + k + '}', vars[k]); }
+    return s;
+  }
+
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   /* phones get the journey as a document: no pinned frames, no scroll-progress reveals.
      Everything that a desktop scroll would reveal is simply shown. */
@@ -95,6 +108,14 @@
     ['Automation and tools', ['Google Sheets', 'Google Apps Script', 'Google Drive', 'Google Forms', 'Microsoft Excel', 'Microsoft Word', 'Microsoft PowerPoint', 'PDF automation', 'Workflow automation', 'AI-assisted development', 'Claude Code', 'ChatGPT', 'Claude']],
     ['Project management', ['Project coordination', 'Workflow planning', 'Requirements management', 'Implementation planning', 'Progress monitoring', 'Testing and verification', 'Change tracking', 'Documentation', 'Rollout and training']]
   ];
+
+  if (ARX) {
+    if (ARX.stages) stages = ARX.stages;
+    if (ARX.publishSteps) publishSteps = ARX.publishSteps;
+    if (ARX.loopSteps) loopSteps = ARX.loopSteps;
+    if (ARX.path) path = ARX.path;
+    if (ARX.skillGroups) skillGroups = ARX.skillGroups;
+  }
 
   /* ---------------- build the flow ---------------- */
   var flowEl = document.getElementById('flow');
@@ -358,6 +379,9 @@
     route: ['The path here: the roles he held, newest first, and the degree behind them.', 'walk'],
     cv: ['The whole record on paper, plus the CV and how to reach him.', 'wave']
   };
+  if (ARX && ARX.lines) {
+    for (var arKey in ARX.lines) { if (sectionLines[arKey]) sectionLines[arKey][0] = ARX.lines[arKey]; }
+  }
   var currentSection = 'open';
 
 
@@ -370,8 +394,9 @@
   var soundOn = false;
   var voiceTimer;
 
-  /* one file per station, at the repository root: open.mp3, problem.mp3, ... */
-  function voiceFile(id) { return id + '.mp3'; }
+  /* one file per station, at the repository root of the language: open.mp3, problem.mp3, ...
+     the Arabic set lives in audio/, and falls back to the English recording until it exists */
+  function voiceFile(id) { return AUDIO + id + '.mp3'; }
 
   /* the first gesture anywhere on the page is what unlocks audio; after it the
      browser lets the voice start on its own when the visitor reaches a station */
@@ -381,8 +406,9 @@
     window.addEventListener(ev, unlock, { once: true, passive: true, capture: true });
   });
 
-  function playFile(src) {
+  function playFile(src, fallback) {
     if (!soundOn || !voiceEl || !unlocked) return;
+    voiceEl.setAttribute('data-fallback', fallback || '');
     if (voiceEl.getAttribute('src') !== src) {
       voiceEl.setAttribute('src', src);
       try { voiceEl.load(); } catch (e) {}
@@ -397,35 +423,28 @@
 
   function speak(id) {
     if (!sectionLines[id]) return;
-    playFile(voiceFile(id));
+    playFile(voiceFile(id), AUDIO ? '../' + id + '.mp3' : '');
   }
 
-  /* one short line per thing a visitor can tap, recorded in the same voice */
-  var itemVoice = {
-    'fig-1': 'items/fig-1.mp3', 'fig-2': 'items/fig-2.mp3', 'fig-3': 'items/fig-3.mp3',
-    'fig-4': 'items/fig-4.mp3', 'fig-5': 'items/fig-5.mp3', 'fig-6': 'items/fig-6.mp3',
-    'fig-7': 'items/fig-7.mp3',
-    'step-1': 'items/step-1.mp3', 'step-2': 'items/step-2.mp3', 'step-3': 'items/step-3.mp3',
-    'step-4': 'items/step-4.mp3', 'step-5': 'items/step-5.mp3', 'step-6': 'items/step-6.mp3',
-    'skills-1': 'items/skills-1.mp3', 'skills-2': 'items/skills-2.mp3', 'skills-3': 'items/skills-3.mp3',
-    'skills-4': 'items/skills-4.mp3', 'skills-5': 'items/skills-5.mp3', 'skills-6': 'items/skills-6.mp3',
-    'roles-1': 'items/roles-1.mp3', 'roles-2': 'items/roles-2.mp3', 'roles-3': 'items/roles-3.mp3',
-    'roles-4': 'items/roles-4.mp3',
-    'frag-1': 'items/frag-1.mp3', 'frag-2': 'items/frag-2.mp3', 'frag-3': 'items/frag-3.mp3',
-    'frag-4': 'items/frag-4.mp3', 'frag-5': 'items/frag-5.mp3', 'frag-6': 'items/frag-6.mp3',
-    'frag-7': 'items/frag-7.mp3', 'frag-8': 'items/frag-8.mp3',
-    'nodes-1': 'items/nodes-1.mp3', 'nodes-2': 'items/nodes-2.mp3', 'nodes-3': 'items/nodes-3.mp3',
-    'nodes-4': 'items/nodes-4.mp3', 'nodes-5': 'items/nodes-5.mp3', 'nodes-6': 'items/nodes-6.mp3',
-    'steps-1': 'items/steps-1.mp3', 'steps-2': 'items/steps-2.mp3', 'steps-3': 'items/steps-3.mp3',
-    'steps-4': 'items/steps-4.mp3', 'steps-5': 'items/steps-5.mp3'
-  };
+  /* one short line per thing a visitor can tap, recorded in the same voice.
+     The path is built from the key instead of a hand-written map, so a line can never
+     be left out of a language set by accident. Counts are the number of tappable items. */
+  var ITEM_COUNTS = { fig: 7, frag: 8, nodes: 6, steps: 5, step: 6, skills: 6, roles: 4 };
+  function itemPath(key) {
+    var parts = String(key).split('-');
+    var group = parts[0], n = parseInt(parts[1], 10);
+    if (!ITEM_COUNTS[group] || !(n >= 1 && n <= ITEM_COUNTS[group])) return null;
+    return AUDIO + 'items/' + key + '.mp3';
+  }
+  function englishItem(key) { return AUDIO ? '../items/' + key + '.mp3' : ''; }
   var itemLockUntil = 0;
   function speakItem(key) {
-    if (!itemVoice[key]) return;
+    var src = itemPath(key);
+    if (!src) return;
     clearTimeout(voiceTimer);
     /* an item's own line wins over a station line that is about to start */
     itemLockUntil = Date.now() + 1600;
-    playFile(itemVoice[key]);
+    playFile(src, englishItem(key));
   }
 
   function setSound(on) {
@@ -433,9 +452,9 @@
     if (!soundBtn) return;
     soundBtn.classList.toggle('on', soundOn);
     soundBtn.setAttribute('aria-pressed', soundOn ? 'true' : 'false');
-    soundBtn.setAttribute('aria-label', soundOn ? 'Narration is on. Turn it off.' : 'Narration is off. Turn it on.');
+    soundBtn.setAttribute('aria-label', soundOn ? T('ariaOn', 'Narration is on. Turn it off.') : T('ariaOff', 'Narration is off. Turn it on.'));
     var lab = soundBtn.querySelector('.sound-label');
-    if (lab) lab.textContent = soundOn ? 'Sound on' : 'Sound off';
+    if (lab) lab.textContent = soundOn ? T('soundOn', 'Sound on') : T('soundOff', 'Sound off');
     if (!soundOn && voiceEl) { try { voiceEl.pause(); voiceEl.currentTime = 0; } catch (e) {} }
   }
 
@@ -445,7 +464,19 @@
       setSound(!soundOn);
       if (soundOn) speak(currentSection);
     });
-    if (voiceEl) voiceEl.addEventListener('error', function () { if (soundOn) setSound(false); });
+    if (voiceEl) voiceEl.addEventListener('error', function () {
+      /* a language set that is not recorded yet plays the English line instead of silence */
+      var fb = voiceEl.getAttribute('data-fallback');
+      if (fb) {
+        voiceEl.setAttribute('data-fallback', '');
+        voiceEl.setAttribute('src', fb);
+        try { voiceEl.load(); } catch (e) {}
+        var retry = voiceEl.play();
+        if (retry && retry.catch) retry.catch(function () {});
+        return;
+      }
+      if (soundOn) setSound(false);
+    });
   }
 
   /* a station tap is the gesture; the voice follows the visitor, never the scroll.
@@ -481,12 +512,12 @@
     if (prevBtn) {
       var prevId = stationOrder[idx - 1];
       prevBtn.disabled = !prevId;
-      prevBtn.textContent = prevId ? (phone ? '\u2039 ' + (stationNames[prevId] || '') : 'Previous: ' + (stationNames[prevId] || '')) : 'Previous';
+      prevBtn.textContent = prevId ? (phone ? '\u2039 ' + (stationNames[prevId] || '') : T('prevWith', 'Previous: ') + (stationNames[prevId] || '')) : T('prev', 'Previous');
     }
     if (nextBtn) {
       var nextId = stationOrder[idx + 1];
       nextBtn.disabled = !nextId;
-      nextBtn.textContent = nextId ? (phone ? (stationNames[nextId] || '') + ' \u203a' : 'Next: ' + (stationNames[nextId] || '')) : 'Next';
+      nextBtn.textContent = nextId ? (phone ? (stationNames[nextId] || '') + ' \u203a' : T('nextWith', 'Next: ') + (stationNames[nextId] || '')) : T('next', 'Next');
     }
   }
 
@@ -548,6 +579,7 @@
     publishing: 'Publishing hub', numbers: 'The numbers', person: 'How I work',
     route: 'The path here', cv: 'CV and contact'
   };
+  if (ARX && ARX.stationNames) { stationNames = ARX.stationNames; }
   var stationOrder = ['open', 'problem', 'system', 'automation', 'numbers', 'person', 'publishing', 'route', 'cv'];
 
   if (navList) {
@@ -566,7 +598,7 @@
     var plain = document.createElement('a');
     plain.href = './read.html';
     plain.className = 'nav-plain';
-    plain.innerHTML = '<span class="nav-plain-icon" aria-hidden="true">\u2197</span><span class="nav-name">Read it as a page</span>';
+    plain.innerHTML = '<span class="nav-plain-icon" aria-hidden="true">\u2197</span><span class="nav-name">' + T('readPage', 'Read it as a page') + '</span>';
     navList.appendChild(plain);
   }
   var navScrim = document.getElementById('navScrim');
@@ -720,7 +752,7 @@
     }
     var line = sectionLines[id];
     walkerEl.setAttribute('data-pose', line[1]);
-    bubble.textContent = (stationOrder.indexOf(id) + 1) + ' of ' + stationOrder.length + ' · ' + line[0];
+    bubble.textContent = fmt('bubble', '{i} of {total} · ', { i: stationOrder.indexOf(id) + 1, total: stationOrder.length }) + line[0];
     bubble.classList.add('show');
     /* the line's width changes with its text, so re-place the guide once it has laid out */
     requestAnimationFrame(function () { requestAnimationFrame(paintWalker); });
@@ -733,6 +765,14 @@
 
   var WALK_ANCHORS = [0.04, 0.62, 0.26, 0.70, 0.30, 0.60, 0.28, 0.64, 0.30];
   var walkX = 24;
+
+  /* the guide's lane is measured from the start edge: left in English, right in Arabic */
+  function placeWalker(x) {
+    var w = walkerBody.offsetWidth || 84;
+    var left = RTL ? (window.innerWidth - w - x) : x;
+    walkerBody.style.left = left.toFixed(1) + 'px';
+    walkerEl.classList.toggle('flip', left > window.innerWidth / 2 - 42);
+  }
   var walkRaf = null;
   var lastScrollAt = 0;
 
@@ -758,8 +798,7 @@
     var d = target - walkX;
     walkX += d * 0.11;
     if (Math.abs(d) < 0.6) walkX = target;
-    walkerBody.style.left = walkX.toFixed(1) + 'px';
-    walkerEl.classList.toggle('flip', walkX > window.innerWidth / 2 - 42);
+    placeWalker(walkX);
     var moving = Math.abs(target - walkX) > 0.8;
     var wheeling = Date.now() - lastScrollAt < 260;
     walkerEl.classList.toggle('walking', moving || wheeling);
@@ -773,8 +812,7 @@
   function kickWalker() {
     if (reduce) {
       walkX = walkTarget();
-      walkerBody.style.left = walkX.toFixed(1) + 'px';
-      walkerEl.classList.toggle('flip', walkX > window.innerWidth / 2 - 42);
+      placeWalker(walkX);
       paintWalker();
       return;
     }
@@ -787,17 +825,20 @@
     var w = walkerBody.offsetWidth || 84;
     var travel = window.innerWidth - w - 56;
     var x = walkX;
-    walkerBody.style.left = x.toFixed(1) + 'px';
+    placeWalker(x);
     if (bubble) {
       var cx = x + w / 2;
       var bw = bubble.getBoundingClientRect().width || bubble.offsetWidth || 240;
       if (narrow) {
         /* phone: the line is anchored to the dock itself (see the mobile CSS) */
-        bubble.style.left = '';
+        bubble.style.left = RTL ? 'auto' : '';
+        bubble.style.right = RTL ? 'var(--pad)' : '';
         bubble.style.marginLeft = '0px';
       } else {
-        /* desktop: the caption sits in the band below the content, at a fixed edge */
-        bubble.style.left = '';
+        /* desktop: the caption sits in the band below the content, on the start edge,
+           which is the right edge in Arabic */
+        bubble.style.left = RTL ? 'auto' : '';
+        bubble.style.right = RTL ? 'var(--pad)' : '';
         bubble.style.marginLeft = '0px';
       }
     }
@@ -848,7 +889,8 @@
       var y = lerp(sy, ty, eased);
       var r = lerp(scatterR[i], 0, eased);
       var o = lerp(0.55, 1, clamp(p * 2, 0, 1));
-      f.style.transform = 'translate(calc(-50% + ' + x.toFixed(1) + 'px), calc(-50% + ' + y.toFixed(1) + 'px)) rotate(' + r.toFixed(2) + 'deg)';
+      var fx = RTL ? -x : x;
+      f.style.transform = 'translate(calc(-50% + ' + fx.toFixed(1) + 'px), calc(-50% + ' + y.toFixed(1) + 'px)) rotate(' + (RTL ? -r : r).toFixed(2) + 'deg)';
       f.style.opacity = o.toFixed(2);
       if (i === 7) {
         f.style.background = p > 0.55 ? 'rgba(47,111,99,.1)' : '';
@@ -858,8 +900,8 @@
     var solved = allPlaced || p > 0.6;
     scatter.classList.toggle('solved', solved);
     assembleNote.textContent = allPlaced
-      ? 'You just did by hand what he built into a system.'
-      : (p > 0.6 ? 'One structure a large team could actually run on.' : 'Scattered across places that do not talk to each other.');
+      ? T('assembleDone', 'You just did by hand what he built into a system.')
+      : (p > 0.6 ? T('assembleHalf', 'One structure a large team could actually run on.') : T('assembleNone', 'Scattered across places that do not talk to each other.'));
   }
 
   /* ---------------- figures: the strip travels as you scroll ---------------- */
@@ -872,7 +914,7 @@
     var p = sceneProgress(numbersScene);
     var shift = Math.max(0, figuresTrack.scrollWidth - figuresWin.clientWidth);
     var t = clamp((p - 0.10) / 0.55, 0, 1);
-    figuresTrack.style.transform = 'translateX(' + (-shift * t).toFixed(1) + 'px)';
+    figuresTrack.style.transform = 'translateX(' + ((RTL ? shift : -shift) * t).toFixed(1) + 'px)';
     figuresWin.classList.toggle('at-start', t <= 0.02);
     figuresWin.classList.toggle('at-end', t >= 0.985);
     /* a figure whose glyphs would be sliced by the window edge shows no text at all:
@@ -889,10 +931,11 @@
     if (swapTouched) return;
     var p = sceneProgress(swapScene);
     var gone = Math.round(clamp(p * 1.35, 0, 1) * beforeItems.length);
-    beforeItems.forEach(function (li, i) { li.classList.toggle('gone', i < gone); });
+    if (ARX && ARX.swapReplace) { swapReplace = ARX.swapReplace; }
+  beforeItems.forEach(function (li, i) { li.classList.toggle('gone', i < gone); });
     var arrived = Math.round(clamp((p - 0.10) / 0.62, 0, 1) * afterItems.length);
     afterItems.forEach(function (li, i) { li.classList.toggle('in', i < arrived); });
-    swapCount.textContent = gone + ' of ' + beforeItems.length + ' steps removed';
+    swapCount.textContent = fmt('ofSteps', '{n} of {total} steps removed', { n: gone, total: beforeItems.length });
   }
 
   function paintLoop() {
@@ -1153,6 +1196,7 @@
     ['06 · 300+', 'The size of the organization these operations support: ElKheta, an EdTech company in Alexandria.'],
     ['07 · 200k+', 'Videos in the production operation that these systems are in scope of.']
   ];
+  if (ARX && ARX.figureNotes) { figureNotes = ARX.figureNotes; }
   figureEls.forEach(function (f, i) {
     f.setAttribute('role', 'button');
     f.setAttribute('tabindex', '0');
@@ -1199,7 +1243,7 @@
       if (!out) {
         out = document.createElement('p');
         out.className = 'swap-out';
-        out.textContent = 'replaced by ' + swapReplace[i];
+        out.textContent = T('replacedBy', 'replaced by ') + swapReplace[i];
         li.insertAdjacentElement('afterend', out);
       }
       afterItems.forEach(function (a) {
@@ -1207,7 +1251,7 @@
       });
       speakItem('step-' + (i + 1));
       var gone = beforeItems.filter(function (x) { return x.classList.contains('gone'); }).length;
-      swapCount.textContent = gone + ' of ' + beforeItems.length + ' steps removed';
+      swapCount.textContent = fmt('ofSteps', '{n} of {total} steps removed', { n: gone, total: beforeItems.length });
     }
     li.addEventListener('click', remove);
     li.addEventListener('keydown', function (e) {
@@ -1270,6 +1314,43 @@
       setStep(stepIndex + 1);
     }
   });
+
+  /* ---------------- the other language ----------------
+     One switch, on both pages: Arabic on the English page, English on the Arabic one. */
+  (function languageSwitch() {
+    var bar = document.querySelector('header.top');
+    if (!bar) return;
+    var style = document.createElement('style');
+    style.textContent = '.hdr-end{display:inline-flex;align-items:center;gap:8px;}' +
+      '.lang-switch{text-decoration:none;font-size:12.5px;line-height:1;white-space:nowrap;' +
+      'color:var(--cream);border:1px solid rgba(254,226,202,.45);border-radius:999px;padding:7px 13px;}' +
+      '.lang-switch:hover{background:rgba(254,226,202,.14);}' +
+      '@media (max-width:820px){.lang-switch{padding:6px 11px;font-size:12px;}}';
+    document.head.appendChild(style);
+    var hire = bar.querySelector('.hire');
+    var link = document.createElement('a');
+    link.className = 'lang-switch';
+    link.href = RTL ? '../' : 'ar/';
+    link.textContent = RTL ? 'English' : '\u0639\u0631\u0628\u064a';
+    link.setAttribute('lang', RTL ? 'en' : 'ar');
+    link.setAttribute('hreflang', RTL ? 'en' : 'ar');
+    if (hire && hire.parentNode) {
+      var end = document.createElement('div');
+      end.className = 'hdr-end';
+      hire.parentNode.insertBefore(end, hire);
+      end.appendChild(link);
+      end.appendChild(hire);
+    } else {
+      bar.appendChild(link);
+    }
+    if (!RTL) {
+      [['ar', 'ar/'], ['en', './'], ['x-default', './']].forEach(function (pair) {
+        var l = document.createElement('link');
+        l.rel = 'alternate'; l.hreflang = pair[0]; l.href = pair[1];
+        document.head.appendChild(l);
+      });
+    }
+  })();
 
   /* keyboard support on the flow */
   flowNodes.addEventListener('keydown', function (e) {
