@@ -1181,3 +1181,29 @@ h1:focus-visible, h2:focus-visible, h3:focus-visible, [tabindex="-1"]:focus-visi
 @media (max-width: 760px) {
   .station-guide { padding-bottom: 58px; }
 }
+
+/* phones: the line under each role, and the loop's explanations, arrive on tap
+   rather than sitting in the scroll the whole way down */
+@media (max-width: 760px) {
+  .path-row:not(.open) .path-line { display: none; }
+  .path-row.open .path-line { display: block; }
+  .loop-step:not(.on) .loop-detail { display: none; }
+}
+
+/* phones: the loop reads as one line of steps, and publishing results fold away */
+@media (max-width: 760px) {
+  .loop-step .loop-detail { display: none; }
+  .loop-steps { display: flex; flex-wrap: wrap; gap: 6px 14px; }
+  .result-fold { margin-top: 14px; border-top: 1px solid rgba(43,20,3,.14); padding-top: 12px; }
+  .result-fold > summary { cursor: pointer; font-size: 12.5px; letter-spacing: .04em; color: var(--ink-2); list-style: none; }
+  .result-fold > summary::-webkit-details-marker { display: none; }
+  .result-fold > summary::before { content: "+ "; color: var(--red); }
+  .result-fold[open] > summary::before { content: "\2212 "; }
+}
+
+@media (max-width: 760px) {
+  .station-hero { padding-top: calc(var(--top-safe) + 2px); }
+  .station-hero .open-name { font-size: clamp(42px, 13vw, 54px); }
+  .station-hero .open-proof { gap: 0 16px; }
+  .station-hero .open-foot { margin-top: 6px; }
+}
