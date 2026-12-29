@@ -1230,7 +1230,8 @@
       }
       var col = i % 2;
       var row = Math.floor(i / 2);
-      var slotX = (col === 0 ? 0.27 : 0.73) * w - w / 2;
+      var lastAlone = (i === 6);
+      var slotX = (lastAlone ? 0.5 : (col === 0 ? 0.27 : 0.73)) * w - w / 2;
       var slotY = (0.30 + row * 0.185) * h - h / 2;
       var t = placed ? 1 : order;
       var e = 1 - Math.pow(1 - t, 3);
@@ -1246,6 +1247,12 @@
     var solved = allPlaced || order > 0.72;
     scatter.classList.toggle('solved', solved);
     scatter.classList.toggle('arrived', arrive > 0.5);
+    if (assembleHint) {
+      /* once the structure has done the job there is nothing left to tap */
+      var hintOut = clamp((order - 0.3) / 0.3, 0, 1);
+      assembleHint.style.opacity = (1 - hintOut).toFixed(2);
+      assembleHint.setAttribute('aria-hidden', hintOut > 0.6 ? 'true' : 'false');
+    }
     assembleNote.textContent = allPlaced
       ? T('assembleDone', 'You just did by hand what he built into a system.')
       : (p > 0.6 ? T('assembleHalf', 'One structure a large team could actually run on.') : T('assembleNone', 'Scattered across places that do not talk to each other.'));
@@ -1371,6 +1378,7 @@
   }
 
   var scatterNote = document.querySelector('#problem .scene-note');
+  var assembleHint = document.querySelector('#problem .scene-hint');
   frags.forEach(function (f, fragIndex) {
     f.setAttribute('role', 'button');
     f.setAttribute('tabindex', '0');
@@ -1718,6 +1726,10 @@
     '.station-nav{transition:opacity .22s ease,transform .22s ease;}',
     '.station-nav.is-out{opacity:0;visibility:hidden;pointer-events:none;transform:translateY(-6px);transition:opacity .22s ease,transform .22s ease,visibility 0s .22s;}',
     '@media (prefers-reduced-motion: reduce){.station-nav{transition:none;}.station-nav.is-out{transform:none;}}',
+    '.frag{outline:0 !important;}',
+    '.frag:not(.placed){box-shadow:0 14px 26px -18px rgba(6,42,39,.8),0 0 0 1px rgba(43,20,3,.13) !important;}',
+    '@media (hover:hover){.frag:not(.placed):hover{outline:1px dashed rgba(43,20,3,.22);outline-offset:2px;}}',
+    '.frag:not(.placed):focus-visible{outline:1px dashed rgba(43,20,3,.22);outline-offset:2px;}',
     '.bubble{transition-duration:.18s !important;}',
     '::selection{background:#f3b969;color:#10201d;}',
     '::-moz-selection{background:#f3b969;color:#10201d;}',
