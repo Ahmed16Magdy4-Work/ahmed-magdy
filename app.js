@@ -1629,7 +1629,7 @@
     '::-moz-selection{background:#f3b969;color:#10201d;}',
     '.hire,.lang-switch{flex:0 0 auto;white-space:nowrap;}',
     '@media (max-width:820px){',
-    '.station-guide{position:sticky !important;bottom:calc(10px + env(safe-area-inset-bottom,0px)) !important;',
+    '.station-guide{position:relative !important;bottom:auto !important;margin:18px 0 calc(14px + env(safe-area-inset-bottom,0px)) !important;',
     'z-index:60;display:block !important;background:#fff6ec !important;color:#2b1403 !important;',
     'border:1px solid rgba(43,20,3,.14);box-shadow:0 12px 26px -14px rgba(6,42,39,.7);',
     'font-size:12.5px !important;line-height:1.65 !important;padding:9px 14px !important;',
