@@ -225,8 +225,9 @@
        with the sound off still reads it without the bubble covering anything */
     flowNarr = document.createElement('p');
     flowNarr.className = 'flow-narr';
-    var hint = flowEl.querySelector('.flow-hint');
-    if (hint) flowEl.insertBefore(flowNarr, hint); else flowEl.appendChild(flowNarr);
+    /* it sits directly under the control, so the words appear where the visitor's
+       thumb just was, and it travels with the card like everything else */
+    flowCtrl.appendChild(flowNarr);
     flowBtn.addEventListener('click', function () { if (auto.on) autoPause(); else autoStart(); });
     autoPaint(-1);
   })();
@@ -241,9 +242,11 @@
     if (!line) { hideNarr(); return; }
     flowNarr.textContent = line;
     flowEl.classList.add('narrating');
+    flowCtrl.classList.add('narrating');
   }
   function hideNarr() {
     if (flowEl) flowEl.classList.remove('narrating');
+    if (flowCtrl) flowCtrl.classList.remove('narrating');
   }
 
   function autoPaint(i) {
@@ -1719,8 +1722,12 @@
     '.demo-open:focus-visible{outline:2px solid var(--red);outline-offset:3px;}',
     '.demo-open .arr{font-size:14px;}',
     '@media (max-width:820px){.demo-cue{justify-content:flex-start;}.demo-open{flex:1 1 100%;justify-content:center;}}',
-    '@media (max-width:820px){.flow-auto{position:sticky;top:132px;z-index:30;background:var(--paper);padding:8px 0 10px;margin:14px 0 0;box-shadow:0 10px 14px -14px rgba(43,20,3,.5);}}',
-    '@media (max-width:820px){.flow-narr{display:none;}.flow.narrating .flow-narr{display:block;margin:12px 0 0;padding:9px 13px;background:#fff6ec;color:#2b1403;border:1px solid rgba(43,20,3,.16);border-radius:12px;font-size:13px;line-height:1.7;}}',
+    /* the play control travels with the card: pinned at the top of a phone it sat
+       over the paragraph and hid whole lines of it. In flow it never covers a word,
+       and the walkthrough line appears right where the visitor just tapped. */
+    '@media (max-width:820px){.flow-auto{position:relative;top:auto;z-index:auto;background:transparent;padding:0;margin:20px 0 2px;box-shadow:none;}}',
+    '@media (min-width:821px){.flow-narr{display:none;}}',
+    '@media (max-width:820px){.flow-narr{display:none;}.flow.narrating .flow-narr,.flow-auto.narrating .flow-narr{display:block;flex:1 1 100%;margin:10px 0 0;padding:9px 13px;background:#fff6ec;color:#2b1403;border:1px solid rgba(43,20,3,.16);border-radius:12px;font-size:13px;line-height:1.7;}}',
     '.flow-play{display:inline-flex;align-items:center;gap:9px;appearance:none;-webkit-appearance:none;background:transparent;border:1.5px solid var(--red);color:var(--ink);font:inherit;font-size:13.5px;line-height:1;padding:11px 16px;border-radius:999px;cursor:pointer;min-height:44px;}',
     '.flow-play:hover{background:rgba(215,67,42,.07);}',
     '.flow-play:focus-visible{outline:2px solid var(--red);outline-offset:3px;}',
