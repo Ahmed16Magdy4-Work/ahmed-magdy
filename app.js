@@ -1180,34 +1180,72 @@
     return clamp(-rect.top / total, 0, 1);
   }
 
+  /* on a phone this station is not a tall scroll scene, so its progress is read from the
+     scatter's own travel through the viewport instead: the same three beats, no timers */
+  function assembleProgress() {
+    var total = assembleScene.getBoundingClientRect().height - window.innerHeight;
+    if (!narrow && total > 60) return sceneProgress(assembleScene);
+    var r = scatter.getBoundingClientRect();
+    var vh = window.innerHeight || 800;
+    var start = vh * 0.55;
+    var span = Math.max(240, r.height * 0.9);
+    return clamp((start - r.top) / span, 0, 1);
+  }
+
   function paintAssemble() {
-    var p = sceneProgress(assembleScene);
+    /* three beats, all of them on scroll, none of them a timer:
+       0.00-0.34 the mess, drifting on its own; 0.34-0.50 one structure arrives on its own
+       beat; 0.54-0.82 the fragments line up behind it and the frame closes. */
+    var p = reduce ? 1 : assembleProgress();
+    if (narrow) {
+      /* the phone stylesheet turns the scatter into a flat list; the sequence needs a
+         fixed stage, so the box is given one here rather than in the stylesheet */
+      scatter.style.setProperty('height', '44vh', 'important');
+      scatter.style.setProperty('min-height', '300px', 'important');
+      scatter.style.setProperty('max-height', '380px', 'important');
+      scatter.style.setProperty('display', 'block', 'important');
+      scatter.style.setProperty('margin', '16px 0 6px', 'important');
+    }
     var w = scatter.clientWidth;
     var h = scatter.clientHeight;
+    var arrive = clamp((p - 0.34) / 0.14, 0, 1);
+    var order = clamp((p - 0.54) / 0.28, 0, 1);
     frags.forEach(function (f, i) {
+      /* the phone stylesheet parks the chips in a flat list; the sequence needs them
+         where the scroll puts them, so the inline values carry the important flag */
+      f.style.setProperty('position', 'absolute', 'important');
+      var placed = f.classList.contains('placed');
+      var chaosX = scatterX[i] * w + Math.sin(p * 4.2 + i * 1.7) * 13;
+      var chaosY = scatterY[i] * h + Math.cos(p * 3.6 + i * 2.1) * 9;
+      var chaosR = scatterR[i] + Math.sin(p * 2.4 + i) * 2.5;
+      var chaosS = 0.94 + (i % 3) * 0.055;
+      if (i === 7) {
+        /* the structure is not one of the fragments: it arrives after them */
+        var a = placed ? 1 : arrive;
+        f.style.setProperty('opacity', a.toFixed(2), 'important');
+        f.style.setProperty('transform', 'translate(-50%, -50%) translate(0px, ' + ((1 - a) * 16 - 0.34 * h).toFixed(1) + 'px) scale(' + (0.82 + 0.18 * a).toFixed(3) + ')', 'important');
+        f.style.pointerEvents = a > 0.4 ? '' : 'none';
+        f.setAttribute('aria-hidden', a > 0.4 ? 'false' : 'true');
+        return;
+      }
       var col = i % 2;
       var row = Math.floor(i / 2);
-      var tx = (col === 0 ? 0.26 : 0.72) * w - w / 2;
-      var ty = (0.16 + row * 0.19) * h - h / 2;
-      var sx = scatterX[i] * w;
-      var sy = scatterY[i] * h;
-      var placed = f.classList.contains('placed');
-      var t = placed ? 1 : clamp((p - i * 0.045) / 0.62, 0, 1);
-      var eased = 1 - Math.pow(1 - t, 3);
-      var x = lerp(sx, tx, eased);
-      var y = lerp(sy, ty, eased);
-      var r = lerp(scatterR[i], 0, eased);
-      var o = lerp(0.55, 1, clamp(p * 2, 0, 1));
-      var fx = x;
-      f.style.transform = 'translate(calc(-50% + ' + fx.toFixed(1) + 'px), calc(-50% + ' + y.toFixed(1) + 'px)) rotate(' + r.toFixed(2) + 'deg)';
-      f.style.opacity = o.toFixed(2);
-      if (i === 7) {
-        f.style.background = p > 0.55 ? 'rgba(47,111,99,.1)' : '';
-      }
+      var slotX = (col === 0 ? 0.27 : 0.73) * w - w / 2;
+      var slotY = (0.30 + row * 0.185) * h - h / 2;
+      var t = placed ? 1 : order;
+      var e = 1 - Math.pow(1 - t, 3);
+      var x = lerp(chaosX, slotX, e);
+      var y = lerp(chaosY, slotY, e);
+      var r = lerp(chaosR, 0, e);
+      var sc = lerp(chaosS, 1, e);
+      var o = lerp(0.78, 1, clamp(p * 1.6, 0, 1));
+      f.style.setProperty('transform', 'translate(-50%, -50%) translate(' + x.toFixed(1) + 'px, ' + y.toFixed(1) + 'px) rotate(' + r.toFixed(2) + 'deg) scale(' + sc.toFixed(3) + ')', 'important');
+      f.style.setProperty('opacity', o.toFixed(2), 'important');
     });
     var allPlaced = frags.every(function (f) { return f.classList.contains('placed'); });
-    var solved = allPlaced || p > 0.6;
+    var solved = allPlaced || order > 0.72;
     scatter.classList.toggle('solved', solved);
+    scatter.classList.toggle('arrived', arrive > 0.5);
     assembleNote.textContent = allPlaced
       ? T('assembleDone', 'You just did by hand what he built into a system.')
       : (p > 0.6 ? T('assembleHalf', 'One structure a large team could actually run on.') : T('assembleNone', 'Scattered across places that do not talk to each other.'));
@@ -1320,8 +1358,9 @@
     requestAnimationFrame(function () {
       paintChrome();
       paintWalker();
+      /* the problem station's three beats run at every width, phones included */
+      paintAssemble();
       if (!simple) {
-        paintAssemble();
         paintSwap();
         paintFigures();
         paintFlow();
@@ -1351,11 +1390,9 @@
   });
 
   if (simple) {
-    frags.forEach(function (f, i) {
-      var col = i % 2, row = Math.floor(i / 2);
-      f.style.transform = 'translate(calc(-50% + ' + ((col === 0 ? 0.26 : 0.72) * 100 - 50) + '%), calc(-50% + ' + ((0.16 + row * 0.19) * 100 - 50) + '%))';
-      f.style.opacity = '1';
-    });
+    /* no scene painting here any more: the assemble station paints itself at every
+       width, so a phone sees the mess, the arrival and the order like a desktop does */
+    if (reduce) paintAssemble();
     beforeItems.forEach(function (li) { li.classList.add('gone'); });
     afterItems.forEach(function (li) { li.classList.add('in'); });
     loopStepEls.forEach(function (s) { s.classList.add('on'); });
