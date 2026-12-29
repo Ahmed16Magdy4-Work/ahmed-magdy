@@ -153,6 +153,12 @@
   var flowLen = 0, flowTapped = false;
   var activeStage = 0;
 
+  /* the guided walkthrough: six stages in order, with the voice. It only ever starts
+     from a tap on its own control. Nothing plays on load, and scrolling never starts it. */
+  var auto = { on: false, i: 0, finished: false, seen: false, timer: null };
+  var AUTO_GAP = 600;   /* beat between one stage and the next */
+  var AUTO_BASE = 3000; /* a stage with no line still moves on its own */
+
   stages.forEach(function (s, i) {
     var b = document.createElement('button');
     b.type = 'button';
@@ -160,7 +166,7 @@
     b.setAttribute('role', 'tab');
     b.setAttribute('aria-selected', i === 0 ? 'true' : 'false');
     b.innerHTML = '<span class="node-dot"></span><span class="node-name">' + s[0] + '</span>';
-    b.addEventListener('click', function () { flowTapped = true; setStage(i); speakItem('nodes-' + (i + 1)); focusRevealed(flowDetail); refit(); });
+    b.addEventListener('click', function () { flowTapped = true; autoYield(); setStage(i); speakItem('nodes-' + (i + 1)); focusRevealed(flowDetail); refit(); });
     flowNodes.appendChild(b);
   });
 
@@ -177,7 +183,7 @@
     var hold = Math.max(1, r.height - window.innerHeight);
     var p = clamp(-r.top / hold, 0, 1);
     flowFill.style.strokeDashoffset = (flowLen * (1 - clamp(p * 1.15, 0, 1))).toFixed(1);
-    if (flowTapped) return;
+    if (flowTapped || auto.on) return;
     var idx = Math.min(stages.length - 1, Math.floor(clamp(p * 1.1, 0, 0.999) * stages.length));
     if (idx !== activeStage) setStage(idx);
   }
@@ -194,6 +200,133 @@
       flowDetail.style.opacity = '1';
     }, 120);
   }
+
+  /* ---------------- guided walkthrough of the flow ----------------
+     Tap the control and the six stages open in order, each with its own recorded line.
+     The tap is the gesture that lets the voice play; nothing here fires on load or on
+     scroll. A stage tap, the control, leaving the station, or reduced-motion stops it
+     and leaves the station to the visitor. */
+  var flowCtrl = null, flowBtn = null, flowCount = null;
+  var autoMQ = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+  function autoBlocked() { return !!(autoMQ && autoMQ.matches); }
+
+  (function buildFlowControl() {
+    if (!flowEl || !flowEl.parentNode) return;
+    flowCtrl = document.createElement('div');
+    flowCtrl.className = 'flow-auto';
+    flowCtrl.innerHTML = '<button class="flow-play" type="button" aria-pressed="false">' +
+      '<span class="flow-play-ico" aria-hidden="true"></span>' +
+      '<span class="flow-play-lab"></span></button>' +
+      '<span class="flow-count" aria-live="polite"></span>';
+    flowEl.parentNode.insertBefore(flowCtrl, flowEl);
+    flowBtn = flowCtrl.querySelector('.flow-play');
+    flowCount = flowCtrl.querySelector('.flow-count');
+    flowBtn.addEventListener('click', function () { if (auto.on) autoPause(); else autoStart(); });
+    autoPaint(-1);
+  })();
+
+  function autoPos(i) { return fmt('flowPos', '{i} / {total}', { i: i + 1, total: stages.length }); }
+
+  function autoPaint(i) {
+    Array.prototype.forEach.call(flowNodes.children, function (n, j) {
+      n.classList.toggle('playing', auto.on && j === i);
+      n.classList.toggle('done', (auto.on || auto.finished) && j < i);
+    });
+    if (flowCount) flowCount.textContent = i < 0 ? '' : autoPos(Math.min(i, stages.length - 1));
+    if (flowBtn) {
+      flowBtn.classList.toggle('on', auto.on);
+      flowBtn.setAttribute('aria-pressed', auto.on ? 'true' : 'false');
+      var lab = flowBtn.querySelector('.flow-play-lab');
+      if (lab) lab.textContent = auto.on ? T('flowPause', 'Pause') : T('flowPlay', 'Play the walkthrough');
+      flowBtn.setAttribute('aria-label', auto.on ? T('flowPause', 'Pause') : T('flowPlay', 'Play the walkthrough'));
+    }
+  }
+
+  function autoStart() {
+    if (autoBlocked() || !flowNodes) return;
+    if (auto.finished) { auto.i = 0; auto.finished = false; }
+    auto.on = true;
+    auto.seen = true;
+    flowTapped = false;
+    unlocked = true;
+    if (!soundOn) setSound(true);   /* the tap is the gesture; the walkthrough is voiced */
+    autoStep(auto.i);
+  }
+
+  function autoStep(i) {
+    if (!auto.on) return;
+    auto.i = i;
+    setStage(i);
+    autoPaint(i);
+    speakItem('nodes-' + (i + 1));
+    clearTimeout(auto.timer);
+    auto.timer = setTimeout(function () {
+      /* never cut a line: if it is still speaking, let it finish, then move on */
+      if (voiceEl && !voiceEl.paused && isFinite(voiceEl.duration)) {
+        var left = (voiceEl.duration - voiceEl.currentTime) * 1000;
+        if (left > 200) { auto.timer = setTimeout(autoNext, left + AUTO_GAP); return; }
+      }
+      autoNext();
+    }, AUTO_BASE);
+  }
+
+  function autoNext() {
+    if (!auto.on) return;
+    if (auto.i >= stages.length - 1) { autoFinish(); return; }
+    autoStep(auto.i + 1);
+  }
+
+  function autoFinish() {
+    auto.on = false;
+    auto.finished = true;
+    clearTimeout(auto.timer);
+    autoPaint(stages.length - 1);
+  }
+
+  function autoPause() {
+    if (!auto.on) return;
+    auto.on = false;
+    clearTimeout(auto.timer);
+    if (voiceEl) { try { voiceEl.pause(); } catch (e) {} }
+    autoPaint(auto.i);
+  }
+
+  /* a stage tap hands the station back without stopping the line the visitor just asked for */
+  function autoYield() {
+    var wasActive = auto.seen;
+    auto.on = false;
+    auto.finished = false;
+    auto.seen = false;
+    clearTimeout(auto.timer);
+    if (wasActive) autoPaint(-1);
+  }
+
+  function autoReset() {
+    auto.on = false;
+    auto.finished = false;
+    auto.seen = false;
+    auto.i = 0;
+    clearTimeout(auto.timer);
+    if (voiceEl) { try { voiceEl.pause(); voiceEl.currentTime = 0; } catch (e) {} }
+    setStage(0);
+    autoPaint(-1);
+  }
+
+  /* leaving the station stops it: it does not talk to an empty screen */
+  if (window.IntersectionObserver) {
+    var sysStation = document.getElementById('system');
+    if (sysStation) new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (!en.isIntersecting && (auto.on || auto.finished)) autoReset();
+      });
+    }, { threshold: 0.25 }).observe(sysStation);
+  }
+
+  /* reduced motion: no auto-advance and no auto-audio, the taps stay exactly as they were */
+  if (autoMQ && autoMQ.addEventListener) autoMQ.addEventListener('change', function () {
+    if (autoBlocked()) { autoReset(); if (flowCtrl) flowCtrl.style.display = 'none'; }
+    else if (flowCtrl) flowCtrl.style.display = '';
+  });
 
   /* ---------------- stepper (publishing) ---------------- */
   var stepWrap = document.getElementById('stepperSteps');
@@ -1456,6 +1589,19 @@
     '.open-more:hover .arr{transform:translateX(3px);}',
     'html[dir="rtl"] .open-more:hover .arr{transform:translateX(-3px);}',
     '.reveal{transition-duration:.42s !important;}',
+    '.flow-auto{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:20px 0 2px;}',
+    '.flow-play{display:inline-flex;align-items:center;gap:9px;appearance:none;-webkit-appearance:none;background:transparent;border:1.5px solid var(--red);color:var(--ink);font:inherit;font-size:13.5px;line-height:1;padding:11px 16px;border-radius:999px;cursor:pointer;min-height:44px;}',
+    '.flow-play:hover{background:rgba(215,67,42,.07);}',
+    '.flow-play:focus-visible{outline:2px solid var(--red);outline-offset:3px;}',
+    '.flow-play-ico{display:inline-block;width:0;height:0;border-left:9px solid var(--red);border-top:6px solid transparent;border-bottom:6px solid transparent;}',
+    '.flow-play.on .flow-play-ico{width:9px;height:11px;border:0;border-left:3px solid var(--red);border-right:3px solid var(--red);}',
+    '.flow-count{font-size:12px;letter-spacing:0;color:var(--ink-3);min-height:1em;}',
+    '.node.done .node-dot{background:var(--red);border-color:var(--red);opacity:.4;}',
+    '.node.playing .node-dot{animation:flowPulse 1.2s ease-in-out infinite;}',
+    '@keyframes flowPulse{0%,100%{transform:scale(1.3);}50%{transform:scale(1.62);}}',
+    '@media (prefers-reduced-motion: reduce){.flow-auto{display:none !important;}.node.playing .node-dot{animation:none;}}',
+    'html[dir="rtl"] .flow-play-ico{border-left:0;border-right:9px solid var(--red);}',
+    'html[dir="rtl"] .flow-play.on .flow-play-ico{border:0;border-left:3px solid var(--red);border-right:3px solid var(--red);}',
     '.bubble{transition-duration:.18s !important;}',
     '::selection{background:#f3b969;color:#10201d;}',
     '::-moz-selection{background:#f3b969;color:#10201d;}',
