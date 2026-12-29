@@ -356,7 +356,8 @@
     wrap.className = 'demo-cue';
     wrap.innerHTML = '<p class="demo-line">' + T('demoLine', 'A working demo of this system with sample data: the tasks, the boards, the tickets and the publishing centre. It opens in its own tab, and it is in Arabic.') + '</p>' +
       '<a class="demo-open" href="' + url + '" target="_blank" rel="noopener noreferrer">' + T('demoBtn', 'Open the demo') + '<span class="arr" aria-hidden="true">\u2197</span></a>';
-    panel.appendChild(wrap);
+    var shots = document.getElementById('demoShots');
+    if (shots && shots.parentNode === panel) panel.insertBefore(wrap, shots); else panel.appendChild(wrap);
   })();
 
   /* reduced motion: no auto-advance and no auto-audio, the taps stay exactly as they were */
@@ -1636,6 +1637,10 @@
     '@media (max-width:820px){.demo-cue{justify-content:flex-start;}.demo-open{flex:1 1 100%;justify-content:center;}}',
     '@media (max-width:820px){.flow-auto{position:sticky;top:132px;z-index:30;background:var(--paper);padding:8px 0 10px;margin:14px 0 0;box-shadow:0 10px 14px -14px rgba(43,20,3,.5);}}',
     '@media (max-width:820px){.flow-narr{display:none;}.flow.narrating .flow-narr{display:block;margin:12px 0 0;padding:9px 13px;background:#fff6ec;color:#2b1403;border:1px solid rgba(43,20,3,.16);border-radius:12px;font-size:13px;line-height:1.7;}}',
+    '.shots{display:grid;grid-template-columns:1fr;gap:18px;margin:24px 0 0;}',
+    '.shot{margin:0;min-width:0;}',
+    '.shot img{display:block;width:100%;height:auto;border:1px solid rgba(43,20,3,.18);border-radius:12px;}',
+    '.shot figcaption{margin-top:9px;font-size:13px;line-height:1.6;color:var(--ink, #2b1403);opacity:.86;}',
     '.flow-play{display:inline-flex;align-items:center;gap:9px;appearance:none;-webkit-appearance:none;background:transparent;border:1.5px solid var(--red);color:var(--ink);font:inherit;font-size:13.5px;line-height:1;padding:11px 16px;border-radius:999px;cursor:pointer;min-height:44px;}',
     '.flow-play:hover{background:rgba(215,67,42,.07);}',
     '.flow-play:focus-visible{outline:2px solid var(--red);outline-offset:3px;}',
