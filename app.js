@@ -33,6 +33,34 @@
   /* after a tap the thing the tap produced has to be the thing you are looking at:
      it is scrolled into the band between the fixed header and the guide, and it
      takes real focus, so the keyboard and a screen reader land on it too. */
+  /* the tour moves on a fixed beat instead of the browser's own smooth scroll, which
+     takes longer the further it has to go: a station is never more than 420ms away */
+  var glideRaf = null;
+  /* this page scrolls inside the body, not the window, so every travel reads and
+     writes the same element it measures */
+  function scrollBox() {
+    var b = document.body;
+    if (b && b.scrollHeight > b.clientHeight + 2 && getComputedStyle(b).overflowY !== 'visible') return b;
+    return document.scrollingElement || document.documentElement;
+  }
+  function scrollNow() {
+    var box = scrollBox();
+    return box === document.body ? document.body.scrollTop : (window.scrollY || box.scrollTop || 0);
+  }
+  function glideTo(top) {
+    var box = scrollBox();
+    var startY = scrollNow(), delta = Math.max(0, top) - startY;
+    if (reduce || Math.abs(delta) < 2) { box.scrollTop = Math.max(0, top); return; }
+    if (glideRaf) cancelAnimationFrame(glideRaf);
+    var t0 = performance.now(), ms = 420;
+    function ease(t) { return t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
+    function step(now) {
+      var k = Math.min(1, (now - t0) / ms);
+      box.scrollTop = startY + delta * ease(k);
+      if (k < 1) glideRaf = requestAnimationFrame(step); else glideRaf = null;
+    }
+    glideRaf = requestAnimationFrame(step);
+  }
   function focusRevealed(el) {
     if (!el) return;
     var safe = topSafe();
@@ -525,7 +553,7 @@
     var target = document.getElementById(id);
     if (!target) return;
     target.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
-    setTimeout(function () { focusStation(id); }, reduce ? 0 : 420);
+    setTimeout(function () { focusStation(id); }, reduce ? 0 : 190);
     setSection(id, true);
     /* the station is linkable: a colleague can be sent straight to it */
     if (history.replaceState) history.replaceState(null, '', '#' + id);
@@ -748,7 +776,7 @@
       voiceTimer = setTimeout(function () {
         if (currentSection !== id || Date.now() < itemLockUntil) return;
         speak(id);
-      }, 1200);
+      }, 380);
     }
     var line = sectionLines[id];
     walkerEl.setAttribute('data-pose', line[1]);
@@ -796,11 +824,11 @@
   function walkStep() {
     var target = walkTarget();
     var d = target - walkX;
-    walkX += d * 0.11;
+    walkX += d * 0.18;
     if (Math.abs(d) < 0.6) walkX = target;
     placeWalker(walkX);
     var moving = Math.abs(target - walkX) > 0.8;
-    var wheeling = Date.now() - lastScrollAt < 260;
+    var wheeling = Date.now() - lastScrollAt < 160;
     walkerEl.classList.toggle('walking', moving || wheeling);
     if (moving || wheeling) {
       walkRaf = requestAnimationFrame(walkStep);
@@ -1372,6 +1400,8 @@
     '.open-more .arr{display:inline-block;margin-inline-start:.45em;transition:transform .18s ease;}',
     '.open-more:hover .arr{transform:translateX(3px);}',
     'html[dir="rtl"] .open-more:hover .arr{transform:translateX(-3px);}',
+    '.reveal{transition-duration:.42s !important;}',
+    '.bubble{transition-duration:.18s !important;}',
     '::selection{background:#f3b969;color:#10201d;}',
     '::-moz-selection{background:#f3b969;color:#10201d;}',
     '.hire,.lang-switch{flex:0 0 auto;white-space:nowrap;}',
