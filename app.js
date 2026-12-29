@@ -1366,6 +1366,8 @@
 (function () {
   var fit = document.createElement('style');
   fit.textContent = [
+    '::selection{background:#f3b969;color:#10201d;}',
+    '::-moz-selection{background:#f3b969;color:#10201d;}',
     '.hire,.lang-switch{flex:0 0 auto;white-space:nowrap;}',
     '@media (max-width:820px){',
     '.station-guide{position:sticky !important;bottom:calc(10px + env(safe-area-inset-bottom,0px)) !important;',
