@@ -1,0 +1,1629 @@
+/* Ahmed Magdy — scroll journey */
+(function () {
+  'use strict';
+
+  /* ---------------- language and audio base ----------------
+     One page, two languages: the Arabic mirror supplies its strings through window.AR
+     and its recordings under audio/. Everything else is the same code path. */
+  var RTL = document.documentElement.getAttribute('dir') === 'rtl';
+  var ARX = window.AR || null;
+  var AUDIO = (document.documentElement.lang === 'ar') ? 'audio/' : '';
+  function T(key, def) { return (ARX && ARX.ui && ARX.ui[key]) || def; }
+  function fmt(key, def, vars) {
+    var s = T(key, def);
+    for (var k in vars) { s = s.replace('{' + k + '}', vars[k]); }
+    return s;
+  }
+
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  /* phones get the journey as a document: no pinned frames, no scroll-progress reveals.
+     Everything that a desktop scroll would reveal is simply shown. */
+  var narrow = window.matchMedia('(max-width: 820px)').matches;
+  var simple = reduce || narrow;
+  var clamp = function (v, a, b) { return Math.max(a, Math.min(b, v)); };
+  var lerp = function (a, b, t) { return a + (b - a) * t; };
+
+  /* ---------------- reveal focus ----------------
+     When a tap reveals something, the revealed thing has to become the thing you are
+     looking at: it comes into view, and it pulses once so the change cannot be missed. */
+  function topSafe() {
+    var v = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--top-safe'));
+    return isNaN(v) ? 88 : v;
+  }
+  /* after a tap the thing the tap produced has to be the thing you are looking at:
+     it is scrolled into the band between the fixed header and the guide, and it
+     takes real focus, so the keyboard and a screen reader land on it too. */
+  /* the tour moves on a fixed beat instead of the browser's own smooth scroll, which
+     takes longer the further it has to go: a station is never more than 420ms away */
+  var glideRaf = null;
+  /* this page scrolls inside the body, not the window, so every travel reads and
+     writes the same element it measures */
+  function scrollBox() {
+    var b = document.body;
+    if (b && b.scrollHeight > b.clientHeight + 2 && getComputedStyle(b).overflowY !== 'visible') return b;
+    return document.scrollingElement || document.documentElement;
+  }
+  function scrollNow() {
+    var box = scrollBox();
+    return box === document.body ? document.body.scrollTop : (window.scrollY || box.scrollTop || 0);
+  }
+  function glideTo(top) {
+    var box = scrollBox();
+    var startY = scrollNow(), delta = Math.max(0, top) - startY;
+    if (reduce || Math.abs(delta) < 2) { box.scrollTop = Math.max(0, top); return; }
+    if (glideRaf) cancelAnimationFrame(glideRaf);
+    var t0 = performance.now(), ms = 420;
+    function ease(t) { return t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
+    function step(now) {
+      var k = Math.min(1, (now - t0) / ms);
+      box.scrollTop = startY + delta * ease(k);
+      if (k < 1) glideRaf = requestAnimationFrame(step); else glideRaf = null;
+    }
+    glideRaf = requestAnimationFrame(step);
+  }
+  function focusRevealed(el) {
+    if (!el) return;
+    var safe = topSafe();
+    var r = el.getBoundingClientRect();
+    var topBand = safe + 8;
+    var bottomBand = window.innerHeight - (narrow ? 170 : 150);
+    if (r.top < topBand || r.bottom > bottomBand) {
+      var target = window.scrollY + r.top - Math.max(safe + 16, (window.innerHeight - Math.min(r.height, bottomBand - topBand)) / 2);
+      window.scrollTo({ top: Math.max(0, target), behavior: reduce ? 'auto' : 'smooth' });
+    }
+    if (!el.hasAttribute('tabindex')) el.setAttribute('tabindex', '-1');
+    try { el.focus({ preventScroll: true }); } catch (e) {}
+    el.classList.remove('focus-flash');
+    void el.offsetWidth;
+    el.classList.add('focus-flash');
+    clearTimeout(el._flashTimer);
+    el._flashTimer = setTimeout(function () { el.classList.remove('focus-flash'); }, 1600);
+  }
+
+  /* ---------------- data (his words) ---------------- */
+  var stages = [
+    ['Create', 'A task is created with its owner, its flow, and its dependencies.'],
+    ['Distribute', 'The task is assigned to the responsible team and person.'],
+    ['Execute', 'The owner works the task and moves it through the production flow.'],
+    ['Follow up', 'Progress, delays, and issues are tracked and acted on.'],
+    ['Measure', 'Performance is measured per person and per team against the KPIs.'],
+    ['Report', 'Management sees the state of production without asking for updates.']
+  ];
+
+  var publishSteps = [
+    ['Prepare', 'Content is prepared and processed before it can be reviewed.'],
+    ['Review', 'Questions are reviewed and answers confirmed in the review interface.'],
+    ['Push', 'Approved content goes through the reviewer workflow to the backend.'],
+    ['Verify', 'The published result is checked against what was approved.'],
+    ['Close', 'The operation is closed, tracked, and noted for the record.']
+  ];
+
+  var loopSteps = [
+    ['Understand', 'I start from how work actually moves between teams: the steps, the hand-offs, and where it waits.'],
+    ['Identify', 'I look for the gap between how the process is meant to run and how it runs in practice.'],
+    ['Design', 'I define the business rules, the task structure, the controls, and how progress will be seen.'],
+    ['Build', 'I build it in Sheets and Apps Script, or as an internal tool with AI-assisted development.'],
+    ['Measure', 'I test it in the real environment, measure what changed, and keep improving what people actually use.']
+  ];
+
+  var path = [
+    ['2021 – 2022', 'Sales Specialist', 'Elharamen Group', 'Managed customer inquiries and sales activity, built customer relationships, and followed up on opportunities.', [
+      'Managed customer inquiries and sales activity, and built lasting customer relationships.',
+      'Followed up on potential customers and sales opportunities, contributing to monthly revenue growth.'
+    ]],
+    ['2022 – 2023', 'Sales Manager', 'Elharamen Group', 'Led and coached a team of three. Managed more than 25 customers a month on average, and improved sales conversion from about 30% to 50%.', [
+      'Led and coached a team of three sales representatives.',
+      'Managed more than 25 customers a month on average, and achieved approximately 80% of monthly revenue targets.',
+      'Improved sales conversion from approximately 30% to 50%.'
+    ]],
+    ['2023 – 2025', 'Facilitator and Entrepreneurship Trainer', 'Tamkeen Project, Plan International', 'Delivered entrepreneurship and business development workshops, trained more than 90 participants, and helped teams turn ideas into early-stage projects.', [
+      'Delivered entrepreneurship and business development workshops using structured and game-based learning.',
+      'Trained more than 90 participants, in workshops serving more than 100.',
+      'Contributed to a program where approximately 65% of trainees launched project ideas.'
+    ]],
+    ['2024 – now', 'Operations Specialist, Operations and Systems', 'ElKheta', 'Moved into operations and production management inside a 300+ employee EdTech company, then into business systems: process design, automation, and internal tools.', [
+      'Distribute tasks and coordinate execution across production teams, and follow up on progress, deadlines, and operational performance.',
+      'Designed and built an internal task and production management system, under Production Manager supervision, covering task distribution, tracking, KPIs, issue management, and management reporting.',
+      'Built operational automation in Google Sheets and Apps Script, and consolidated operational data from more than 15 team spreadsheets into centralized reporting.'
+    ]]
+  ];
+
+  var skillGroups = [
+    ['Operations', ['Operations management', 'Task distribution and follow-up', 'Team coordination', 'Execution supervision', 'Performance monitoring', 'Operational problem solving', 'Cross-functional coordination', 'Quality and process control']],
+    ['Business analysis', ['Business requirements analysis', 'Business process analysis', 'Workflow analysis', 'Requirements translation', 'Business rules definition', 'Gap identification', 'Root-cause analysis', 'Process documentation', 'Stakeholder coordination']],
+    ['Business systems', ['Task management systems', 'Production management systems', 'Workflow design', 'Process controls', 'KPI frameworks', 'Performance tracking', 'Issue management', 'Historical traceability', 'System implementation']],
+    ['Data and reporting', ['Operational data analysis', 'Data consolidation', 'Data validation', 'KPI development', 'Performance measurement', 'Dashboard development', 'Management reporting', 'Bottleneck identification']],
+    ['Automation and tools', ['Google Sheets', 'Google Apps Script', 'Google Drive', 'Google Forms', 'Microsoft Excel', 'Microsoft Word', 'Microsoft PowerPoint', 'PDF automation', 'Workflow automation', 'AI-assisted development', 'Claude Code', 'ChatGPT', 'Claude']],
+    ['Project management', ['Project coordination', 'Workflow planning', 'Requirements management', 'Implementation planning', 'Progress monitoring', 'Testing and verification', 'Change tracking', 'Documentation', 'Rollout and training']]
+  ];
+
+  if (ARX) {
+    if (ARX.stages) stages = ARX.stages;
+    if (ARX.publishSteps) publishSteps = ARX.publishSteps;
+    if (ARX.loopSteps) loopSteps = ARX.loopSteps;
+    if (ARX.path) path = ARX.path;
+    if (ARX.skillGroups) skillGroups = ARX.skillGroups;
+  }
+
+  /* ---------------- build the flow ---------------- */
+  var flowEl = document.getElementById('flow');
+  var flowNodes = document.getElementById('flowNodes');
+  var flowDetail = document.getElementById('flowDetail');
+  var flowFill = document.getElementById('flowFill');
+  var flowLen = 0, flowTapped = false;
+  var activeStage = 0;
+
+  /* the guided walkthrough: six stages in order, with the voice. It only ever starts
+     from a tap on its own control. Nothing plays on load, and scrolling never starts it. */
+  var auto = { on: false, i: 0, finished: false, seen: false, timer: null };
+  var AUTO_GAP = 600;   /* beat between one stage and the next */
+  var AUTO_BASE = 3000; /* a stage with no line still moves on its own */
+
+  stages.forEach(function (s, i) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'node' + (i === 0 ? ' on' : '');
+    b.setAttribute('role', 'tab');
+    b.setAttribute('aria-selected', i === 0 ? 'true' : 'false');
+    b.innerHTML = '<span class="node-dot"></span><span class="node-name">' + s[0] + '</span>';
+    b.addEventListener('click', function () { flowTapped = true; autoYield(); setStage(i); speakItem('nodes-' + (i + 1)); focusRevealed(flowDetail); refit(); });
+    flowNodes.appendChild(b);
+  });
+
+  if (flowFill && flowFill.getTotalLength) {
+    flowLen = flowFill.getTotalLength();
+    flowFill.style.strokeDasharray = flowLen + ' ' + flowLen;
+    flowFill.style.strokeDashoffset = flowLen;
+  }
+
+  function paintFlow() {
+    var el = document.getElementById('system');
+    if (!el || !flowLen) return;
+    var r = el.getBoundingClientRect();
+    var hold = Math.max(1, r.height - window.innerHeight);
+    var p = clamp(-r.top / hold, 0, 1);
+    flowFill.style.strokeDashoffset = (flowLen * (1 - clamp(p * 1.15, 0, 1))).toFixed(1);
+    if (flowTapped || auto.on) return;
+    var idx = Math.min(stages.length - 1, Math.floor(clamp(p * 1.1, 0, 0.999) * stages.length));
+    if (idx !== activeStage) setStage(idx);
+  }
+
+  function setStage(i) {
+    activeStage = i;
+    Array.prototype.forEach.call(flowNodes.children, function (n, j) {
+      n.classList.toggle('on', j === i);
+      n.setAttribute('aria-selected', j === i ? 'true' : 'false');
+    });
+    flowDetail.style.opacity = '0';
+    setTimeout(function () {
+      flowDetail.textContent = stages[i][1];
+      flowDetail.style.opacity = '1';
+    }, 120);
+  }
+
+  /* ---------------- guided walkthrough of the flow ----------------
+     Tap the control and the six stages open in order, each with its own recorded line.
+     The tap is the gesture that lets the voice play; nothing here fires on load or on
+     scroll. A stage tap, the control, leaving the station, or reduced-motion stops it
+     and leaves the station to the visitor. */
+  var flowCtrl = null, flowBtn = null, flowCount = null;
+  var autoMQ = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+  function autoBlocked() { return !!(autoMQ && autoMQ.matches); }
+
+  (function buildFlowControl() {
+    if (!flowEl || !flowEl.parentNode) return;
+    flowCtrl = document.createElement('div');
+    flowCtrl.className = 'flow-auto';
+    flowCtrl.innerHTML = '<button class="flow-play" type="button" aria-pressed="false">' +
+      '<span class="flow-play-ico" aria-hidden="true"></span>' +
+      '<span class="flow-play-lab"></span></button>' +
+      '<span class="flow-count" aria-live="polite"></span>';
+    flowEl.parentNode.insertBefore(flowCtrl, flowEl);
+    flowBtn = flowCtrl.querySelector('.flow-play');
+    flowCount = flowCtrl.querySelector('.flow-count');
+    flowBtn.addEventListener('click', function () { if (auto.on) autoPause(); else autoStart(); });
+    autoPaint(-1);
+  })();
+
+  function autoPos(i) { return fmt('flowPos', '{i} / {total}', { i: i + 1, total: stages.length }); }
+
+  function autoPaint(i) {
+    Array.prototype.forEach.call(flowNodes.children, function (n, j) {
+      n.classList.toggle('playing', auto.on && j === i);
+      n.classList.toggle('done', (auto.on || auto.finished || auto.seen) && j < i);
+    });
+    if (flowCount) flowCount.textContent = i < 0 ? '' : autoPos(Math.min(i, stages.length - 1));
+    if (flowBtn) {
+      flowBtn.classList.toggle('on', auto.on);
+      flowBtn.setAttribute('aria-pressed', auto.on ? 'true' : 'false');
+      var lab = flowBtn.querySelector('.flow-play-lab');
+      if (lab) lab.textContent = auto.on ? T('flowPause', 'Pause') : T('flowPlay', 'Play the walkthrough');
+      flowBtn.setAttribute('aria-label', auto.on ? T('flowPause', 'Pause') : T('flowPlay', 'Play the walkthrough'));
+    }
+  }
+
+  function autoStart() {
+    if (autoBlocked() || !flowNodes) return;
+    if (auto.finished) { auto.i = 0; auto.finished = false; }
+    auto.on = true;
+    auto.seen = true;
+    flowTapped = false;
+    unlocked = true;
+    if (!soundOn) setSound(true);   /* the tap is the gesture; the walkthrough is voiced */
+    autoStep(auto.i);
+  }
+
+  function autoStep(i) {
+    if (!auto.on) return;
+    auto.i = i;
+    setStage(i);
+    autoPaint(i);
+    speakItem('nodes-' + (i + 1));
+    clearTimeout(auto.timer);
+    auto.timer = setTimeout(function () {
+      /* never cut a line: if it is still speaking, let it finish, then move on */
+      if (voiceEl && !voiceEl.paused && isFinite(voiceEl.duration)) {
+        var left = (voiceEl.duration - voiceEl.currentTime) * 1000;
+        if (left > 200) { auto.timer = setTimeout(autoNext, left + AUTO_GAP); return; }
+      }
+      autoNext();
+    }, AUTO_BASE);
+  }
+
+  function autoNext() {
+    if (!auto.on) return;
+    if (auto.i >= stages.length - 1) { autoFinish(); return; }
+    autoStep(auto.i + 1);
+  }
+
+  function autoFinish() {
+    auto.on = false;
+    auto.finished = true;
+    clearTimeout(auto.timer);
+    autoPaint(stages.length - 1);
+  }
+
+  function autoPause() {
+    if (!auto.on) return;
+    auto.on = false;
+    clearTimeout(auto.timer);
+    if (voiceEl) { try { voiceEl.pause(); } catch (e) {} }
+    autoPaint(auto.i);
+  }
+
+  /* a stage tap hands the station back without stopping the line the visitor just asked for */
+  function autoYield() {
+    var wasActive = auto.seen;
+    auto.on = false;
+    auto.finished = false;
+    auto.seen = false;
+    clearTimeout(auto.timer);
+    if (wasActive) autoPaint(-1);
+  }
+
+  function autoReset() {
+    auto.on = false;
+    auto.finished = false;
+    auto.seen = false;
+    auto.i = 0;
+    clearTimeout(auto.timer);
+    if (voiceEl) { try { voiceEl.pause(); voiceEl.currentTime = 0; } catch (e) {} }
+    setStage(0);
+    autoPaint(-1);
+  }
+
+  /* leaving the station stops it: it does not talk to an empty screen */
+  if (window.IntersectionObserver) {
+    var sysStation = document.getElementById('system');
+    if (sysStation) new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (!en.isIntersecting && (auto.on || auto.finished)) autoReset();
+      });
+    }, { threshold: 0.25 }).observe(sysStation);
+  }
+
+  /* reduced motion: no auto-advance and no auto-audio, the taps stay exactly as they were */
+  if (autoMQ && autoMQ.addEventListener) autoMQ.addEventListener('change', function () {
+    if (autoBlocked()) { autoReset(); if (flowCtrl) flowCtrl.style.display = 'none'; }
+    else if (flowCtrl) flowCtrl.style.display = '';
+  });
+
+  /* ---------------- stepper (publishing) ---------------- */
+  var stepWrap = document.getElementById('stepperSteps');
+  var stepDetail = document.getElementById('stepperDetail');
+  var stepCount = document.getElementById('stepCount');
+  var stepFill = document.getElementById('stepperFill');
+  var stepIndex = 0;
+
+  publishSteps.forEach(function (s, i) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'step' + (i === 0 ? ' on' : '');
+    b.setAttribute('role', 'tab');
+    b.textContent = s[0];
+    b.addEventListener('click', function () { setStep(i); speakItem('steps-' + (i + 1)); focusRevealed(stepDetail); refit(); });
+    stepWrap.appendChild(b);
+  });
+
+  function setStep(i) {
+    stepIndex = (i + publishSteps.length) % publishSteps.length;
+    Array.prototype.forEach.call(stepWrap.children, function (n, j) {
+      n.classList.toggle('on', j === stepIndex);
+      n.setAttribute('aria-selected', j === stepIndex ? 'true' : 'false');
+    });
+    stepDetail.textContent = publishSteps[stepIndex][1];
+    stepCount.textContent = (stepIndex + 1) + ' / ' + publishSteps.length;
+    stepFill.style.width = ((stepIndex + 1) / publishSteps.length * 100) + '%';
+  }
+  setStep(0);
+  document.getElementById('stepPrev').addEventListener('click', function () { setStep(stepIndex - 1); focusRevealed(stepDetail); });
+  document.getElementById('stepNext').addEventListener('click', function () { setStep(stepIndex + 1); focusRevealed(stepDetail); });
+
+  /* ---------------- loop ---------------- */
+  var loopWrap = document.getElementById('loopSteps');
+  loopSteps.forEach(function (s) {
+    var d = document.createElement('div');
+    d.className = 'loop-step';
+    d.innerHTML = '<p class="loop-name">' + s[0] + '</p><p class="loop-detail">' + s[1] + '</p>';
+    loopWrap.appendChild(d);
+  });
+
+  /* ---------------- path ---------------- */
+  var pathEl = document.getElementById('path');
+  var pathFolds = [];
+  /* most recent role first: a recruiter should meet the current work before the ladder */
+  var pathOrder = path.map(function (_, i) { return i; }).reverse();
+  pathOrder.forEach(function (pi) {
+    var p = path[pi];
+    var li = document.createElement('li');
+    li.className = 'path-row';
+    /* the bullet detail lives in the CV drawer and the PDF: the page keeps the line */
+    var more = '';
+    li.innerHTML = '<span class="path-years">' + p[0] + '</span><div class="path-body">'
+      + '<p class="path-title">' + p[1] + '</p><p class="path-org">' + p[2] + '</p><p class="path-line">' + p[3] + '</p>'
+      + '<ul class="path-more">' + more + '</ul>'
+      + '</div><span class="path-toggle" aria-hidden="true">+</span>';
+    /* the fold only exists on a phone. On a wide screen the whole record is already
+       visible, so the row must not be announced as a button that does nothing. */
+    function paintFold() {
+      if (window.matchMedia('(max-width: 760px)').matches) {
+        li.setAttribute('role', 'button');
+        li.setAttribute('tabindex', '0');
+        li.setAttribute('aria-expanded', li.classList.contains('open') ? 'true' : 'false');
+      } else {
+        li.removeAttribute('role');
+        li.removeAttribute('tabindex');
+        li.removeAttribute('aria-expanded');
+        li.classList.remove('open');
+        var tg = li.querySelector('.path-toggle');
+        if (tg) tg.textContent = '+';
+      }
+    }
+    pathFolds.push(paintFold);
+    function toggle() {
+      /* on wide screens the whole record is already visible: no fold, no tint */
+      if (window.matchMedia('(min-width: 761px)').matches) return;
+      var open = li.classList.toggle('open');
+      li.setAttribute('aria-expanded', open ? 'true' : 'false');
+      li.querySelector('.path-toggle').textContent = open ? '\u2212' : '+';
+      refit();
+      if (open) {
+        speakItem('roles-' + (pi + 1));
+        /* the bullet detail lives in the CV now, so when there is none the row
+           itself is what the viewport and the focus go to */
+        var more = li.querySelector('.path-more');
+        var target = more && more.children.length ? more : li;
+        focusRevealed(target);
+        setTimeout(function () {
+          if (li.classList.contains('open')) focusRevealed(target);
+        }, 360);
+      }
+    }
+    li.addEventListener('click', toggle);
+    li.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); } });
+    pathEl.appendChild(li);
+  });
+  /* the current role reads open: it is the one a recruiter needs without a tap */
+  (function () {
+    var first = pathEl.firstElementChild;
+    if (!first) return;
+    first.classList.add('open');
+    first.setAttribute('aria-expanded', 'true');
+    var tg = first.querySelector('.path-toggle');
+    if (tg) tg.textContent = '\u2212';
+  })();
+  /* the row's role follows the fold: a button on a phone, a plain row on a wide screen */
+  pathFolds.forEach(function (f) { f(); });
+
+  /* ---------------- skill tabs ---------------- */
+  var tabsEl = document.getElementById('tabs');
+  var panelEl = document.getElementById('tabPanel');
+  skillGroups.forEach(function (g, i) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'tab' + (i === 0 ? ' on' : '');
+    b.setAttribute('role', 'tab');
+    b.setAttribute('aria-selected', i === 0 ? 'true' : 'false');
+    b.textContent = g[0];
+    b.addEventListener('click', function () {
+      Array.prototype.forEach.call(tabsEl.children, function (n) { n.classList.remove('on'); n.setAttribute('aria-selected', 'false'); });
+      b.classList.add('on');
+      b.setAttribute('aria-selected', 'true');
+      renderSkills(i);
+      speakItem('skills-' + (i + 1));
+      focusRevealed(panelEl);
+      refit();
+    });
+    tabsEl.appendChild(b);
+  });
+  function renderSkills(i) {
+    panelEl.innerHTML = skillGroups[i][1].map(function (s) { return '<li>' + s + '</li>'; }).join('');
+  }
+  renderSkills(0);
+
+  /* ---------------- rail ---------------- */
+  var railLinks = Array.prototype.slice.call(document.querySelectorAll('.rail a'));
+  railLinks.forEach(function (a) {
+    var label = a.getAttribute('data-label');
+    var s = document.createElement('span');
+    s.textContent = label;
+    a.appendChild(s);
+    a.setAttribute('aria-label', label);
+  });
+
+  var sections = Array.prototype.slice.call(document.querySelectorAll('main section[id]'));
+  var io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      if (!e.isIntersecting) return;
+      railLinks.forEach(function (a) {
+        var on = a.getAttribute('href') === '#' + e.target.id;
+        a.classList.toggle('on', on);
+        if (on) { a.setAttribute('aria-current', 'true'); } else { a.removeAttribute('aria-current'); }
+      });
+      setSection(e.target.id);
+    });
+  }, { rootMargin: '-45% 0px -50% 0px', threshold: 0 });
+  sections.forEach(function (s) { io.observe(s); });
+
+  /* ---------------- reveal ---------------- */
+  var reveals = document.querySelectorAll('.reveal');
+  if (reduce) {
+    Array.prototype.forEach.call(reveals, function (r) { r.classList.add('in'); });
+  } else {
+    var ro = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (e.isIntersecting) { e.target.classList.add('in'); ro.unobserve(e.target); }
+      });
+    }, { rootMargin: '0px 0px -12% 0px', threshold: 0.15 });
+    Array.prototype.forEach.call(reveals, function (r) { ro.observe(r); });
+  }
+
+  /* ---------------- flow draw ---------------- */
+  var drawn = false;
+  var flowObserver = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      if (!e.isIntersecting || drawn) return;
+      drawn = true;
+      flowEl.classList.add('drawn');
+      paintFlow();
+    });
+  }, { threshold: 0.4 });
+  flowObserver.observe(flowEl);
+
+  /* ---------------- figures ---------------- */
+  /* the figures are his reported numbers and they are printed once, as text.
+     nothing counts up, abbreviates or rewrites them at any width: whatever
+     the screen size or the moment you look, the same digits are on screen. */
+  var figures = document.getElementById('figures');
+
+  /* ---------------- scroll scenes ---------------- */
+  var progressEl = document.getElementById('progress');
+  var walkerEl = document.getElementById('walker');
+  var walkerBody = document.getElementById('walkerBody');
+  var roadFill = document.getElementById('roadFill');
+  var bubble = document.getElementById('bubble');
+  /* on a phone the line belongs to the dock, not to the robot: full width, never clipped */
+  /* the caption always belongs to the guide's band, not to the robot's moving box */
+  if (bubble && walkerEl) { walkerEl.appendChild(bubble); }
+  var sunEl = document.getElementById('sun');
+  var walkTimer = null;
+  var bubbleTimer = null;
+
+  var sectionLines = {
+    open: ['Meet Ahmed. I will walk you through what he built, and how.', 'wave'],
+    problem: ['It starts with a mess: tasks, owners and progress kept apart.', 'walk'],
+    system: ['So he built one system inside ElKheta: tasks, stages, and who owns what.', 'walk'],
+    automation: ['Then he took the repeated steps out of the workflow.', 'walk'],
+    publishing: ['Next, publishing: preparation, review, publishing, then verification, in one workflow.', 'walk'],
+    numbers: ['These are his own figures, exactly as he reported them.', 'paper'],
+    person: ['How he works: understand, design, build, then prove it in the room.', 'walk'],
+    route: ['The path here: the roles he held, newest first, and the degree behind them.', 'walk'],
+    cv: ['The whole record on paper, plus the CV and how to reach him.', 'wave']
+  };
+  if (ARX && ARX.lines) {
+    for (var arKey in ARX.lines) { if (sectionLines[arKey]) sectionLines[arKey][0] = ARX.lines[arKey]; }
+  }
+  var currentSection = 'open';
+
+
+  /* ---------------- narration ----------------
+     The caption is always on screen; the voice is opt-in. A tap on the sound control is
+     the gesture that unlocks audio, and from then on the voice speaks when the visitor
+     taps a station. Nothing plays on load, and nothing plays on scroll. */
+  var soundBtn = document.getElementById('sound');
+  var voiceEl = document.getElementById('voice');
+  var soundOn = false;
+  var voiceTimer;
+
+  /* one file per station, at the repository root of the language: open.mp3, problem.mp3, ...
+     the Arabic set lives in audio/, and falls back to the English recording until it exists */
+  function voiceFile(id) { return AUDIO + (AUDIO ? 'st-' : '') + id + '.mp3'; }
+
+  /* the first gesture anywhere on the page is what unlocks audio; after it the
+     browser lets the voice start on its own when the visitor reaches a station */
+  var unlocked = false;
+  function unlock() { unlocked = true; }
+  ['pointerdown', 'touchstart', 'keydown'].forEach(function (ev) {
+    window.addEventListener(ev, unlock, { once: true, passive: true, capture: true });
+  });
+
+  function playFile(src, fallback) {
+    if (!soundOn || !voiceEl || !unlocked) return;
+    voiceEl.setAttribute('data-fallback', fallback || '');
+    if (voiceEl.getAttribute('src') !== src) {
+      voiceEl.setAttribute('src', src);
+      try { voiceEl.load(); } catch (e) {}
+    }
+    try { voiceEl.currentTime = 0; } catch (e) {}
+    var p = voiceEl.play();
+    if (p && p.catch) p.catch(function (err) {
+      /* never let the control say on while nothing plays */
+      if (err && (err.name === 'NotAllowedError' || err.name === 'NotSupportedError')) setSound(false);
+    });
+  }
+
+  function speak(id) {
+    if (!sectionLines[id]) return;
+    playFile(voiceFile(id), AUDIO ? '../' + id + '.mp3' : '');
+  }
+
+  /* one short line per thing a visitor can tap, recorded in the same voice.
+     The path is built from the key instead of a hand-written map, so a line can never
+     be left out of a language set by accident. Counts are the number of tappable items. */
+  var ITEM_COUNTS = { fig: 7, frag: 8, nodes: 6, steps: 5, step: 6, skills: 6, roles: 4 };
+  function itemPath(key) {
+    var parts = String(key).split('-');
+    var group = parts[0], n = parseInt(parts[1], 10);
+    if (!ITEM_COUNTS[group] || !(n >= 1 && n <= ITEM_COUNTS[group])) return null;
+    return AUDIO + 'items/' + key + '.mp3';
+  }
+  function englishItem(key) { return AUDIO ? '../items/' + key + '.mp3' : ''; }
+  var itemLockUntil = 0;
+  function speakItem(key) {
+    var src = itemPath(key);
+    if (!src) return;
+    clearTimeout(voiceTimer);
+    /* an item's own line wins over a station line that is about to start */
+    itemLockUntil = Date.now() + 1600;
+    playFile(src, englishItem(key));
+  }
+
+  function setSound(on) {
+    soundOn = !!on;
+    if (!soundBtn) return;
+    soundBtn.classList.toggle('on', soundOn);
+    soundBtn.setAttribute('aria-pressed', soundOn ? 'true' : 'false');
+    soundBtn.setAttribute('aria-label', soundOn ? T('ariaOn', 'Narration is on. Turn it off.') : T('ariaOff', 'Narration is off. Turn it on.'));
+    var lab = soundBtn.querySelector('.sound-label');
+    if (lab) lab.textContent = soundOn ? T('soundOn', 'Sound on') : T('soundOff', 'Sound off');
+    if (!soundOn && voiceEl) { try { voiceEl.pause(); voiceEl.currentTime = 0; } catch (e) {} }
+  }
+
+  if (soundBtn) {
+    soundBtn.addEventListener('click', function () {
+      unlocked = true;
+      setSound(!soundOn);
+      if (soundOn) speak(currentSection);
+    });
+    if (voiceEl) voiceEl.addEventListener('error', function () {
+      /* a language set that is not recorded yet plays the English line instead of silence */
+      var fb = voiceEl.getAttribute('data-fallback');
+      if (fb) {
+        voiceEl.setAttribute('data-fallback', '');
+        voiceEl.setAttribute('src', fb);
+        try { voiceEl.load(); } catch (e) {}
+        var retry = voiceEl.play();
+        if (retry && retry.catch) retry.catch(function () {});
+        return;
+      }
+      if (soundOn) setSound(false);
+    });
+  }
+
+  /* a station tap is the gesture; the voice follows the visitor, never the scroll.
+     Only in-page station links are wired here: a link that leaves the page or starts a
+     download (read.html, cv.pdf) is deliberately silent, because its line would be cut
+     off by the navigation it causes. */
+  document.addEventListener('click', function (e) {
+    if (!soundOn || !e.target || !e.target.closest) return;
+    var a = e.target.closest('a[href^="#"]');
+    if (!a) return;
+    var id = (a.getAttribute('href') || '').slice(1);
+    if (!sectionLines[id]) return;
+    captionLockUntil = Date.now() + 1800;
+    var same = id === currentSection;
+    setSection(id, true);
+    if (same) speak(id);
+  });
+
+  setSound(false);
+  /* the opening caption is written from the same table, so the first station is never stale */
+  if (bubble && sectionLines.open) bubble.textContent = sectionLines.open[0];
+
+  var navToggle = document.getElementById('navToggle');
+  var navList = document.getElementById('navList');
+  var navListItems = [];
+  var prevBtn = document.getElementById('prevStation');
+  var nextBtn = document.getElementById('nextStation');
+
+  function paintStationNav(idx) {
+    var nav = document.getElementById('stationNav');
+    if (nav) nav.hidden = (idx === 0 || idx === stationOrder.length - 1);
+    var phone = window.matchMedia('(max-width: 760px)').matches;
+    if (prevBtn) {
+      var prevId = stationOrder[idx - 1];
+      prevBtn.disabled = !prevId;
+      prevBtn.textContent = prevId ? (phone ? '\u2039 ' + (stationNames[prevId] || '') : T('prevWith', 'Previous: ') + (stationNames[prevId] || '')) : T('prev', 'Previous');
+    }
+    if (nextBtn) {
+      var nextId = stationOrder[idx + 1];
+      nextBtn.disabled = !nextId;
+      nextBtn.textContent = nextId ? (phone ? (stationNames[nextId] || '') + ' \u203a' : T('nextWith', 'Next: ') + (stationNames[nextId] || '')) : T('next', 'Next');
+    }
+  }
+
+  function goStation(id) {
+    var target = document.getElementById(id);
+    if (!target) return;
+    target.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+    setTimeout(function () { focusStation(id); }, reduce ? 0 : 190);
+    setSection(id, true);
+    /* the station is linkable: a colleague can be sent straight to it */
+    if (history.replaceState) history.replaceState(null, '', '#' + id);
+  }
+
+  var topBtn = document.getElementById('topStation');
+  if (topBtn) topBtn.addEventListener('click', function () { goStation('open'); });
+
+  /* swipe between stations on a phone, arrows on a keyboard */
+  var touchX = null, touchY = null;
+  window.addEventListener('touchstart', function (e) {
+    if (!e.touches || e.touches.length !== 1) { touchX = null; return; }
+    touchX = e.touches[0].clientX; touchY = e.touches[0].clientY;
+  }, { passive: true });
+  window.addEventListener('touchend', function (e) {
+    if (touchX === null || !e.changedTouches || !e.changedTouches.length) return;
+    var dx = e.changedTouches[0].clientX - touchX;
+    var dy = e.changedTouches[0].clientY - touchY;
+    touchX = null;
+    if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.6) return;
+    var i = stationOrder.indexOf(currentSection);
+    if (i < 0) return;
+    /* a right swipe belongs to the browser's back gesture on a phone, so the
+       swipe only ever moves forward; back is the Previous control and the arrows */
+    if (dx < 0 && i < stationOrder.length - 1) goStation(stationOrder[i + 1]);
+  }, { passive: true });
+  document.addEventListener('keydown', function (e) {
+    if (e.altKey || e.ctrlKey || e.metaKey) return;
+    var el = document.activeElement;
+    var tag = (el && el.tagName) || '';
+    if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+    /* inside a control that uses the arrows itself, the arrows stay with it */
+    if (el && el.closest && el.closest('.flow-nodes, .stepper-steps, .tabs, #path, .nav-list')) return;
+    var i = stationOrder.indexOf(currentSection);
+    if (i < 0) return;
+    if (e.key === 'ArrowRight' && i < stationOrder.length - 1) { goStation(stationOrder[i + 1]); }
+    if (e.key === 'ArrowLeft' && i > 0) { goStation(stationOrder[i - 1]); }
+  });
+
+  /* a link with a station fragment lands on that station */
+  (function landOnHash() {
+    var id = (location.hash || '').replace('#', '');
+    if (!id || stationOrder.indexOf(id) < 0) return;
+    setTimeout(function () { goStation(id); }, 260);
+    /* the page settles at the top first; hold the landed station after that */
+    setTimeout(function () { goStation(id); setSection(id, true); }, 1100);
+  })();
+
+  var stationNames = {
+    open: 'Arrival', problem: 'The problem', system: 'The system', automation: 'The automation',
+    publishing: 'Publishing hub', numbers: 'The numbers', person: 'How I work',
+    route: 'The path here', cv: 'CV and contact'
+  };
+  if (ARX && ARX.stationNames) { stationNames = ARX.stationNames; }
+  var stationOrder = ['open', 'problem', 'system', 'automation', 'numbers', 'person', 'publishing', 'route', 'cv'];
+
+  if (navList) {
+    stationOrder.forEach(function (id, i) {
+      var a = document.createElement('a');
+      a.href = '#' + id;
+      a.innerHTML = '<span class="nav-num">' + (i + 1) + '</span><span class="nav-name">' + (stationNames[id] || id) + '</span>';
+      a.addEventListener('click', function (e) {
+        e.preventDefault();
+        setNavOpen(false);
+        goStation(id);
+      });
+      navList.appendChild(a);
+      navListItems.push(a);
+    });
+    var plain = document.createElement('a');
+    plain.href = './read.html';
+    plain.className = 'nav-plain';
+    plain.innerHTML = '<span class="nav-plain-icon" aria-hidden="true">\u2197</span><span class="nav-name">' + T('readPage', 'Read it as a page') + '</span>';
+    navList.appendChild(plain);
+  }
+  var navScrim = document.getElementById('navScrim');
+  function setNavOpen(open) {
+    if (!navList || !navToggle) return;
+    navList.hidden = !open;
+    if (navScrim) navScrim.hidden = !open;
+    navToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+    navToggle.classList.toggle('open', open);
+    if (open) { var first = navList.querySelector('a'); if (first) first.focus({ preventScroll: true }); }
+  }
+  if (navScrim) navScrim.addEventListener('click', function () { setNavOpen(false); });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && navList && !navList.hidden) setNavOpen(false);
+  });
+  /* the menu button opens and closes a list of stations; it is silent itself, and each
+     row inside it speaks the line of the station it goes to */
+  if (navToggle) {
+    navToggle.addEventListener('click', function () { setNavOpen(navList.hidden); });
+  }
+  if (prevBtn) prevBtn.addEventListener('click', function () {
+    var i = stationOrder.indexOf(currentSection);
+    if (i > 0) goStation(stationOrder[i - 1]);
+  });
+  if (nextBtn) nextBtn.addEventListener('click', function () {
+    var i = stationOrder.indexOf(currentSection);
+    if (i > -1 && i < stationOrder.length - 1) goStation(stationOrder[i + 1]);
+  });
+  paintStationNav(0);
+
+  /* phones have no band and no fixed overlay: the guide and its line belong to the
+     station, at the end of it, so neither can ever sit on a line of text */
+  (function buildStationGuides() {
+    var sourceSvg = walkerBody ? walkerBody.querySelector('svg') : null;
+    stationOrder.forEach(function (id) {
+      var sec = document.getElementById(id);
+      if (!sec || !sectionLines[id]) return;
+      var host = sec.querySelector('.station-inner') || sec.querySelector('.scene-sticky');
+      if (!host) return;
+      var block = document.createElement('div');
+      block.className = 'station-guide';
+      if (sourceSvg && narrow) {
+        var mini = document.createElement('span');
+        mini.className = 'guide-mini';
+        mini.appendChild(sourceSvg.cloneNode(true));
+        block.appendChild(mini);
+      }
+      var cap = document.createElement('p');
+      cap.className = 'station-caption';
+      cap.setAttribute('data-for', id);
+      cap.textContent = sectionLines[id][0];
+      block.appendChild(cap);
+      host.appendChild(block);
+    });
+    if (narrow) {
+      var top = document.querySelector('.top');
+      var hire = top && top.querySelector('.hire');
+      if (top && soundBtn && hire) top.insertBefore(soundBtn, hire);
+    }
+  })();
+
+  /* on a phone a card taller than the window is always sliced by the fixed band,
+     so a tall card becomes two stops instead: same surface, one after the other */
+  function splitTallCards() {
+    if (!narrow) return;
+    var limit = window.innerHeight - 152 - 84;
+    function over(el) { return el.getBoundingClientRect().height > limit; }
+    function newCard(after, cls) {
+      var c = document.createElement('div');
+      c.className = cls + ' split-card';
+      after.parentNode.insertBefore(c, after.nextSibling);
+      return c;
+    }
+    var panels = document.querySelectorAll('.station .panel');
+    Array.prototype.forEach.call(panels, function (panel) {
+      if (panel.dataset.split || !over(panel)) return;
+      var card = newCard(panel, panel.className);
+      var kids = Array.prototype.slice.call(panel.children);
+      for (var i = kids.length - 1; i >= 0; i--) {
+        card.insertBefore(kids[i], card.firstChild);
+        if (!over(panel)) break;
+      }
+      panel.dataset.split = '1';
+      /* the moved block can still be taller than the window: split its longest
+         list across a further card rather than letting the band slice a line */
+      var guard = 0;
+      while (over(card) && guard++ < 6) {
+        var lists = card.querySelectorAll('ol, ul');
+        var longest = null;
+        Array.prototype.forEach.call(lists, function (l) {
+          if (!longest || l.children.length > longest.children.length) longest = l;
+        });
+        if (!longest || longest.children.length < 3) break;
+        var tail = newCard(card, panel.className);
+        var list = longest.cloneNode(false);
+        tail.appendChild(list);
+        while (longest.children.length > 2 && over(card)) {
+          list.insertBefore(longest.lastElementChild, list.firstChild);
+        }
+        if (!list.children.length) { tail.parentNode.removeChild(tail); break; }
+      }
+      /* a panel that handed everything to the cards behind it is left holding nothing
+         but its label: drop the empty card instead of showing a box with no content */
+      var leftovers = Array.prototype.slice.call(panel.children).filter(function (k) {
+        return !(k.classList && k.classList.contains('label'));
+      });
+      if (!leftovers.length) panel.style.display = 'none';
+    });
+  }
+  splitTallCards();
+
+  /* anything that changes a station's height (an opened role, a chosen tab, a placed
+     fragment) re-runs the fit, so the composition always stays inside the frame */
+  var refitTimer = null;
+  function refit() {
+    clearTimeout(refitTimer);
+    refitTimer = setTimeout(function () { fitStations(); }, 120);
+    setTimeout(function () { fitStations(); }, 460);
+  }
+  var stNum = document.getElementById('stNum');
+  var stName = document.getElementById('stName');
+  var topEl = document.querySelector('.top');
+
+  function paintStationTag(id) {
+    if (topEl) topEl.classList.toggle('on-dark', id === 'numbers' || id === 'problem' || id === 'automation');
+  }
+  paintStationTag('open');
+
+  /* a tapped station owns the caption until the page arrives there, so the words on
+     screen and the words being spoken are always the same station */
+  var captionLockUntil = 0;
+
+  /* ---------------- the guide reacts to what the visitor does ----------------
+     Three moments, and each one earns its line: an invitation on the figures, a nudge
+     if the CV is reached and nothing is touched, and a warning that the LinkedIn card
+     leaves the page. Nothing here narrates what the visitor just did. */
+  var REACT = {
+    figs: { en: 'Open any of the seven and I\u2019ll say what it counts.', file: 'react-figures', ar: '' },
+    cv:   { en: 'The CV is the PDF at the bottom of this station.', file: 'react-cv', ar: '' },
+    li:   { en: 'That opens LinkedIn in a new tab.', file: 'react-linkedin', ar: '' }
+  };
+  if (ARX && ARX.react) { for (var rk in ARX.react) { if (REACT[rk] && ARX.react[rk]) REACT[rk].ar = ARX.react[rk]; } }
+  function reactText(k) { return (RTL && REACT[k].ar) ? REACT[k].ar : REACT[k].en; }
+  var reactTimer = null, figuresTouched = false, cvTouched = false, liWarned = false;
+  /* on a phone the caption is a per-station element, not the robot's bubble, so the
+     same words have to be written to whichever one the visitor can actually see */
+  function paintCaption(txt) {
+    if (!narrow) return;
+    var cap = document.querySelector('.station-caption[data-for="' + currentSection + '"]');
+    if (cap) cap.textContent = txt;
+  }
+  function reactLine(k) {
+    var r = REACT[k];
+    if (!r || !bubble) return;
+    bubble.textContent = reactText(k);
+    bubble.classList.add('show');
+    paintCaption(reactText(k));
+    if (typeof paintWalker === 'function') paintWalker();
+    if (soundOn && unlocked) playFile(AUDIO + r.file + '.mp3', (AUDIO ? '../' : '') + r.file + '.mp3');
+  }
+  function armReaction(id) {
+    clearTimeout(reactTimer);
+    if (id === 'numbers' && !figuresTouched) {
+      reactTimer = setTimeout(function () {
+        if (currentSection === 'numbers' && !figuresTouched) reactLine('figs');
+      }, 2600);
+    } else if (id === 'cv' && !cvTouched) {
+      reactTimer = setTimeout(function () {
+        if (currentSection === 'cv' && !cvTouched) reactLine('cv');
+      }, 4000);
+    }
+  }
+
+  function setSection(id, force) {
+    if (!sectionLines[id] || id === currentSection) return;
+    if (!force && Date.now() < captionLockUntil) return;
+    currentSection = id;
+    paintStationTag(id);
+    var sIdx = stationOrder.indexOf(id);
+    if (sIdx > -1) {
+      paintStationNav(sIdx);
+      Array.prototype.forEach.call(navListItems, function (a) {
+        if (a.getAttribute('href') === '#' + id) { a.setAttribute('aria-current', 'true'); } else { a.removeAttribute('aria-current'); }
+      });
+    }
+    if (soundOn && unlocked) {
+      clearTimeout(voiceTimer);
+      voiceTimer = setTimeout(function () {
+        if (currentSection !== id || Date.now() < itemLockUntil) return;
+        speak(id);
+      }, 380);
+    }
+    var line = sectionLines[id];
+    walkerEl.setAttribute('data-pose', line[1]);
+    bubble.textContent = fmt('bubble', '{i} of {total} · ', { i: stationOrder.indexOf(id) + 1, total: stationOrder.length }) + line[0];
+    bubble.classList.add('show');
+    paintCaption(line[0]);
+    /* the line's width changes with its text, so re-place the guide once it has laid out */
+    requestAnimationFrame(function () { requestAnimationFrame(paintWalker); });
+    setTimeout(paintWalker, 90);
+    /* the caption is the station's line, not a passing remark: it stays while you are here */
+    clearTimeout(bubbleTimer);
+    paintWalker();
+    kickWalker();
+    armReaction(id);
+  }
+
+  var WALK_ANCHORS = [0.04, 0.62, 0.26, 0.70, 0.30, 0.60, 0.28, 0.64, 0.30];
+  var walkX = 24;
+
+  /* the guide's lane is measured from the start edge: left in English, right in Arabic */
+  function placeWalker(x) {
+    var w = walkerBody.offsetWidth || 84;
+    var left = RTL ? (window.innerWidth - w - x) : x;
+    walkerBody.style.left = left.toFixed(1) + 'px';
+    walkerEl.classList.toggle('flip', left > window.innerWidth / 2 - 42);
+  }
+  var walkRaf = null;
+  var lastScrollAt = 0;
+
+  /* the caption owns the left end of the band, so the guide's lane starts after it
+     and the two can never stand on each other */
+  function captionLane() {
+    if (narrow || !bubble) return 0;
+    var bw = bubble.getBoundingClientRect().width || 0;
+    return bw ? bw + 44 : 0;
+  }
+
+  function walkTarget() {
+    var w = walkerBody.offsetWidth || 84;
+    var lane = captionLane();
+    var travel = Math.max(0, window.innerWidth - w - 56 - lane);
+    var idx = stationOrder.indexOf(currentSection);
+    if (idx < 0) idx = 0;
+    return 24 + lane + WALK_ANCHORS[idx] * travel;
+  }
+
+  function walkStep() {
+    var target = walkTarget();
+    var d = target - walkX;
+    walkX += d * 0.18;
+    if (Math.abs(d) < 0.6) walkX = target;
+    placeWalker(walkX);
+    var moving = Math.abs(target - walkX) > 0.8;
+    var wheeling = Date.now() - lastScrollAt < 160;
+    walkerEl.classList.toggle('walking', moving || wheeling);
+    if (moving || wheeling) {
+      walkRaf = requestAnimationFrame(walkStep);
+    } else {
+      walkRaf = null;
+    }
+  }
+
+  function kickWalker() {
+    if (reduce) {
+      walkX = walkTarget();
+      placeWalker(walkX);
+      paintWalker();
+      return;
+    }
+    if (!walkRaf) walkRaf = requestAnimationFrame(walkStep);
+  }
+
+  function paintWalker() {
+    var max = document.documentElement.scrollHeight - window.innerHeight;
+    var p = max > 0 ? clamp(window.scrollY / max, 0, 1) : 0;
+    var w = walkerBody.offsetWidth || 84;
+    var travel = window.innerWidth - w - 56;
+    var x = walkX;
+    placeWalker(x);
+    if (bubble) {
+      var cx = x + w / 2;
+      var bw = bubble.getBoundingClientRect().width || bubble.offsetWidth || 240;
+      if (narrow) {
+        /* phone: the line is anchored to the dock itself (see the mobile CSS) */
+        bubble.style.left = RTL ? 'auto' : '';
+        bubble.style.right = RTL ? 'var(--pad)' : '';
+        bubble.style.marginLeft = '0px';
+      } else {
+        /* desktop: the caption sits in the band below the content, on the start edge,
+           which is the right edge in Arabic */
+        bubble.style.left = RTL ? 'auto' : '';
+        bubble.style.right = RTL ? 'var(--pad)' : '';
+        bubble.style.marginLeft = '0px';
+      }
+    }
+    roadFill.style.width = (p * 100).toFixed(2) + '%';
+    if (sunEl && !reduce) {
+      sunEl.style.transform = 'translateY(' + (window.scrollY * 0.06).toFixed(1) + 'px)';
+    }
+  }
+  var openName = document.getElementById('openName');
+  var assembleScene = document.getElementById('problem');
+  var swapScene = document.getElementById('automation');
+  var loopEl = document.getElementById('loop');
+  var loopFill = document.getElementById('loopFill');
+  var loopStepEls = Array.prototype.slice.call(loopWrap.children);
+  var scatter = document.getElementById('scatter');
+  var frags = Array.prototype.slice.call(scatter.querySelectorAll('.frag'));
+  var assembleNote = document.getElementById('assembleNote');
+  var swapCount = document.getElementById('swapCount');
+  var beforeItems = Array.prototype.slice.call(document.querySelectorAll('.swap-col[data-side="before"] li'));
+  var afterItems = Array.prototype.slice.call(document.querySelectorAll('.swap-col[data-side="after"] li'));
+
+  var scatterX = [-0.36, 0.3, -0.2, 0.34, -0.32, 0.12, 0.3, -0.02];
+  var scatterY = [-0.3, -0.34, 0.02, -0.12, 0.28, 0.36, 0.14, 0.04];
+  var scatterR = [-7, 6, -3, 8, -9, 4, -5, 0];
+
+  function sceneProgress(el) {
+    var rect = el.getBoundingClientRect();
+    var total = rect.height - window.innerHeight;
+    if (total <= 0) return 0;
+    return clamp(-rect.top / total, 0, 1);
+  }
+
+  function paintAssemble() {
+    var p = sceneProgress(assembleScene);
+    var w = scatter.clientWidth;
+    var h = scatter.clientHeight;
+    frags.forEach(function (f, i) {
+      var col = i % 2;
+      var row = Math.floor(i / 2);
+      var tx = (col === 0 ? 0.26 : 0.72) * w - w / 2;
+      var ty = (0.16 + row * 0.19) * h - h / 2;
+      var sx = scatterX[i] * w;
+      var sy = scatterY[i] * h;
+      var placed = f.classList.contains('placed');
+      var t = placed ? 1 : clamp((p - i * 0.045) / 0.62, 0, 1);
+      var eased = 1 - Math.pow(1 - t, 3);
+      var x = lerp(sx, tx, eased);
+      var y = lerp(sy, ty, eased);
+      var r = lerp(scatterR[i], 0, eased);
+      var o = lerp(0.55, 1, clamp(p * 2, 0, 1));
+      var fx = RTL ? -x : x;
+      f.style.transform = 'translate(calc(-50% + ' + fx.toFixed(1) + 'px), calc(-50% + ' + y.toFixed(1) + 'px)) rotate(' + (RTL ? -r : r).toFixed(2) + 'deg)';
+      f.style.opacity = o.toFixed(2);
+      if (i === 7) {
+        f.style.background = p > 0.55 ? 'rgba(47,111,99,.1)' : '';
+      }
+    });
+    var allPlaced = frags.every(function (f) { return f.classList.contains('placed'); });
+    var solved = allPlaced || p > 0.6;
+    scatter.classList.toggle('solved', solved);
+    assembleNote.textContent = allPlaced
+      ? T('assembleDone', 'You just did by hand what he built into a system.')
+      : (p > 0.6 ? T('assembleHalf', 'One structure a large team could actually run on.') : T('assembleNone', 'Scattered across places that do not talk to each other.'));
+  }
+
+  /* ---------------- figures: the strip travels as you scroll ---------------- */
+  var figuresWin = document.querySelector('.figures-window');
+  var figuresTrack = document.getElementById('figures');
+  var numbersScene = document.getElementById('numbers');
+  function paintFigures() {
+    if (!figuresWin || !figuresTrack || !numbersScene) return;
+    if (simple) { figuresWin.classList.remove('at-start', 'at-end'); return; }
+    var p = sceneProgress(numbersScene);
+    var shift = Math.max(0, figuresTrack.scrollWidth - figuresWin.clientWidth);
+    var t = clamp((p - 0.10) / 0.55, 0, 1);
+    figuresTrack.style.transform = 'translateX(' + ((RTL ? shift : -shift) * t).toFixed(1) + 'px)';
+    figuresWin.classList.toggle('at-start', t <= 0.02);
+    figuresWin.classList.toggle('at-end', t >= 0.985);
+    /* a figure whose glyphs would be sliced by the window edge shows no text at all:
+       it fades in only once it is whole, so no letter is ever cut in half */
+    var wr = figuresWin.getBoundingClientRect();
+    Array.prototype.forEach.call(figuresTrack.children, function (f) {
+      var r = f.getBoundingClientRect();
+      var whole = r.left >= wr.left - 1 && r.right <= wr.right + 1;
+      f.style.opacity = whole ? '' : '0';
+    });
+  }
+
+  function paintSwap() {
+    if (swapTouched) return;
+    var p = sceneProgress(swapScene);
+    var gone = Math.round(clamp(p * 1.35, 0, 1) * beforeItems.length);
+    if (ARX && ARX.swapReplace) { swapReplace = ARX.swapReplace; }
+  beforeItems.forEach(function (li, i) { li.classList.toggle('gone', i < gone); });
+    var arrived = Math.round(clamp((p - 0.10) / 0.62, 0, 1) * afterItems.length);
+    afterItems.forEach(function (li, i) { li.classList.toggle('in', i < arrived); });
+    swapCount.textContent = fmt('ofSteps', '{n} of {total} steps removed', { n: gone, total: beforeItems.length });
+  }
+
+  function paintLoop() {
+    if (simple) {
+      loopFill.style.width = '100%';
+      loopStepEls.forEach(function (s) { s.classList.add('on'); });
+      return;
+    }
+    var rect = loopEl.getBoundingClientRect();
+    var p = clamp((window.innerHeight * 0.85 - rect.top) / (rect.height + window.innerHeight * 0.2), 0, 1);
+    loopFill.style.width = (p * 100).toFixed(1) + '%';
+    var lit = Math.round(p * loopStepEls.length);
+    loopStepEls.forEach(function (s, i) { s.classList.toggle('on', i < lit); });
+  }
+
+  /* a focus ring only when someone is actually moving with the keyboard */
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Tab' || e.key === 'ArrowDown' || e.key === 'ArrowUp' || e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+      document.documentElement.classList.add('kbd-nav');
+    }
+  }, true);
+  document.addEventListener('pointerdown', function () { document.documentElement.classList.remove('kbd-nav'); }, true);
+  /* wide screens show the whole education record: no fold to open */
+  (function () {
+    var edu = document.querySelector('#route details.fold-block');
+    if (edu && window.matchMedia('(min-width: 761px)').matches) edu.open = true;
+  })();
+
+  var stationEls = Array.prototype.slice.call(document.querySelectorAll('.station, .scene'));
+  function paintChrome() {
+    var max = document.documentElement.scrollHeight - window.innerHeight;
+    progressEl.style.width = (max > 0 ? (window.scrollY / max) * 100 : 0) + '%';
+    document.documentElement.style.setProperty('--sy', String(Math.round(window.scrollY)));
+    if (!simple) {
+      stationEls.forEach(function (el) {
+        var inner = el.querySelector('.station-inner, .scene-sticky');
+        if (!inner) return;
+        var wrap = inner.querySelector('.wrap') || inner.firstElementChild;
+        if (!wrap) return;
+        /* the fade follows the content's own exit, not the section's bottom edge:
+           a station stays fully readable until its text is genuinely leaving the
+           screen, and dissolves before it can become a sliver, so the next
+           station's content is already arriving as this one goes. */
+        var vh = window.innerHeight;
+        var lastY = wrap.__ty || 0;
+        var wr = wrap.getBoundingClientRect();
+        var cTop = wr.top - lastY;
+        var cBottom = wr.bottom - lastY;
+        var startB = vh * 0.45;
+        var endB = vh * 0.12;
+        var out = clamp((startB - cBottom) / Math.max(1, startB - endB), 0, 1);
+        var enter = clamp((vh - cTop) / (vh * 0.6), 0, 1);
+        var drift = Math.min(150, window.innerWidth * 0.11);
+        var op = Math.min(1 - out, enter);
+        var ty = -out * 16;
+        wrap.__ty = ty;
+        wrap.style.opacity = op.toFixed(3);
+        wrap.style.visibility = op < 0.02 ? 'hidden' : 'visible';
+        wrap.style.transform = 'translate3d(' + ((out * -drift) + (enter * drift * 0.78)).toFixed(1) + 'px,' + ty.toFixed(1) + 'px,0)';
+      });
+    }
+    if (!simple) {
+      var y = Math.min(window.scrollY, window.innerHeight);
+      var t = clamp(y / (window.innerHeight * 0.9), 0, 1);
+      openName.style.transform = 'translateY(' + (-t * 60).toFixed(1) + 'px)';
+      openName.style.opacity = (1 - t * 0.75).toFixed(2);
+    }
+  }
+
+  var ticking = false;
+  function onScroll() {
+    if (ticking) return;
+    ticking = true;
+    requestAnimationFrame(function () {
+      paintChrome();
+      paintWalker();
+      if (!simple) {
+        paintAssemble();
+        paintSwap();
+        paintFigures();
+        paintFlow();
+      }
+      paintLoop();
+      ticking = false;
+    });
+  }
+
+  var scatterNote = document.querySelector('#problem .scene-note');
+  frags.forEach(function (f, fragIndex) {
+    f.setAttribute('role', 'button');
+    f.setAttribute('tabindex', '0');
+    if (!f.hasAttribute('aria-pressed')) f.setAttribute('aria-pressed', 'false');
+    f.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar') { e.preventDefault(); f.click(); }
+    });
+  });
+  frags.forEach(function (f, fragIndex) {
+    f.addEventListener('click', function () {
+      speakItem('frag-' + (fragIndex + 1));
+      var placed = f.classList.toggle('placed');
+      f.setAttribute('aria-pressed', placed ? 'true' : 'false');
+      if (placed) { focusRevealed(f); refit(); }
+      if (scatterNote && frags.every(function (x) { return x.classList.contains('placed'); })) focusRevealed(scatterNote);
+    });
+  });
+
+  if (simple) {
+    frags.forEach(function (f, i) {
+      var col = i % 2, row = Math.floor(i / 2);
+      f.style.transform = 'translate(calc(-50% + ' + ((col === 0 ? 0.26 : 0.72) * 100 - 50) + '%), calc(-50% + ' + ((0.16 + row * 0.19) * 100 - 50) + '%))';
+      f.style.opacity = '1';
+    });
+    beforeItems.forEach(function (li) { li.classList.add('gone'); });
+    afterItems.forEach(function (li) { li.classList.add('in'); });
+    loopStepEls.forEach(function (s) { s.classList.add('on'); });
+    paintWalker();
+  }
+
+  window.addEventListener('scroll', function () {
+    lastScrollAt = Date.now();
+    walkerEl.classList.add('walking');
+    kickWalker();
+    onScroll();
+  }, { passive: true });
+  var reactTimer = null;
+  function react() {
+    if (reduce) return;
+    walkerEl.classList.add('react');
+    clearTimeout(reactTimer);
+    reactTimer = setTimeout(function () { walkerEl.classList.remove('react'); }, 720);
+  }
+  document.addEventListener('click', function (e) {
+    var t = e.target;
+    if (!t || !t.closest) return;
+    if (t.closest('.node, .step, .tabs button, .btn, .frag, .figure, .path li')) react();
+  }, true);
+
+  /* a jump to a station must land the reader on that station's first line, not
+     leave the keyboard on a button that has just scrolled off the screen */
+  function focusStation(id) {
+    var target = document.getElementById(id);
+    if (!target) return;
+    var head = target.querySelector('h1, h2');
+    if (!head) return;
+    if (!head.hasAttribute('tabindex')) head.setAttribute('tabindex', '-1');
+    try { head.focus({ preventScroll: true }); } catch (e) {}
+  }
+  var heroCv = document.getElementById('heroCv');
+  if (heroCv) heroCv.addEventListener('click', function () { openDrawer(); });
+  var startBtn = document.getElementById('startRoute');
+  if (startBtn) {
+    startBtn.addEventListener('click', function () {
+      var target = document.getElementById('problem');
+      if (target) target.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+      setTimeout(function () { focusStation('problem'); }, reduce ? 0 : 420);
+    });
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('a[href^="#"]'), function (a) {
+    a.addEventListener('click', function () {
+      var id = (a.getAttribute('href') || '').slice(1);
+      if (id) setTimeout(function () { focusStation(id); }, reduce ? 0 : 420);
+    });
+  });
+
+  window.addEventListener('resize', function () {
+    onScroll();
+    paintStationNav(stationOrder.indexOf(currentSection));
+    pathFolds.forEach(function (f) { f(); });
+  });
+  walkX = walkTarget();
+  paintChrome();
+  paintWalker();
+  kickWalker();
+  setTimeout(function () { bubble.classList.add('show'); }, 900);
+  paintAssemble();
+  paintSwap();
+  paintLoop();
+
+  var devY = /[?&]y=(\d+)/.exec(location.search);
+  if (devY) { document.documentElement.style.scrollBehavior = 'auto'; window.scrollTo(0, parseInt(devY[1], 10)); paintChrome(); paintAssemble(); paintSwap(); paintLoop(); setTimeout(function(){ document.title = 'Y=' + window.scrollY + ' H=' + document.documentElement.scrollHeight + ' VH=' + window.innerHeight; }, 300); }
+
+  /* ---------------- station fit ----------------
+     A station has to fit the frame above the guide's band. When its composition is
+     taller than the space it has, the whole inner scales down a notch instead of
+     bleeding under the guide. Measured, not hand-nudged, so it holds at any height. */
+  var stationInners = Array.prototype.slice.call(document.querySelectorAll('.station-inner'));
+
+  /* how far the deepest piece of real content reaches, measured from the top of
+     the content box. Cards nest, and a nested card can overflow its own wrapper,
+     so this walks everything that is actually laid out rather than trusting one
+     element's height. */
+  function contentSpan(el, padTop, padBottom) {
+    var box = el.getBoundingClientRect();
+    var top = box.top + padTop;
+    /* on a wide screen the band's own fade sits above the guide: content that reaches
+       into it is dimmed and reads as cut, so the fit has to stop above the fade, not
+       at the padding edge. */
+    var fade = window.innerWidth > 820 ? 24 : 0;
+    var limit = box.top + el.offsetHeight - padBottom - fade;
+    var deepest = top;
+    var nodes = el.querySelectorAll('*');
+    for (var i = 0; i < nodes.length; i++) {
+      var n = nodes[i];
+      if (n.tagName === 'AUDIO' || (n.classList && n.classList.contains('sound'))) continue;
+      var r = n.getBoundingClientRect();
+      if (!r.height || !r.width) continue;
+      if (getComputedStyle(n).position === 'fixed') continue;
+      if (r.bottom > deepest) deepest = r.bottom;
+    }
+    return { top: top, limit: limit, h: deepest - top };
+  }
+
+  function fitStations() {
+    var narrow = window.innerWidth <= 820;
+
+    stationInners.forEach(function (el) {
+      el.style.removeProperty('--fit');
+      el.style.removeProperty('--fit-top');
+      el.classList.remove('scaled');
+      if (narrow) return;
+      var cs = getComputedStyle(el);
+      var padTop = parseFloat(cs.paddingTop || 0);
+      var padBottom = parseFloat(cs.paddingBottom || 0);
+      if (!(el.offsetHeight - padTop - padBottom > 0)) return;
+      var m = contentSpan(el, padTop, padBottom);
+      if (m.h > (m.limit - m.top) + 2) {
+        el.style.setProperty('--fit-top', padTop + 'px');
+        /* a scaled station lays out from its top edge, so nothing is pushed above
+           the frame; measure once more after that change and scale to fit */
+        el.classList.add('scaled');
+        var m2 = contentSpan(el, padTop, padBottom);
+        var s = (m2.limit - m2.top) / (m2.h || 1);
+        el.style.setProperty('--fit', Math.max(0.62, s).toFixed(3));
+      }
+    });
+  }
+
+  fitStations();
+  if (document.fonts && document.fonts.ready) { document.fonts.ready.then(fitStations); }
+  var fitTimer = null;
+  window.addEventListener('resize', function () {
+    clearTimeout(fitTimer);
+    fitTimer = setTimeout(fitStations, 140);
+  });
+  window.addEventListener('orientationchange', function () { setTimeout(fitStations, 200); });
+
+  /* ---------------- tap a figure to see where it comes from ---------------- */
+  var figureEls = Array.prototype.slice.call(document.querySelectorAll('.figure'));
+  var figureSrc = document.getElementById('figureSrc');
+  var figureSrcTitle = document.getElementById('figureSrcTitle');
+  var figureSrcBody = document.getElementById('figureSrcBody');
+  var figureNotes = [
+    ['01 · 50–60%', 'Less repetitive operational work in the workflows he automated: PDF handling, Drive organization, attendance and overtime, payslips, data validation, and reporting.'],
+    ['02 · 5–10 hrs', 'Time saved each week once those workflows ran on their own instead of by hand.'],
+    ['03 · 40%+', 'Fewer data-entry errors after validation and error checking were built into the sheets, before anything is used.'],
+    ['04 · 15+', 'Team spreadsheets consolidated into centralized reporting, as listed in his role at ElKheta.'],
+    ['05 · 25', 'Data Entry spreadsheets supported by the workflows he built for task distribution and monitoring.'],
+    ['06 · 300+', 'The size of the organization these operations support: ElKheta, an EdTech company in Alexandria.'],
+    ['07 · 200k+', 'Videos in the production operation that these systems are in scope of.']
+  ];
+  if (ARX && ARX.figureNotes) { figureNotes = ARX.figureNotes; }
+  figureEls.forEach(function (f, i) {
+    f.setAttribute('role', 'button');
+    f.setAttribute('tabindex', '0');
+    f.setAttribute('aria-expanded', 'false');
+    f.setAttribute('aria-controls', 'figureSrc');
+    function pick() {
+      figuresTouched = true;
+      var wasOpen = f.classList.contains('sel');
+      figureEls.forEach(function (x) { x.classList.remove('sel'); x.setAttribute('aria-expanded', 'false'); });
+      if (wasOpen) { figureSrc.hidden = true; return; }
+      f.classList.add('sel');
+      f.setAttribute('aria-expanded', 'true');
+      figureSrcTitle.textContent = figureNotes[i][0];
+      figureSrcBody.textContent = figureNotes[i][1];
+      figureSrc.hidden = false;
+      speakItem('fig-' + (i + 1));
+      focusRevealed(figureSrc);
+    }
+    f.addEventListener('click', pick);
+    f.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar') { e.preventDefault(); pick(); }
+    });
+  });
+
+  /* ---------------- tap a manual step to see what replaced it ---------------- */
+  var swapTouched = false;
+  var swapReplace = [
+    'Automated PDF generation and processing',
+    'Automated folder creation and Drive organization',
+    'HR attendance and fingerprint workflows',
+    'Automated payslip generation and archiving',
+    'Data Entry task distribution and monitoring',
+    'Automated reporting and dashboards'
+  ];
+  beforeItems.forEach(function (li, i) {
+    li.setAttribute('role', 'button');
+    li.setAttribute('tabindex', '0');
+    li.setAttribute('aria-pressed', 'false');
+    function remove() {
+      swapTouched = true;
+      li.classList.add('gone');
+      li.setAttribute('aria-pressed', 'true');
+      var next = li.nextElementSibling;
+      var out = next && next.classList.contains('swap-out') ? next : null;
+      if (!out) {
+        out = document.createElement('p');
+        out.className = 'swap-out';
+        out.textContent = T('replacedBy', 'replaced by ') + swapReplace[i];
+        li.insertAdjacentElement('afterend', out);
+      }
+      afterItems.forEach(function (a) {
+        a.classList.toggle('hit', a.textContent.trim() === swapReplace[i]);
+      });
+      speakItem('step-' + (i + 1));
+      var gone = beforeItems.filter(function (x) { return x.classList.contains('gone'); }).length;
+      swapCount.textContent = fmt('ofSteps', '{n} of {total} steps removed', { n: gone, total: beforeItems.length });
+    }
+    li.addEventListener('click', remove);
+    li.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar') { e.preventDefault(); remove(); }
+    });
+  });
+
+  /* ---------------- CV drawer ---------------- */
+  var drawer = document.getElementById('drawer');
+  var openBtn = document.getElementById('openCv');
+  var closeBtn = document.getElementById('closeCv');
+  var lastFocus = null;
+
+  /* the CV drawer is a reading surface, not a station: opening it, downloading from it
+     and closing it are deliberately silent, and the CV station's own line is the one
+     that describes it. Nothing here speaks, so nothing here can speak the wrong line. */
+  function openDrawer() {
+    lastFocus = document.activeElement;
+    drawer.classList.add('open');
+    drawer.setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
+    closeBtn.focus();
+  }
+  function closeDrawer() {
+    drawer.classList.remove('open');
+    drawer.setAttribute('aria-hidden', 'true');
+    document.body.style.overflow = '';
+    if (!lastFocus) return;
+    var target = lastFocus;
+    var tries = 0;
+    function back() {
+      if (!document.body.contains(target)) return;
+      target.focus({ preventScroll: true });
+      if (document.activeElement === target) return;
+      if (++tries > 6) {
+        var h = document.querySelector('#cv h2, #cv .display');
+        if (h) { h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); }
+        return;
+      }
+      setTimeout(back, 80);
+    }
+    back();
+  }
+  openBtn.addEventListener('click', openDrawer);
+  closeBtn.addEventListener('click', closeDrawer);
+  drawer.addEventListener('keydown', function (e) {
+    if (e.key !== 'Tab') return;
+    var f = Array.prototype.slice.call(drawer.querySelectorAll('a[href], button'));
+    if (!f.length) return;
+    var first = f[0], last = f[f.length - 1];
+    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+  });
+  drawer.addEventListener('click', function (e) {
+    if (e.target === drawer) closeDrawer();
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && drawer.classList.contains('open')) closeDrawer();
+    if (e.key === 'ArrowRight' && document.activeElement && document.activeElement.classList.contains('step')) {
+      setStep(stepIndex + 1);
+    }
+  });
+
+  /* ---------------- the other language ----------------
+     One switch, on both pages: Arabic on the English page, English on the Arabic one. */
+  (function languageSwitch() {
+    var bar = document.querySelector('header.top');
+    if (!bar) return;
+    var style = document.createElement('style');
+    style.textContent = '.hdr-end{display:inline-flex;align-items:center;gap:8px;}' +
+      '.lang-switch{text-decoration:none;font-size:12.5px;line-height:1;white-space:nowrap;' +
+      'color:var(--cream);border:1px solid rgba(254,226,202,.45);border-radius:999px;padding:7px 13px;}' +
+      '.lang-switch:hover{background:rgba(254,226,202,.14);}' +
+      '@media (max-width:820px){.lang-switch{padding:6px 11px;font-size:12px;}}';
+    document.head.appendChild(style);
+    var hire = bar.querySelector('.hire');
+    var link = document.createElement('a');
+    link.className = 'lang-switch';
+    link.href = RTL ? '../' : 'ar/';
+    link.textContent = RTL ? 'English' : '\u0639\u0631\u0628\u064a';
+    link.setAttribute('lang', RTL ? 'en' : 'ar');
+    link.setAttribute('hreflang', RTL ? 'en' : 'ar');
+    if (hire && hire.parentNode) {
+      var end = document.createElement('div');
+      end.className = 'hdr-end';
+      hire.parentNode.insertBefore(end, hire);
+      end.appendChild(link);
+      end.appendChild(hire);
+    } else {
+      bar.appendChild(link);
+    }
+    if (!RTL) {
+      [['ar', 'ar/'], ['en', './'], ['x-default', './']].forEach(function (pair) {
+        var l = document.createElement('link');
+        l.rel = 'alternate'; l.hreflang = pair[0]; l.href = pair[1];
+        document.head.appendChild(l);
+      });
+    }
+  })();
+
+  var liCard = document.querySelector('.contact-grid a.card-link');
+  if (liCard) {
+    function warnLeave() { if (!liWarned) { liWarned = true; reactLine('li'); } }
+    liCard.addEventListener('mouseenter', warnLeave);
+    liCard.addEventListener('focus', warnLeave);
+  }
+  var cvStation = document.getElementById('cv');
+  if (cvStation) {
+    cvStation.addEventListener('click', function () { cvTouched = true; }, true);
+  }
+
+  /* keyboard support on the flow */
+  flowNodes.addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowRight') { setStage(Math.min(activeStage + 1, stages.length - 1)); }
+    if (e.key === 'ArrowLeft') { setStage(Math.max(activeStage - 1, 0)); }
+  });
+})();
+
+/* ---------------- phone fit, and the caption on the first screen ----------------
+   Both pages, both languages. Two things only: the header has to fit a 390 screen
+   (the language switch made it a fifth control), and a caption that lands below the
+   fold is not a caption. Nothing else about either page changes. */
+(function () {
+  var fit = document.createElement('style');
+  fit.textContent = [
+    '@media (min-width:821px){.bubble,.bubble.show{background:#fff6ec !important;color:#2b1403 !important;opacity:1 !important;transition:none !important;}}',
+    '.open-more{display:inline-block;margin:10px 0 0;font-size:12.5px;line-height:1.35;letter-spacing:0;color:#ffe9d2 !important;text-decoration:none;border-bottom:1px solid rgba(255,233,210,.5);padding-bottom:2px;}',
+    '.open-more:hover,.open-more:focus-visible{color:#fffaf3 !important;border-bottom-color:#fffaf3;}',
+    '.open-more .arr{display:inline-block;margin-inline-start:.45em;transition:transform .18s ease;}',
+    '.open-more:hover .arr{transform:translateX(3px);}',
+    'html[dir="rtl"] .open-more:hover .arr{transform:translateX(-3px);}',
+    '.reveal{transition-duration:.42s !important;}',
+    '.flow-auto{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:20px 0 2px;}',
+    '.flow-play{display:inline-flex;align-items:center;gap:9px;appearance:none;-webkit-appearance:none;background:transparent;border:1.5px solid var(--red);color:var(--ink);font:inherit;font-size:13.5px;line-height:1;padding:11px 16px;border-radius:999px;cursor:pointer;min-height:44px;}',
+    '.flow-play:hover{background:rgba(215,67,42,.07);}',
+    '.flow-play:focus-visible{outline:2px solid var(--red);outline-offset:3px;}',
+    '.flow-play-ico{display:inline-block;width:0;height:0;border-left:9px solid var(--red);border-top:6px solid transparent;border-bottom:6px solid transparent;}',
+    '.flow-play.on .flow-play-ico{width:9px;height:11px;border:0;border-left:3px solid var(--red);border-right:3px solid var(--red);}',
+    '.flow-count{font-size:12px;letter-spacing:0;color:var(--ink-3);min-height:1em;}',
+    '.node.done .node-dot{background:var(--red);border-color:var(--red);opacity:.4;}',
+    '.node.playing .node-dot{animation:flowPulse 1.2s ease-in-out infinite;}',
+    '@keyframes flowPulse{0%,100%{transform:scale(1.3);}50%{transform:scale(1.62);}}',
+    '@media (prefers-reduced-motion: reduce){.flow-auto{display:none !important;}.node.playing .node-dot{animation:none;}}',
+    'html[dir="rtl"] .flow-play-ico{border-left:0;border-right:9px solid var(--red);}',
+    'html[dir="rtl"] .flow-play.on .flow-play-ico{border:0;border-left:3px solid var(--red);border-right:3px solid var(--red);}',
+    '.bubble{transition-duration:.18s !important;}',
+    '::selection{background:#f3b969;color:#10201d;}',
+    '::-moz-selection{background:#f3b969;color:#10201d;}',
+    '.hire,.lang-switch{flex:0 0 auto;white-space:nowrap;}',
+    '@media (max-width:820px){',
+    '.station-guide{position:sticky !important;bottom:calc(10px + env(safe-area-inset-bottom,0px)) !important;',
+    'z-index:60;display:block !important;background:#fff6ec !important;color:#2b1403 !important;',
+    'border:1px solid rgba(43,20,3,.14);box-shadow:0 12px 26px -14px rgba(6,42,39,.7);',
+    'font-size:12.5px !important;line-height:1.65 !important;padding:9px 14px !important;',
+    'border-radius:14px !important;max-width:92% !important;}',
+    'html[dir="rtl"] .station-caption{text-align:right !important;}',
+    '.station-guide{background:none !important;border:0 !important;box-shadow:none !important;padding:0 !important;}',
+    '.station-inner{overflow:visible !important;}',
+    '}',
+    '@media (max-width:520px){',
+    '.top{padding:0 10px;gap:6px;}',
+    '.nav-toggle{padding:0 10px;}',
+    '.nav-toggle-label{display:none;}',
+    '.brand-mark{width:28px;height:28px;font-size:10px;}',
+    '.lang-switch{padding:6px 10px !important;font-size:11.5px !important;}',
+    '.hire{padding:10px 16px !important;font-size:13px !important;}',
+    '}'
+  ].join('');
+  document.head.appendChild(fit);
+})();
