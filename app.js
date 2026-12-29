@@ -1753,7 +1753,7 @@
        scaled the whole thing down to fit. overflow-x:clip cuts the backdrop at the
        frame without making a scroll container, so nothing scrolls sideways. The sticky
        scenes are static below 820px, so there is no sticky behaviour to disturb. */
-    '@media (max-width:820px){html,body{overflow-x:clip;}}',
+    'html,body{overflow-x:clip;}',
     /* desktop: the two scenes and the closing station sat 8px and 60px off the bottom
        padding every other station uses, which moved their centred content off the
        shared line. Same padding everywhere now. The automation keeps its 72px top:
