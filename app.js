@@ -206,7 +206,7 @@
      The tap is the gesture that lets the voice play; nothing here fires on load or on
      scroll. A stage tap, the control, leaving the station, or reduced-motion stops it
      and leaves the station to the visitor. */
-  var flowCtrl = null, flowBtn = null, flowCount = null;
+  var flowCtrl = null, flowBtn = null, flowCount = null, flowNarr = null;
   var autoMQ = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
   function autoBlocked() { return !!(autoMQ && autoMQ.matches); }
 
@@ -221,11 +221,30 @@
     flowEl.parentNode.insertBefore(flowCtrl, flowEl);
     flowBtn = flowCtrl.querySelector('.flow-play');
     flowCount = flowCtrl.querySelector('.flow-count');
+    /* the robot's line, carried inside the card while the walkthrough runs, so a visitor
+       with the sound off still reads it without the bubble covering anything */
+    flowNarr = document.createElement('p');
+    flowNarr.className = 'flow-narr';
+    var hint = flowEl.querySelector('.flow-hint');
+    if (hint) flowEl.insertBefore(flowNarr, hint); else flowEl.appendChild(flowNarr);
     flowBtn.addEventListener('click', function () { if (auto.on) autoPause(); else autoStart(); });
     autoPaint(-1);
   })();
 
   function autoPos(i) { return fmt('flowPos', '{i} / {total}', { i: i + 1, total: stages.length }); }
+
+  /* the line the robot is speaking, copied into the card for the length of the run */
+  function showNarr() {
+    if (!flowNarr || !flowEl) return;
+    var cap = document.querySelector('.station-caption[data-for="system"]');
+    var line = cap ? (cap.textContent || '').trim() : '';
+    if (!line) { hideNarr(); return; }
+    flowNarr.textContent = line;
+    flowEl.classList.add('narrating');
+  }
+  function hideNarr() {
+    if (flowEl) flowEl.classList.remove('narrating');
+  }
 
   function autoPaint(i) {
     Array.prototype.forEach.call(flowNodes.children, function (n, j) {
@@ -250,6 +269,7 @@
     flowTapped = false;
     unlocked = true;
     if (!soundOn) setSound(true);   /* the tap is the gesture; the walkthrough is voiced */
+    showNarr();
     autoStep(auto.i);
   }
 
@@ -279,6 +299,7 @@
   function autoFinish() {
     auto.on = false;
     auto.finished = true;
+    hideNarr();
     clearTimeout(auto.timer);
     autoPaint(stages.length - 1);
   }
@@ -286,6 +307,7 @@
   function autoPause() {
     if (!auto.on) return;
     auto.on = false;
+    hideNarr();
     clearTimeout(auto.timer);
     if (voiceEl) { try { voiceEl.pause(); } catch (e) {} }
     autoPaint(auto.i);
@@ -294,6 +316,7 @@
   /* a stage tap hands the station back without stopping the line the visitor just asked for */
   function autoYield() {
     var wasActive = auto.seen;
+    hideNarr();
     auto.on = false;
     auto.finished = false;
     auto.seen = false;
@@ -1612,6 +1635,7 @@
     '.demo-open .arr{font-size:14px;}',
     '@media (max-width:820px){.demo-cue{justify-content:flex-start;}.demo-open{flex:1 1 100%;justify-content:center;}}',
     '@media (max-width:820px){.flow-auto{position:sticky;top:132px;z-index:30;background:var(--paper);padding:8px 0 10px;margin:14px 0 0;box-shadow:0 10px 14px -14px rgba(43,20,3,.5);}}',
+    '@media (max-width:820px){.flow-narr{display:none;}.flow.narrating .flow-narr{display:block;margin:12px 0 0;padding:9px 13px;background:#fff6ec;color:#2b1403;border:1px solid rgba(43,20,3,.16);border-radius:12px;font-size:13px;line-height:1.7;}}',
     '.flow-play{display:inline-flex;align-items:center;gap:9px;appearance:none;-webkit-appearance:none;background:transparent;border:1.5px solid var(--red);color:var(--ink);font:inherit;font-size:13.5px;line-height:1;padding:11px 16px;border-radius:999px;cursor:pointer;min-height:44px;}',
     '.flow-play:hover{background:rgba(215,67,42,.07);}',
     '.flow-play:focus-visible{outline:2px solid var(--red);outline-offset:3px;}',
