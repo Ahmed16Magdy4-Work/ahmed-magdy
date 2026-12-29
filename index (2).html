@@ -1,0 +1,456 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Ahmed Magdy — Operations and Business Systems</title>
+<meta name="description" content="Ahmed Magdy, operations and business systems professional in Alexandria, Egypt. Process design, automation, internal systems and project management.">
+<meta property="og:title" content="Ahmed Magdy — Operations and Business Systems">
+<meta property="og:description" content="I turn operational challenges into structured systems and practical solutions.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231f7d75'/%3E%3Ctext x='32' y='43' font-family='Georgia,serif' font-size='26' fill='%23fee2ca' text-anchor='middle'%3EAM%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="./journey.css?v=20261228t">
+</head>
+<body>
+<div class="progress" id="progress" aria-hidden="true"></div>
+
+<div class="world" aria-hidden="true">
+  <div class="world-sky"></div>
+  <div class="world-sun" id="sun"></div>
+  <div class="world-hill"></div>
+  <div class="world-hill b"></div>
+  <div class="world-sea"></div>
+  <svg class="world-waves" viewBox="0 0 1200 220" preserveAspectRatio="none">
+    <path d="M0 120 Q 150 96 300 120 T 600 120 T 900 120 T 1200 120" fill="none" stroke="#7fc4bd" stroke-width="1.5" opacity=".55"></path>
+    <path d="M0 160 Q 180 136 360 160 T 720 160 T 1080 160 T 1440 160" fill="none" stroke="#7fc4bd" stroke-width="1.5" opacity=".35"></path>
+  </svg>
+</div>
+
+<header class="top">
+  <a class="brand" href="#open" aria-label="Ahmed Magdy, top of page">
+    <span class="brand-mark">AM</span>
+    <span class="brand-name">Ahmed Magdy</span>
+  </a>
+  <button class="nav-toggle" id="navToggle" type="button" aria-expanded="false" aria-controls="navList">
+    <span class="nav-toggle-label">Sections</span>
+    <span class="nav-toggle-mark" aria-hidden="true">+</span>
+  </button>
+  <div class="nav-scrim" id="navScrim" hidden></div>
+  <nav class="nav-list" id="navList" aria-label="Stations" hidden></nav>
+  <a class="hire" href="#cv">Hire me</a>
+</header>
+
+<nav class="rail" id="rail" aria-label="Sections">
+  <a href="#open" data-label="Open"></a>
+  <a href="#problem" data-label="The problem"></a>
+  <a href="#system" data-label="The system"></a>
+  <a href="#automation" data-label="Automation"></a>
+  <a href="#numbers" data-label="The numbers"></a>
+  <a href="#person" data-label="How I work"></a>
+  <a href="#publishing" data-label="Publishing Hub"></a>
+  <a href="#route" data-label="The path here"></a>
+  <a href="#cv" data-label="CV and contact"></a>
+</nav>
+
+<div class="walker" id="walker" data-pose="walk" aria-hidden="true">
+  <div class="walker-road"></div>
+  <div class="walker-road-fill" id="roadFill"></div>
+  <div class="walker-body" id="walkerBody">
+    <div class="walker-shadow"></div>
+    <div class="bubble" id="bubble">Meet Ahmed. I will walk you through what he built, and how.</div>
+    <svg viewBox="0 0 84 96" role="img">
+      <line class="antenna-line" x1="42" y1="18" x2="42" y2="9" stroke="#2b1403" stroke-width="2"></line>
+      <circle class="antenna-ball" cx="42" cy="6" r="4" fill="#d7432a"></circle>
+      <rect x="20" y="16" width="44" height="31" rx="13" fill="#fee2ca"></rect>
+      <rect x="25" y="23" width="34" height="17" rx="8.5" fill="#2b1403"></rect>
+      <circle class="eye" cx="35.5" cy="31.5" r="3.2" fill="#fee2ca"></circle>
+      <circle class="eye" cx="48.5" cy="31.5" r="3.2" fill="#fee2ca"></circle>
+      <rect x="18" y="47" width="48" height="32" rx="13" fill="#2f8f88"></rect>
+      <rect x="27" y="58" width="30" height="4" rx="2" fill="#fee2ca" opacity=".8"></rect>
+      <circle cx="14" cy="58" r="6" fill="#fee2ca"></circle>
+      <circle cx="70" cy="58" r="6" fill="#fee2ca"></circle>
+      <circle class="wheel" cx="26" cy="85" r="9" fill="#2b1403"></circle>
+      <circle class="wheel" cx="58" cy="85" r="9" fill="#2b1403"></circle>
+      <circle cx="26" cy="85" r="3" fill="#fee2ca"></circle>
+      <circle cx="58" cy="85" r="3" fill="#fee2ca"></circle>
+      <g class="pose pose-paper">
+        <rect x="62" y="44" width="18" height="23" rx="3" fill="#fff6ec" transform="rotate(9 71 55)"></rect>
+        <line x1="66" y1="51" x2="76" y2="52" stroke="#c4693f" stroke-width="1.4"></line>
+        <line x1="66" y1="56" x2="76" y2="57" stroke="#c4693f" stroke-width="1.4"></line>
+      </g>
+      <g class="pose pose-wave">
+        <line x1="70" y1="54" x2="80" y2="36" stroke="#fee2ca" stroke-width="5" stroke-linecap="round"></line>
+        <circle cx="81" cy="33" r="5" fill="#fee2ca"></circle>
+      </g>
+    </svg>
+  </div>
+  <button class="sound" id="sound" type="button" aria-pressed="false" aria-label="Narration is off. Turn it on.">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path class="spk" d="M4 9.2h3.2L11.6 5v14L7.2 14.8H4z"/><path class="wave" d="M15.6 8.4a5.2 5.2 0 0 1 0 7.2"/><line class="slash" x1="4.6" y1="19.6" x2="19.6" y2="4.6"/></svg>
+    <span class="sound-label">Sound off</span>
+  </button>
+  <audio id="voice" preload="none"></audio>
+</div>
+
+<div class="station-nav" id="stationNav">
+  <button class="sn-btn sn-prev" id="prevStation" type="button">Previous</button>
+  <button class="sn-btn sn-top" id="topStation" type="button" aria-label="Back to the top of the journey">Top</button>
+  <button class="sn-btn sn-next" id="nextStation" type="button">Next</button>
+</div>
+
+<main>
+
+  <!-- 00 -->
+  <section class="station station-hero" id="open">
+    <div class="station-inner">
+    <div class="open-inner">
+      <p class="eyebrow">Alexandria, Egypt · Operations and business systems</p>
+      <h1 class="open-name" id="openName">Ahmed Magdy</h1>
+      <p class="open-line">I turn operational challenges into structured systems and practical solutions.</p>
+      <p class="open-tags">Business analysis · Process improvement · Automation · Project management</p>
+      <ul class="open-proof">
+        <li><b>50&ndash;60%</b><span>less repetitive operational work in targeted workflows</span></li>
+        <li><b>15+</b><span>team spreadsheets consolidated into one reporting structure</span></li>
+      </ul>
+      <a class="open-more" href="#numbers">The other five are in the numbers station<span class="arr" aria-hidden="true">&#8594;</span></a>
+      <p class="open-now">Operations Specialist, Operations and Systems · ElKheta · since January 2024 · Alexandria, Egypt</p>
+      <div class="open-actions">
+        <button class="btn btn-quiet btn-small" id="heroCv" type="button">Read the CV</button>
+        <a class="btn btn-quiet btn-small" href="#route">Experience</a>
+        <a class="btn btn-quiet btn-small" href="#cv">Contact</a>
+        <a class="btn btn-quiet btn-small" href="./read.html">Read it as a page</a>
+      </div>
+      <div class="open-foot">
+        <button class="btn btn-primary btn-start" id="startRoute" type="button">Start the route</button>
+      </div>
+    </div>
+    </div>
+  </section>
+
+  <!-- 01 -->
+  <section class="scene scene-assemble" id="problem" data-scene="assemble">
+    <div class="scene-sticky">
+      <div class="scene-grid">
+        <div class="scene-copy">
+          <p class="label cream">02 · The problem</p>
+          <h2 class="display">Production tracking was fragmented.</h2>
+          <p class="body on-sea">Tasks, ownership, and progress sat in different places, and management visibility depended on manual follow-up.</p>
+          <p class="tiny scene-note" id="assembleNote">Scattered across places that do not talk to each other.</p>
+          <p class="tiny scene-hint">Tap a fragment to put it in place yourself.</p>
+        </div>
+        <div class="scatter" id="scatter" role="group" aria-label="Fragments to put in place">
+          <span class="frag" data-i="0">Tasks</span>
+          <span class="frag" data-i="1">Ownership</span>
+          <span class="frag" data-i="2">Progress</span>
+          <span class="frag" data-i="3">Management visibility</span>
+          <span class="frag" data-i="4">Manual follow-up</span>
+          <span class="frag" data-i="5">Delays</span>
+          <span class="frag" data-i="6">Issues</span>
+          <span class="frag" data-i="7">One structure</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 02 -->
+  <section class="station act" id="system">
+    <div class="station-inner">
+    <div class="wrap">
+      <p class="label cream">03 · The system</p>
+      <h2 class="display">Task and Production Management System</h2>
+      <p class="meta">ElKheta · System builder and business process designer · 300+ employees · Production operations with 200k+ videos</p>
+      <div class="panel">
+        <p class="body wide">The organization needed a more structured way to manage tasks, production workflows, employee performance, and operational follow-up. I designed and built the internal system from the ground up, under Production Manager supervision.</p>
+        <div class="flow" id="flow">
+          <svg class="flow-line" viewBox="0 0 1000 110" preserveAspectRatio="none" aria-hidden="true">
+            <path id="flowPath" d="M40 55 H960" fill="none" stroke="currentColor" stroke-width="1.5"></path>
+            <path id="flowFill" class="flow-fill" d="M40 55 H960" fill="none" stroke-width="2.5" stroke-linecap="round"></path>
+          </svg>
+          <div class="flow-nodes" id="flowNodes" role="tablist" aria-label="How a task moves through the system"></div>
+          <p class="flow-detail" id="flowDetail" role="tabpanel">A task is created with its owner, its flow, and its dependencies.</p>
+          <p class="tiny flow-hint">Tap a stage to see what happens in it.</p>
+        </div>
+        <p class="body wide">Built from the ground up: workflows, business rules, task structures, dependencies, KPI tracking, issue management with its history, and management reporting.</p>
+      </div>
+    </div>
+    </div>
+  </section>
+
+  <!-- 03 -->
+  <section class="scene scene-swap" id="automation" data-scene="swap">
+    <div class="scene-sticky">
+      <div class="wrap">
+        <p class="label cream">04 · The automation</p>
+        <h2 class="display">Repeated manual steps, removed.</h2>
+        <div class="panel">
+          <p class="body wide">A collection of interconnected operational solutions built to reduce repetitive work, organize data, and improve reporting across different functions.</p>
+          <div class="swap" id="swap">
+            <div class="swap-col" data-side="before">
+              <p class="swap-title"><span class="dot dot-off"></span>Before</p>
+              <ul class="list tight">
+                <li>PDFs handled by hand</li>
+                <li>Folder structures built one by one</li>
+                <li>Attendance and overtime in separate files</li>
+                <li>Payslips produced manually</li>
+                <li>Data entry across many sheets</li>
+                <li>Reporting spread across files</li>
+              </ul>
+            </div>
+            <div class="swap-mid" aria-hidden="true"><span class="swap-arrow">→</span><span class="swap-count" id="swapCount">0 of 6 steps removed</span></div>
+            <div class="swap-col" data-side="after">
+              <p class="swap-title"><span class="dot dot-on"></span>After</p>
+              <ul class="list tight">
+                <li>Centralized operational spreadsheets</li>
+                <li>Data Entry task distribution and monitoring</li>
+                <li>Automated PDF generation and processing</li>
+                <li>Automated folder creation and Drive organization</li>
+                <li>Data validation and error checking before anything is used</li>
+                <li>HR attendance and fingerprint workflows</li>
+                <li>Overtime and leave calculations</li>
+                <li>Automated payslip generation and archiving</li>
+                <li>Automated reporting and dashboards</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 05 -->
+  <section class="station act act-numbers" id="numbers">
+    <div class="station-inner">
+    <div class="wrap">
+      <p class="label cream">05 · The numbers</p>
+      <h2 class="display">What the work moved.</h2>
+      <div class="figures-window">
+        <div class="figures" id="figures">
+          <div class="figure"><span class="figure-i">01</span><span class="figure-num">50–60%</span><span class="figure-label">less repetitive operational work in targeted workflows</span></div>
+          <div class="figure"><span class="figure-i">02</span><span class="figure-num">5–10 hrs</span><span class="figure-label">saved each week through automation</span></div>
+          <div class="figure"><span class="figure-i">03</span><span class="figure-num">40%+</span><span class="figure-label">fewer data-entry errors</span></div>
+          <div class="figure"><span class="figure-i">04</span><span class="figure-num">15+</span><span class="figure-label">team spreadsheets centralized into one structure</span></div>
+          <div class="figure"><span class="figure-i">05</span><span class="figure-num">25</span><span class="figure-label">Data Entry spreadsheets supported by built workflows</span></div>
+          <div class="figure"><span class="figure-i">06</span><span class="figure-num">300+</span><span class="figure-label">employees in the organization these operations support</span></div>
+          <div class="figure"><span class="figure-i">07</span><span class="figure-num">200k+</span><span class="figure-label">videos in the production operation in scope</span></div>
+        </div>
+      </div>
+      <div class="figure-src" id="figureSrc" hidden>
+        <p class="label" id="figureSrcTitle"></p>
+        <p class="body" id="figureSrcBody"></p>
+      </div>
+    </div>
+    </div>
+  </section>
+
+  <!-- 06 -->
+  <section class="station act" id="person">
+    <div class="station-inner">
+    <div class="wrap">
+      <p class="label cream">06 · How I work</p>
+      <h2 class="display">Understand, design, build, then prove it in the room.</h2>
+      <div class="panel" style="margin-top:30px">
+        <div class="loop" id="loop">
+          <div class="loop-rail" aria-hidden="true"><span class="loop-fill" id="loopFill"></span></div>
+          <div class="loop-steps" id="loopSteps"></div>
+        </div>
+      </div>
+      <div class="two gap">
+        <div class="panel">
+          <p class="label">AI-assisted build</p>
+          <p class="body">AI makes it possible for people with strong business understanding to build useful systems without a traditional engineering path. His tools: ChatGPT, Claude, Claude Code.</p>
+        </div>
+        <div class="panel">
+          <p class="label">Skills</p>
+          <div class="tabs" id="tabs" role="tablist" aria-label="Skill groups"></div>
+          <ul class="chips" id="tabPanel" role="tabpanel"></ul>
+        </div>
+      </div>
+    </div>
+    </div>
+  </section>
+
+  <!-- 04 -->
+  <section class="station act" id="publishing">
+    <div class="station-inner">
+    <div class="wrap">
+      <p class="label cream">07 · Publishing Hub</p>
+      <h2 class="display">A publishing workflow that replaced manual steps.</h2>
+      <p class="meta">ElKheta · Project Management Courses · Builder, implementation and workflow development · Version 1, November 2026</p>
+      <div class="panel">
+        <p class="body wide">An internal production workflow built to replace several manual publishing steps with a structured preparation, review, publishing, and verification process.</p>
+        <div class="stepper" id="stepper">
+          <div class="stepper-rail" aria-hidden="true"><span class="stepper-fill" id="stepperFill"></span></div>
+          <div class="stepper-steps" id="stepperSteps" role="tablist" aria-label="The publishing workflow"></div>
+          <div class="stepper-body">
+            <p class="stepper-detail" id="stepperDetail" role="tabpanel"></p>
+            <div class="stepper-nav">
+              <button class="btn btn-quiet" id="stepPrev" type="button" aria-label="Previous step">Previous</button>
+              <span class="tiny" id="stepCount">1 / 5</span>
+              <button class="btn btn-quiet" id="stepNext" type="button" aria-label="Next step">Next</button>
+            </div>
+          </div>
+        </div>
+        <details class="result-fold">
+          <summary>What changed as a result</summary>
+        <ul class="list result reveal">
+          <li>Publishing moved from a set of manual steps to one workflow with status, verification, and a record of each operation.</li>
+          <li>The business owner keeps business logic, priorities, and approvals. My responsibility is the technical build and implementation inside the approved scope.</li>
+          <li>Version 1 was designed to run without ongoing AI execution costs.</li>
+        </ul>
+        </details>
+      </div>
+    </div>
+    </div>
+  </section>
+
+  <!-- 07 -->
+  <section class="station act" id="route">
+    <div class="station-inner">
+    <div class="wrap">
+      <p class="label cream">08 · The path here</p>
+      <h2 class="display">From a sales floor to operations systems.</h2>
+      <div class="two gap">
+        <div class="panel">
+          <p class="label">Roles</p>
+          <ol class="path" id="path"></ol>
+        </div>
+        <div class="panel">
+          <details class="fold-block">
+            <summary>Education and leadership</summary>
+          <p class="body strong">Bachelor of Business Administration</p>
+          <p class="tiny">Finance and Investment track · Alexandria University · 2019 – 2023 · GPA 3.0 / 4.0, Very Good</p>
+          <p class="tiny">Leadership: Head of Organizing and PR Committee, Tamkeen Club, Plan International. The full record, including courses and community work, is in the CV.</p>
+          </details>
+        </div>
+      </div>
+    </div>
+    </div>
+  </section>
+
+  <!-- 07 -->
+  <section class="station act act-end" id="cv">
+    <div class="station-inner">
+    <div class="wrap">
+      <p class="label cream">09 · The CV</p>
+      <h2 class="display">The whole thing, on paper.</h2>
+      <div class="panel" style="margin-top:26px">
+        <div class="actions">
+          <button class="btn btn-primary" id="openCv" type="button">Read the CV</button>
+          <a class="btn" href="./cv.pdf" download="Ahmed Magdy - CV.pdf">Download the PDF</a>
+        </div>
+        <p class="label">Contact</p>
+        <p class="body wide">Based in Alexandria, Egypt, and open to operations, business systems and project work. LinkedIn is the fastest way to reach him.</p>
+        <div class="contact-grid">
+          <a class="card card-link" href="https://www.linkedin.com/in/ahmed-magdy-979b80276" target="_blank" rel="noopener noreferrer">
+            <span class="card-label">LinkedIn</span>
+            <span class="card-value">linkedin.com/in/ahmed-magdy-979b80276 ↗</span>
+          </a>
+          <div class="card">
+            <span class="card-label">Location</span>
+            <span class="card-value">Alexandria, Egypt</span>
+          </div>
+        </div>
+      </div>
+      <footer class="foot">
+        <p class="tiny"><a href="./read.html">Read it as a page</a> — the same story, linear, no motion.</p>
+        <span>Portfolio last updated 28 December 2026.</span>
+      </footer>
+    </div>
+    </div>
+  </section>
+
+</main>
+
+<div class="drawer" id="drawer" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="drawerTitle">
+  <div class="drawer-panel">
+    <div class="drawer-bar">
+      <span class="label" id="drawerTitle">Curriculum vitae</span>
+      <div class="drawer-actions">
+        <a class="btn btn-small" href="./cv.pdf" download="Ahmed Magdy - CV.pdf">Download PDF</a>
+        <button class="btn btn-small btn-quiet" id="closeCv" type="button">Close</button>
+      </div>
+    </div>
+    <div class="drawer-body">
+      <h3 class="display cv-name">Ahmed Magdy</h3>
+      <p class="tiny">Operations and Business Systems · Alexandria, Egypt · linkedin.com/in/ahmed-magdy-979b80276</p>
+
+      <p class="label spaced">Profile</p>
+      <p class="body">Operations and business systems professional with hands-on experience in operations management, business process analysis, workflow design, process improvement, automation, and internal system development. I work where business operations meet technology: understanding the problem, designing the process, building the solution, and making sure it works in a real business environment.</p>
+
+      <p class="label spaced">Experience</p>
+      <div class="cv-role">
+        <p class="cv-role-head"><span class="body strong">Operations Specialist, Operations and Systems</span><span class="tiny">January 2024 – Present</span></p>
+        <p class="tiny">ElKheta, Alexandria · EdTech organization of 300+ employees</p>
+        <ul class="list tight">
+          <li>Distribute tasks and coordinate execution across production teams, and follow up on progress, deadlines, and operational performance.</li>
+          <li>Designed and built an internal task and production management system, under Production Manager supervision, covering task distribution, tracking, KPIs, issue management, and management reporting.</li>
+          <li>Built operational automation in Google Sheets and Apps Script: PDF processing, Drive organization, attendance and overtime, payslips, data validation, and reporting.</li>
+          <li>Consolidated operational data from more than 15 team spreadsheets into centralized reporting.</li>
+          <li>Coordinate with Operations, Data Entry, HR, Production, and Quality.</li>
+        </ul>
+      </div>
+      <div class="cv-role">
+        <p class="cv-role-head"><span class="body strong">Facilitator and Entrepreneurship Trainer</span><span class="tiny">September 2023 – June 2025</span></p>
+        <p class="tiny">Tamkeen Project, Plan International</p>
+        <ul class="list tight">
+          <li>Delivered entrepreneurship and business development workshops using structured and game-based learning.</li>
+          <li>Trained more than 90 participants, in workshops serving more than 100.</li>
+          <li>Contributed to a program where approximately 65% of trainees launched project ideas.</li>
+        </ul>
+      </div>
+      <div class="cv-role">
+        <p class="cv-role-head"><span class="body strong">Sales Manager</span><span class="tiny">July 2022 – January 2023</span></p>
+        <p class="tiny">Elharamen Group</p>
+        <ul class="list tight">
+          <li>Led and coached a team of three sales representatives.</li>
+          <li>Managed more than 25 customers a month on average, and achieved approximately 80% of monthly revenue targets.</li>
+          <li>Improved sales conversion from approximately 30% to 50%.</li>
+        </ul>
+      </div>
+      <div class="cv-role">
+        <p class="cv-role-head"><span class="body strong">Sales Specialist</span><span class="tiny">July 2021 – May 2022</span></p>
+        <p class="tiny">Elharamen Group</p>
+        <ul class="list tight">
+          <li>Managed customer inquiries and sales activity, and built lasting customer relationships.</li>
+          <li>Followed up on potential customers and sales opportunities, contributing to monthly revenue growth.</li>
+        </ul>
+      </div>
+
+      <p class="label spaced">Selected projects</p>
+      <ul class="list tight">
+        <li><strong>Task and Production Management System, ElKheta.</strong> Internal system for task distribution, production workflow, progress and ownership tracking, KPI measurement, issue management, and management reporting across a 300+ employee organization.</li>
+        <li><strong>Operational Automation Ecosystem, ElKheta.</strong> Interconnected Google Sheets and Apps Script solutions for data entry distribution, PDF processing, Drive organization, HR attendance and overtime, payslip generation, validation, and reporting. Reduced repetitive work by approximately 50–60% in targeted workflows.</li>
+        <li><strong>Publishing Hub, ElKheta.</strong> Internal publishing workflow built with Claude Code covering preparation, review, publishing, verification, and tracking, with a Chrome extension integration to the backend. Version 1, November 2026.</li>
+        <li><strong>Lecture Production and Infrastructure, ElKheta.</strong> Content processing pipelines, PowerPoint and PDF handling, Windows-based rendering and OCR, database and file management, Railway deployment, Cloudflare tunnels, storage and backup, and recovery planning.</li>
+      </ul>
+
+      <p class="label spaced">Education</p>
+      <p class="body strong">Bachelor of Business Administration</p>
+      <p class="tiny">Faculty of Business, Business Administration Department, Finance and Investment track · Alexandria University · 2019 – 2023 · GPA 3.0 / 4.0, Very Good</p>
+      <p class="tiny">Courses: Project Management Foundations · ICDL, International Computer Driving License</p>
+
+      <p class="label spaced">Leadership and community</p>
+      <p class="body strong">Head of Organizing and PR Committee, Entrepreneurship Trainer</p>
+      <p class="tiny">Tamkeen Club, Plan International</p>
+      <ul class="list tight">
+        <li>Led the planning and execution of more than 15 training sessions.</li>
+        <li>Organized three job fairs attended by more than 650 participants.</li>
+        <li>Coordinated three toolkit distribution events for entrepreneurs.</li>
+        <li>Represented youth participants in the project final panel discussion.</li>
+      </ul>
+      <p class="body strong spaced-sm">Volunteering</p>
+      <p class="tiny">Community and events</p>
+      <ul class="list tight">
+        <li>Life Makers Foundation.</li>
+        <li>Resala Charity Organization.</li>
+        <li>Techne Summit logistics team.</li>
+        <li>OVD, Upgrade Project, and Plankton Science.</li>
+        <li>Attended Techne Summit Alexandria four years in a row, and organized one edition with Abdalla Ali Eldabaa team.</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<script src="./app.js"></script>
+</body>
+</html>
