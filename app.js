@@ -1744,6 +1744,11 @@
        every other seam was 72px wider than the one before it. The next section's 140px
        top padding is the seam; nothing else adds to it. */
     '@media (max-width:820px){main .scene-sticky{padding-bottom:0 !important;}}',
+    /* desktop: the two scenes and the closing station sat 8px and 60px off the bottom
+       padding every other station uses, which moved their centred content off the
+       shared line. Same padding everywhere now. The automation keeps its 72px top:
+       its 174px bottom pairs with it, so its content lands where the others do. */
+    '@media (min-width:821px){main #problem .scene-sticky{padding-bottom:calc(var(--walker-h) + 8px) !important;}main #cv .station-inner{padding-bottom:calc(var(--walker-h) + 8px) !important;}}',
     '.frag{outline:0 !important;}',
     '.frag:not(.placed){box-shadow:0 14px 26px -18px rgba(6,42,39,.8),0 0 0 1px rgba(43,20,3,.13) !important;}',
     '@media (hover:hover){.frag:not(.placed):hover{outline:1px dashed rgba(43,20,3,.22);outline-offset:2px;}}',
