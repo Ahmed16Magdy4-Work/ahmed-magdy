@@ -230,7 +230,7 @@
   function autoPaint(i) {
     Array.prototype.forEach.call(flowNodes.children, function (n, j) {
       n.classList.toggle('playing', auto.on && j === i);
-      n.classList.toggle('done', (auto.on || auto.finished) && j < i);
+      n.classList.toggle('done', (auto.on || auto.finished || auto.seen) && j < i);
     });
     if (flowCount) flowCount.textContent = i < 0 ? '' : autoPos(Math.min(i, stages.length - 1));
     if (flowBtn) {
@@ -321,6 +321,20 @@
       });
     }, { threshold: 0.25 }).observe(sysStation);
   }
+
+  /* ---------------- the system itself, as a page ----------------
+     A separate file, opened deliberately in a new tab. It is never embedded in this
+     station and never loaded with this page. */
+  (function demoCue() {
+    if (!flowEl || !flowEl.parentNode) return;
+    var panel = flowEl.parentNode;
+    var url = (document.documentElement.lang === 'ar') ? '../tms/' : 'tms/';
+    var wrap = document.createElement('div');
+    wrap.className = 'demo-cue';
+    wrap.innerHTML = '<p class="demo-line">' + T('demoLine', 'A working demo of this system with sample data: the tasks, the boards, the tickets and the publishing centre. It opens in its own tab, and it is in Arabic.') + '</p>' +
+      '<a class="demo-open" href="' + url + '" target="_blank" rel="noopener noreferrer">' + T('demoBtn', 'Open the demo') + '<span class="arr" aria-hidden="true">\u2197</span></a>';
+    panel.appendChild(wrap);
+  })();
 
   /* reduced motion: no auto-advance and no auto-audio, the taps stay exactly as they were */
   if (autoMQ && autoMQ.addEventListener) autoMQ.addEventListener('change', function () {
@@ -1590,6 +1604,13 @@
     'html[dir="rtl"] .open-more:hover .arr{transform:translateX(-3px);}',
     '.reveal{transition-duration:.42s !important;}',
     '.flow-auto{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:20px 0 2px;}',
+    '.demo-cue{margin:24px 0 0;padding-top:18px;border-top:1px solid rgba(43,20,3,.14);display:flex;align-items:center;gap:14px;flex-wrap:wrap;justify-content:space-between;}',
+    '.demo-line{margin:0;font-size:13.5px;line-height:1.65;max-width:50ch;color:var(--ink);}',
+    '.demo-open{display:inline-flex;align-items:center;gap:8px;background:var(--red);color:#fff6ec !important;text-decoration:none;font-size:13.5px;line-height:1;padding:13px 20px;border-radius:999px;min-height:44px;white-space:nowrap;}',
+    '.demo-open:hover{background:#c13a23;}',
+    '.demo-open:focus-visible{outline:2px solid var(--red);outline-offset:3px;}',
+    '.demo-open .arr{font-size:14px;}',
+    '@media (max-width:820px){.demo-cue{justify-content:flex-start;}.demo-open{flex:1 1 100%;justify-content:center;}}',
     '.flow-play{display:inline-flex;align-items:center;gap:9px;appearance:none;-webkit-appearance:none;background:transparent;border:1.5px solid var(--red);color:var(--ink);font:inherit;font-size:13.5px;line-height:1;padding:11px 16px;border-radius:999px;cursor:pointer;min-height:44px;}',
     '.flow-play:hover{background:rgba(215,67,42,.07);}',
     '.flow-play:focus-visible{outline:2px solid var(--red);outline-offset:3px;}',
