@@ -1366,6 +1366,12 @@
 (function () {
   var fit = document.createElement('style');
   fit.textContent = [
+    '@media (min-width:821px){.bubble,.bubble.show{background:#fff6ec !important;color:#2b1403 !important;opacity:1 !important;transition:none !important;}}',
+    '.open-more{display:inline-block;margin:10px 0 0;font-size:12.5px;line-height:1.35;letter-spacing:0;color:#ffe9d2 !important;text-decoration:none;border-bottom:1px solid rgba(255,233,210,.5);padding-bottom:2px;}',
+    '.open-more:hover,.open-more:focus-visible{color:#fffaf3 !important;border-bottom-color:#fffaf3;}',
+    '.open-more .arr{display:inline-block;margin-inline-start:.45em;transition:transform .18s ease;}',
+    '.open-more:hover .arr{transform:translateX(3px);}',
+    'html[dir="rtl"] .open-more:hover .arr{transform:translateX(-3px);}',
     '::selection{background:#f3b969;color:#10201d;}',
     '::-moz-selection{background:#f3b969;color:#10201d;}',
     '.hire,.lang-switch{flex:0 0 auto;white-space:nowrap;}',
