@@ -6,26 +6,39 @@
 <title>Ahmed Magdy — the whole story, as a page</title>
 <meta name="description" content="The linear version of Ahmed Magdy's portfolio: operations, business systems and automation work, the roles, and the record.">
 <style>
-  :root { --ink: #2b1403; --paper: #fff6ec; --sea: #14605a; --red: #d7432a; --rule: rgba(43,20,3,.16); }
+  :root { --ink: #2b1403; --paper: #fff6ec; --sea: #14605a; --red: #d7432a; --rule: rgba(43,20,3,.16); --cream: #fff8ee; }
   * { box-sizing: border-box; }
   body { margin: 0; background: var(--paper); color: var(--ink);
-    font: 17px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font: 15.5px/1.62 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
     padding: 28px 20px 80px; }
   main { max-width: 68ch; margin: 0 auto; }
-  h1 { font-family: Georgia, "Times New Roman", serif; font-weight: 400; font-size: clamp(34px, 7vw, 52px); line-height: 1.05; margin: 0 0 10px; letter-spacing: -.02em; }
-  h2 { font-family: Georgia, "Times New Roman", serif; font-weight: 400; font-size: clamp(23px, 4vw, 30px); line-height: 1.15; margin: 0 0 12px; }
+  h1 { font-family: Georgia, "Times New Roman", serif; font-weight: 400; font-size: clamp(34px, 7vw, 52px); line-height: 1.05; margin: 0 0 14px; letter-spacing: -.03em; }
+  h2 { font-family: Georgia, "Times New Roman", serif; font-weight: 400; font-size: clamp(24px, 3vw, 36px); line-height: 1.02; letter-spacing: -.03em; margin: 0 0 24px; text-wrap: balance; }
   p { margin: 0 0 14px; }
-  .label { font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: var(--sea); margin: 0 0 8px; }
-  .guide { color: var(--sea); font-style: italic; margin: 0 0 14px; }
-  section { padding: 30px 0; border-top: 1px solid var(--rule); }
+  .label { font-size: 10.5px; letter-spacing: .18em; text-transform: uppercase; color: var(--sea); font-weight: 500; margin: 0 0 14px; }
+  .guide { color: var(--sea); font-style: italic; font-size: 13.5px; line-height: 1.6; margin: 0 0 18px; }
+  section { padding: 64px 0; border-top: 1px solid var(--rule); }
   section:first-of-type { border-top: 0; padding-top: 8px; }
   ul { margin: 0 0 14px; padding-left: 20px; }
   li { margin: 0 0 7px; }
-  .figs { list-style: none; padding: 0; }
-  .figs li { padding: 8px 0; border-bottom: 1px solid var(--rule); }
-  .top { max-width: 68ch; margin: 0 0 26px; }
+  .figs { list-style: none; padding: 0; margin: 0 0 6px; }
+  .figs li { display: flex; gap: 14px; padding: 10px 0; border-bottom: 1px solid var(--rule); }
+  .figs .n { flex: 0 0 auto; font-size: 11px; letter-spacing: .12em; color: var(--sea); padding-top: 3px; }
+  .figs b { flex: 0 0 auto; font-family: Georgia, "Times New Roman", serif; font-weight: 400; font-size: 24px; line-height: 1.1; letter-spacing: -.02em; }
+  .figs span.t { padding-top: 4px; }
+  .cols { display: grid; gap: 22px; }
+  @media (min-width: 640px) { .cols { grid-template-columns: 1fr 1fr; gap: 30px; } }
+  .sub { font-size: 10.5px; letter-spacing: .18em; text-transform: uppercase; color: var(--sea); font-weight: 500; margin: 0 0 10px; }
+  .top { max-width: 68ch; margin: 0 0 30px; }
   .top a, a { color: var(--sea); }
+  a { display: inline-block; padding: 3px 0; }
   .note { font-size: 13px; color: rgba(43,20,3,.72); }
+  .roles { list-style: none; padding: 0; }
+  .roles li { padding: 16px 0; border-bottom: 1px solid var(--rule); }
+  .roles .when { font-size: 11px; letter-spacing: .12em; color: var(--sea); text-transform: uppercase; }
+  .roles .role { font-weight: 600; margin: 6px 0 2px; }
+  .roles .org { font-size: 13.5px; color: rgba(43,20,3,.72); margin: 0 0 8px; }
+  .roles p { margin: 0; }
   footer { max-width: 68ch; margin: 40px auto 0; padding-top: 20px; border-top: 1px solid var(--rule); font-size: 13px; color: rgba(43,20,3,.72); }
   @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
 </style>
@@ -37,83 +50,97 @@
     <h1>The whole story, as a page.</h1>
     <p>This is the same content as the interactive journey, written out in order with nothing to scroll through sideways, no narration and no motion. <a href="./index.html">Open the interactive version</a>, or <a href="./cv.pdf" download="Ahmed Magdy - CV.pdf">take the CV as a PDF</a>.</p>
   </div>
+
 <section>
   <p class="label">Alexandria, Egypt · Operations and business systems</p>
   <h2>Ahmed Magdy</h2>
-  <p class="guide">Meet Ahmed. I will walk you through what he built, and how.</p>
+  <p class="guide">Meet Ahmed. He does not wait to be handed the task. He finds the problem and builds the fix.</p>
   <p>I find what is slowing the work down, and build the system that takes it out.</p>
-  <p>Nobody handed me the brief. The tracking, the reporting and the follow-up here all started because I saw the gap and built for it.</p>
+  <p>Nobody handed me the brief. The tracking, the reporting and the follow-up on this page all started because I saw the gap and built for it.</p>
+  <p>Business analysis · Process improvement · Automation · Project management</p>
   <p>Operations Specialist, Operations and Systems · ElKheta · since January 2024 · Alexandria, Egypt</p>
   <ul class="figs">
-    <li>50–60% — less repetitive operational work in targeted workflows</li>
-    <li>15+ — team spreadsheets consolidated into one reporting structure</li>
+    <li><b>50–60%</b><span class="t">less repetitive operational work in targeted workflows</span></li>
+    <li><b>15+</b><span class="t">team spreadsheets consolidated into one reporting structure</span></li>
   </ul>
+  <p class="note">The other five are in the numbers station below.</p>
 </section>
+
 <section>
-  <p class="label">01 · The problem</p>
+  <p class="label">02 · The problem</p>
   <h2>Production tracking was fragmented.</h2>
-  <p class="guide">It starts with a mess: tasks, owners and progress kept apart.</p>
+  <p class="guide">Start with the mess he walked into: tasks, owners and progress, all kept apart.</p>
   <p>Tasks, ownership, and progress sat in different places, and management visibility depended on manual follow-up. I could have reported that and left it there. I mapped the flow instead, and started building the structure that holds it.</p>
-  <p>Scattered across places that do not talk to each other.</p>
-  <p>Tap a fragment to put it in place yourself.</p>
+  <p class="note">Scattered across places that do not talk to each other.</p>
 </section>
+
 <section>
-  <p class="label">02 · The system</p>
+  <p class="label">03 · The system</p>
   <h2>Task and Production Management System</h2>
   <p class="guide">So he built one system inside ElKheta: tasks, stages, and who owns what.</p>
-  <p>ElKheta · System builder and business process designer · 300+ employees · Production operations with 200k+ videos</p>
+  <p class="note">ElKheta · System builder and business process designer · 300+ employees · Production operations with 200k+ videos</p>
   <p>The organization needed a more structured way to manage tasks, production workflows, employee performance, and operational follow-up. No one wrote that brief for me. I sat with the operation, wrote down what it actually needed, and built the internal system from the ground up, under Production Manager supervision.</p>
-  <p>Tap a stage to see what happens in it.</p>
-  <p>Built from the ground up: workflows, business rules, task structures, dependencies, KPI tracking, issue management with its history, and management reporting.</p>
+  <p>A task is created with its owner, its flow, and its dependencies. Built from the ground up: workflows, business rules, task structures, dependencies, KPI tracking, issue management with its history, and management reporting.</p>
 </section>
+
 <section>
-  <p class="label">03 · The automation</p>
+  <p class="label">04 · The automation</p>
   <h2>Repeated manual steps, removed.</h2>
-  <p class="guide">Then he took the repeated steps out of the workflow.</p>
+  <p class="guide">Then he took the repeated steps out of the workflow, one at a time.</p>
   <p>Each of these started the same way: a step someone was repeating by hand, and a question about whether it had to be done that way at all. I learn what the work needs, then build the smallest thing that removes the step.</p>
-  <ul>
-    <li>PDFs handled by hand</li>
-    <li>Folder structures built one by one</li>
-    <li>Attendance and overtime in separate files</li>
-    <li>Payslips produced manually</li>
-    <li>Data entry across many sheets</li>
-    <li>Reporting spread across files</li>
-    <li>Centralized operational spreadsheets</li>
-    <li>Data Entry task distribution and monitoring</li>
-    <li>Automated PDF generation and processing</li>
-    <li>Automated folder creation and Drive organization</li>
-    <li>Data validation and error checking before anything is used</li>
-    <li>HR attendance and fingerprint workflows</li>
-    <li>Overtime and leave calculations</li>
-    <li>Automated payslip generation and archiving</li>
-    <li>Automated reporting and dashboards</li>
-  </ul>
+  <div class="cols">
+    <div>
+      <p class="sub">Before</p>
+      <ul>
+        <li>PDFs handled by hand</li>
+        <li>Folder structures built one by one</li>
+        <li>Attendance and overtime in separate files</li>
+        <li>Payslips produced manually</li>
+        <li>Data entry across many sheets</li>
+        <li>Reporting spread across files</li>
+      </ul>
+    </div>
+    <div>
+      <p class="sub">After</p>
+      <ul>
+        <li>Centralized operational spreadsheets</li>
+        <li>Data Entry task distribution and monitoring</li>
+        <li>Automated PDF generation and processing</li>
+        <li>Automated folder creation and Drive organization</li>
+        <li>Data validation and error checking before anything is used</li>
+        <li>HR attendance and fingerprint workflows</li>
+        <li>Overtime and leave calculations</li>
+        <li>Automated payslip generation and archiving</li>
+        <li>Automated reporting and dashboards</li>
+      </ul>
+    </div>
+  </div>
 </section>
+
 <section>
-  <p class="label">04 · The numbers</p>
+  <p class="label">05 · The numbers</p>
   <h2>What the work moved.</h2>
-  <p class="guide">These are his own figures, exactly as he reported them.</p>
+  <p class="guide">The numbers, and what each one came from.</p>
   <ul class="figs">
-    <li>50–60% — less repetitive operational work in targeted workflows</li>
-    <li>5–10 hrs — saved each week through automation</li>
-    <li>40%+ — fewer data-entry errors</li>
-    <li>15+ — team spreadsheets centralized into one structure</li>
-    <li>25 — Data Entry spreadsheets supported by built workflows</li>
-    <li>300+ — employees in the organization these operations support</li>
-    <li>200k+ — videos in the production operation in scope</li>
+    <li><b>50–60%</b><span class="t">less repetitive operational work in targeted workflows</span></li>
+    <li><b>5–10 hrs</b><span class="t">saved each week through automation</span></li>
+    <li><b>40%+</b><span class="t">fewer data-entry errors</span></li>
+    <li><b>15+</b><span class="t">team spreadsheets centralized into one structure</span></li>
+    <li><b>25</b><span class="t">Data Entry spreadsheets supported by built workflows</span></li>
+    <li><b>300+</b><span class="t">employees in the organization these operations support</span></li>
+    <li><b>200k+</b><span class="t">videos in the production operation in scope</span></li>
   </ul>
 </section>
+
 <section>
-  <p class="label">05 · How I work</p>
+  <p class="label">06 · How I work</p>
   <h2>Understand, design, build, then prove it in the room.</h2>
   <p class="guide">How he works: understand, design, build, then prove it in the room.</p>
   <p>I could see what was going late before anyone asked me to look, so I built the tracking and the weekly report that show it. Every problem I bring comes with two options and a recommendation. That is the rule I was taught, and it is how I work.</p>
-  <p>I believe AI makes it possible for people with strong business and operational understanding to build useful systems without necessarily following a traditional software engineering path.</p>
-  <p>Built with Claude Code and ChatGPT: internal tools, dashboards, validation, and reporting.</p>
+  <p class="sub">AI-assisted build</p>
+  <p>AI makes it possible for people with strong business understanding to build useful systems without a traditional engineering path. His tools: ChatGPT, Claude, Claude Code.</p>
+  <p class="sub">Skills</p>
   <ul>
-    <li>ChatGPT</li>
-    <li>Claude</li>
-    <li>Claude Code</li>
     <li>Operations management</li>
     <li>Task distribution and follow-up</li>
     <li>Team coordination</li>
@@ -124,11 +151,12 @@
     <li>Quality and process control</li>
   </ul>
 </section>
+
 <section>
-  <p class="label">06 · Publishing Hub</p>
+  <p class="label">07 · Publishing Hub</p>
   <h2>A publishing workflow that replaced manual steps.</h2>
-  <p class="guide">Next, publishing: preparation, review, publishing, then verification, in one workflow.</p>
-  <p>ElKheta · Project Management Courses · Builder, implementation and workflow development · Version 1, November 2026</p>
+  <p class="guide">Next, publishing: preparation, review, go-live, then verification, all in one flow.</p>
+  <p class="note">ElKheta · Project Management Courses · Builder, implementation and workflow development · Version 1, November 2026</p>
   <p>An internal production workflow built to replace several manual publishing steps with a structured preparation, review, publishing, and verification process.</p>
   <ul>
     <li>Publishing moved from a set of manual steps to one workflow with status, verification, and a record of each operation.</li>
@@ -136,29 +164,49 @@
     <li>Version 1 was designed to run without ongoing AI execution costs.</li>
   </ul>
 </section>
+
 <section>
-  <p class="label">07 · The path here</p>
-  <h2>Where the route started.</h2>
-  <p class="guide">Where it started: the roles he held, and the degree behind them.</p>
-  <p>Bachelor of Business Administration</p>
-  <p>Finance and Investment track · Alexandria University · 2019 – 2023 · GPA 3.0 / 4.0, Very Good</p>
+  <p class="label">08 · The path here</p>
+  <h2>From a sales floor to operations systems.</h2>
+  <p class="guide">The path here: the roles he held, newest first, and the degree behind them.</p>
+  <ul class="roles">
+    <li>
+      <p class="when">2024 – now</p>
+      <p class="role">Operations Specialist, Operations and Systems</p>
+      <p class="org">ElKheta</p>
+      <p>Moved into operations and production management inside a 300+ employee EdTech company, then into business systems: process design, automation, and internal tools.</p>
+    </li>
+    <li>
+      <p class="when">2023 – 2025</p>
+      <p class="role">Facilitator and Entrepreneurship Trainer</p>
+      <p class="org">Tamkeen Project, Plan International</p>
+      <p>Delivered entrepreneurship and business development workshops, trained more than 90 participants, and helped teams turn ideas into early-stage projects.</p>
+    </li>
+    <li>
+      <p class="when">2022 – 2023</p>
+      <p class="role">Sales Manager</p>
+      <p class="org">Elharamen Group</p>
+      <p>Led and coached a team of three. Managed more than 25 customers a month on average, and improved sales conversion from about 30% to 50%.</p>
+    </li>
+    <li>
+      <p class="when">2021 – 2022</p>
+      <p class="role">Sales Specialist</p>
+      <p class="org">Elharamen Group</p>
+      <p>Managed customer inquiries and sales activity, built customer relationships, and followed up on opportunities.</p>
+    </li>
+  </ul>
+  <p class="sub">Education and leadership</p>
+  <p>Bachelor of Business Administration, Finance and Investment track · Alexandria University · 2019 – 2023 · GPA 3.0 / 4.0, Very Good</p>
   <p>Leadership: Head of Organizing and PR Committee, Tamkeen Club, Plan International. The full record, including courses and community work, is in the CV.</p>
-  <ul>
-    <li>2021 – 2022Sales SpecialistElharamen GroupManaged customer inquiries and sales activity, built customer relationships, and followed up on opportunities.+</li>
-    <li>2022 – 2023Sales ManagerElharamen GroupLed and coached a team of three. Managed more than 25 customers a month on average, and improved sales conversion from about 30% to 50%.+</li>
-    <li>2023 – 2025Facilitator and Entrepreneurship TrainerTamkeen Project, Plan InternationalDelivered entrepreneurship and business development workshops, trained more than 90 participants, and helped teams turn ideas into early-stage projects.+</li>
-    <li>2024 – nowOperations Specialist, Operations and SystemsElKhetaMoved into operations and production management inside a 300+ employee EdTech company, then into business systems: process design, automation, and internal tools.+</li>
-  </ul>
-  <ul>
-  </ul>
 </section>
+
 <section>
-  <p class="label">08 · The CV</p>
+  <p class="label">09 · The CV</p>
   <h2>The whole thing, on paper.</h2>
   <p class="guide">The whole record on paper, plus the CV and how to reach him.</p>
-  <p>His CV publishes LinkedIn as the contact route; it carries no email address, so none is shown here.</p>
   <p>Based in Alexandria, Egypt, and open to operations, business systems and project work. LinkedIn is the fastest way to reach him.</p>
-  <p>Read it as a page — the same story, linear, no motion.</p>
+  <p><a href="./cv.pdf" download="Ahmed Magdy - CV.pdf">Download the PDF</a> · <a href="https://www.linkedin.com/in/ahmed-magdy-979b80276" rel="noopener noreferrer">linkedin.com/in/ahmed-magdy-979b80276</a></p>
+  <p class="note">Read it as a page — the same story, linear, no motion.</p>
 </section>
 </main>
 <footer>
