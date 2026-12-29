@@ -1748,7 +1748,7 @@
        padding every other station uses, which moved their centred content off the
        shared line. Same padding everywhere now. The automation keeps its 72px top:
        its 174px bottom pairs with it, so its content lands where the others do. */
-    '@media (min-width:821px){main #problem .scene-sticky{padding-bottom:calc(var(--walker-h) + 8px) !important;}main #cv .station-inner{padding-bottom:calc(var(--walker-h) + 8px) !important;}}',
+    '@media (min-width:821px){main #problem .scene-sticky{padding-bottom:calc(var(--walker-h) + 26px) !important;}main #cv .station-inner{padding-bottom:calc(var(--walker-h) + 26px) !important;}}',
     '.frag{outline:0 !important;}',
     '.frag:not(.placed){box-shadow:0 14px 26px -18px rgba(6,42,39,.8),0 0 0 1px rgba(43,20,3,.13) !important;}',
     '@media (hover:hover){.frag:not(.placed):hover{outline:1px dashed rgba(43,20,3,.22);outline-offset:2px;}}',
