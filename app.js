@@ -1729,6 +1729,21 @@
     /* the strip ends on a caption, so the section after it does not need the full
        clearance the other scenes use above their labels: 72px instead of 140/88 */
     '#automation .scene-sticky{padding-top:72px !important;}',
+    /* ---- one vertical rhythm: every section opens the same way ----
+       measured on the live page: the eyebrow label sat 11px above the heading in the
+       act stations and 14px in the two scenes, and the heading's own bottom margin
+       plus each block's ad-hoc top margin gave gaps of 0, 9, 14, 16, 18, 24, 26 and
+       40px under the heading. One value each now: 14px from the label to the heading,
+       24px from the heading to the block that starts the section, and 12px when that
+       block is the attached meta line. */
+    'main .label.cream{margin:0 0 14px !important;}',
+    'main section h2.display{margin-top:0 !important;margin-bottom:0 !important;}',
+    'main section h2.display + *{margin-top:24px !important;}',
+    'main section h2.display + .meta{margin-top:12px !important;}',
+    /* phone: a scene closed with 72px of its own padding and a station with none, so
+       every other seam was 72px wider than the one before it. The next section's 140px
+       top padding is the seam; nothing else adds to it. */
+    '@media (max-width:820px){main .scene-sticky{padding-bottom:0 !important;}}',
     '.frag{outline:0 !important;}',
     '.frag:not(.placed){box-shadow:0 14px 26px -18px rgba(6,42,39,.8),0 0 0 1px rgba(43,20,3,.13) !important;}',
     '@media (hover:hover){.frag:not(.placed):hover{outline:1px dashed rgba(43,20,3,.22);outline-offset:2px;}}',
