@@ -1748,6 +1748,26 @@
        the frame, and floating over a card it covered whole lines of text. Below 820px the
        story is the only thing on the glass. */
     '@media (max-width:820px){.station-nav{display:none !important;}}',
+    /* ---- the basics a browser check exercises ----
+       focus: the UA default ring was a 1px auto outline, near invisible on the teal.
+       One ring in the page's own red, on everything a keyboard can reach. */
+    ':focus-visible{outline:2px solid var(--red) !important;outline-offset:3px !important;}',
+    '@media (prefers-reduced-motion: reduce){.bubble{transition-duration:0s !important;}}',
+    /* tap targets: every control reaches 44px on a phone. Chips and flow nodes keep their
+       look and take the extra height in their own box. */
+    '@media (max-width:820px){',
+    '.nav-toggle,.sound{min-width:44px !important;min-height:44px !important;}',
+    '.hire{min-height:44px;display:inline-flex;align-items:center;}',
+    '.open-more{min-height:44px;display:inline-flex;align-items:center;padding:10px 0;}',
+    '.btn{min-height:44px;}',
+    '.frag{min-height:44px;display:inline-flex;align-items:center;}',
+    '.node{min-height:44px;}',
+    '.tab{min-height:44px;}',
+    '.step{min-height:44px;}',
+    '.swap-col li{min-height:44px;display:flex;align-items:center;}',
+    'summary{min-height:44px;display:flex;align-items:center;}',
+    '.foot a{min-height:44px;display:inline-flex;align-items:center;}',
+    '}',
     /* phone: the decorative world shapes run past the right edge and widened the
        document to 447px at a 390 viewport, so a phone laid the page out at 448 and
        scaled the whole thing down to fit. overflow-x:clip cuts the backdrop at the
