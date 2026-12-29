@@ -1744,6 +1744,16 @@
        every other seam was 72px wider than the one before it. The next section's 140px
        top padding is the seam; nothing else adds to it. */
     '@media (max-width:820px){main .scene-sticky{padding-bottom:0 !important;}}',
+    /* phone: the station index duplicates the Previous / Top / Next bar at the bottom of
+       the frame, and floating over a card it covered whole lines of text. Below 820px the
+       story is the only thing on the glass. */
+    '@media (max-width:820px){.station-nav{display:none !important;}}',
+    /* phone: the decorative world shapes run past the right edge and widened the
+       document to 447px at a 390 viewport, so a phone laid the page out at 448 and
+       scaled the whole thing down to fit. overflow-x:clip cuts the backdrop at the
+       frame without making a scroll container, so nothing scrolls sideways. The sticky
+       scenes are static below 820px, so there is no sticky behaviour to disturb. */
+    '@media (max-width:820px){html,body{overflow-x:clip;}}',
     /* desktop: the two scenes and the closing station sat 8px and 60px off the bottom
        padding every other station uses, which moved their centred content off the
        shared line. Same padding everywhere now. The automation keeps its 72px top:
