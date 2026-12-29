@@ -706,6 +706,8 @@
   function paintStationNav(idx) {
     var nav = document.getElementById('stationNav');
     navBaseHidden = (idx === 0 || idx === stationOrder.length - 1);
+    /* a station change earns the bar a moment on screen before it may slip away */
+    navHold(1500);
     applyNavVisibility();
     var phone = window.matchMedia('(max-width: 760px)').matches;
     if (prevBtn) {
@@ -723,6 +725,10 @@
   function goStation(id) {
     var target = document.getElementById(id);
     if (!target) return;
+    /* a jump is a station change too: the bar stays up while the page travels and
+       for a moment after it lands, so the next jump is right where the reader tapped */
+    navHold(2000);
+    applyNavVisibility();
     target.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
     setTimeout(function () { focusStation(id); }, reduce ? 0 : 190);
     setSection(id, true);
@@ -787,18 +793,39 @@
   var navBaseHidden = true;
   var navCover = 1;
   var navQueued = false;
+  var navLastY = 0;
+  var navScrolledAway = false;
+  var navLockUntil = 0;
+  var navHoldTimer = null;
+  function navPhone() { return window.matchMedia('(max-width: 760px)').matches; }
+  function navHold(ms) {
+    var until = Date.now() + ms;
+    if (until > navLockUntil) navLockUntil = until;
+    if (navHoldTimer) clearTimeout(navHoldTimer);
+    navHoldTimer = setTimeout(navSchedule, ms + 60);
+  }
   function applyNavVisibility() {
     var nav = document.getElementById('stationNav');
     if (!nav) return;
     nav.hidden = navBaseHidden;
     /* a station has to be the thing on screen: a sliver of the next one peeking
-       under the demo strip is not "in the station" */
-    nav.classList.toggle('is-out', navCover < 0.6);
+       under the demo strip is not "in the station". On a phone the bar also gets
+       out of the reader's way: down hides it, up brings it straight back, and a
+       station change keeps it up long enough to be used. */
+    var held = Date.now() < navLockUntil;
+    var out = navCover < 1 || (!held && navPhone() && navScrolledAway);
+    nav.classList.toggle('is-out', out);
   }
   function navMeasure() {
     navQueued = false;
     var nav = document.getElementById('stationNav');
     if (!nav) return;
+    var sy = window.pageYOffset || document.documentElement.scrollTop || 0;
+    var dy = sy - navLastY;
+    navLastY = sy;
+    var holding = Date.now() < navLockUntil;
+    if (!navPhone()) navScrolledAway = false;
+    else if (!holding && Math.abs(dy) > 6) navScrolledAway = dy > 0;
     var r = nav.getBoundingClientRect();
     if (!r.width) { applyNavVisibility(); return; }
     var vh = window.innerHeight || document.documentElement.clientHeight || 0;
