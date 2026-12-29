@@ -759,6 +759,39 @@
      screen and the words being spoken are always the same station */
   var captionLockUntil = 0;
 
+  /* ---------------- the guide reacts to what the visitor does ----------------
+     Three moments, and each one earns its line: an invitation on the figures, a nudge
+     if the CV is reached and nothing is touched, and a warning that the LinkedIn card
+     leaves the page. Nothing here narrates what the visitor just did. */
+  var REACT = {
+    figs: { en: 'Open any of the seven and I\u2019ll say what it counts.', file: 'react-figures', ar: '' },
+    cv:   { en: 'The CV is the PDF at the bottom of this station.', file: 'react-cv', ar: '' },
+    li:   { en: 'That opens LinkedIn in a new tab.', file: 'react-linkedin', ar: '' }
+  };
+  if (ARX && ARX.react) { for (var rk in ARX.react) { if (REACT[rk] && ARX.react[rk]) REACT[rk].ar = ARX.react[rk]; } }
+  function reactText(k) { return (RTL && REACT[k].ar) ? REACT[k].ar : REACT[k].en; }
+  var reactTimer = null, figuresTouched = false, cvTouched = false, liWarned = false;
+  function reactLine(k) {
+    var r = REACT[k];
+    if (!r || !bubble) return;
+    bubble.textContent = reactText(k);
+    bubble.classList.add('show');
+    if (typeof paintWalker === 'function') paintWalker();
+    if (soundOn && unlocked) playFile(AUDIO + r.file + '.mp3', (AUDIO ? '../' : '') + r.file + '.mp3');
+  }
+  function armReaction(id) {
+    clearTimeout(reactTimer);
+    if (id === 'numbers' && !figuresTouched) {
+      reactTimer = setTimeout(function () {
+        if (currentSection === 'numbers' && !figuresTouched) reactLine('figs');
+      }, 2600);
+    } else if (id === 'cv' && !cvTouched) {
+      reactTimer = setTimeout(function () {
+        if (currentSection === 'cv' && !cvTouched) reactLine('cv');
+      }, 4000);
+    }
+  }
+
   function setSection(id, force) {
     if (!sectionLines[id] || id === currentSection) return;
     if (!force && Date.now() < captionLockUntil) return;
@@ -789,6 +822,7 @@
     clearTimeout(bubbleTimer);
     paintWalker();
     kickWalker();
+    armReaction(id);
   }
 
   var WALK_ANCHORS = [0.04, 0.62, 0.26, 0.70, 0.30, 0.60, 0.28, 0.64, 0.30];
@@ -1231,6 +1265,7 @@
     f.setAttribute('aria-expanded', 'false');
     f.setAttribute('aria-controls', 'figureSrc');
     function pick() {
+      figuresTouched = true;
       var wasOpen = f.classList.contains('sel');
       figureEls.forEach(function (x) { x.classList.remove('sel'); x.setAttribute('aria-expanded', 'false'); });
       if (wasOpen) { figureSrc.hidden = true; return; }
@@ -1379,6 +1414,17 @@
       });
     }
   })();
+
+  var liCard = document.querySelector('.contact-grid a.card-link');
+  if (liCard) {
+    function warnLeave() { if (!liWarned) { liWarned = true; reactLine('li'); } }
+    liCard.addEventListener('mouseenter', warnLeave);
+    liCard.addEventListener('focus', warnLeave);
+  }
+  var cvStation = document.getElementById('cv');
+  if (cvStation) {
+    cvStation.addEventListener('click', function () { cvTouched = true; }, true);
+  }
 
   /* keyboard support on the flow */
   flowNodes.addEventListener('keydown', function (e) {
