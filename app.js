@@ -2,13 +2,9 @@
 (function () {
   'use strict';
 
-  /* ---------------- language and audio base ----------------
-     One page, two languages: the Arabic mirror supplies its strings through window.AR
-     and its recordings under audio/. Everything else is the same code path. */
-  var RTL = document.documentElement.getAttribute('dir') === 'rtl';
-  var ARX = window.AR || null;
-  var AUDIO = (document.documentElement.lang === 'ar') ? 'audio/' : '';
-  function T(key, def) { return (ARX && ARX.ui && ARX.ui[key]) || def; }
+  /* ---------------- one language ----------------
+     English only. The recordings sit at the repository root: open.mp3, problem.mp3, ... */
+  function T(key, def) { return def; }
   function fmt(key, def, vars) {
     var s = T(key, def);
     for (var k in vars) { s = s.replace('{' + k + '}', vars[k]); }
@@ -136,14 +132,6 @@
     ['Automation and tools', ['Google Sheets', 'Google Apps Script', 'Google Drive', 'Google Forms', 'Microsoft Excel', 'Microsoft Word', 'Microsoft PowerPoint', 'PDF automation', 'Workflow automation', 'AI-assisted development', 'Claude Code', 'ChatGPT', 'Claude']],
     ['Project management', ['Project coordination', 'Workflow planning', 'Requirements management', 'Implementation planning', 'Progress monitoring', 'Testing and verification', 'Change tracking', 'Documentation', 'Rollout and training']]
   ];
-
-  if (ARX) {
-    if (ARX.stages) stages = ARX.stages;
-    if (ARX.publishSteps) publishSteps = ARX.publishSteps;
-    if (ARX.loopSteps) loopSteps = ARX.loopSteps;
-    if (ARX.path) path = ARX.path;
-    if (ARX.skillGroups) skillGroups = ARX.skillGroups;
-  }
 
   /* ---------------- build the flow ---------------- */
   var flowEl = document.getElementById('flow');
@@ -354,7 +342,7 @@
   (function demoCue() {
     if (!flowEl || !flowEl.parentNode) return;
     var panel = flowEl.parentNode;
-    var url = (document.documentElement.lang === 'ar') ? '../tms/' : 'tms/';
+    var url = 'tms/';
     var wrap = document.createElement('div');
     wrap.className = 'demo-cue';
     wrap.innerHTML = '<p class="demo-line">' + T('demoLine', 'A working demo of this system with sample data: the tasks, the boards, the tickets and the publishing centre. It opens in its own tab, and it is in Arabic.') + '</p>' +
@@ -580,9 +568,6 @@
     route: ['The path here: the roles he held, newest first, and the degree behind them.', 'walk'],
     cv: ['The whole record on paper, plus the CV and how to reach him.', 'wave']
   };
-  if (ARX && ARX.lines) {
-    for (var arKey in ARX.lines) { if (sectionLines[arKey]) sectionLines[arKey][0] = ARX.lines[arKey]; }
-  }
   var currentSection = 'open';
 
 
@@ -595,9 +580,8 @@
   var soundOn = false;
   var voiceTimer;
 
-  /* one file per station, at the repository root of the language: open.mp3, problem.mp3, ...
-     the Arabic set lives in audio/, and falls back to the English recording until it exists */
-  function voiceFile(id) { return AUDIO + (AUDIO ? 'st-' : '') + id + '.mp3'; }
+  /* one file per station, at the repository root: open.mp3, problem.mp3, ... */
+  function voiceFile(id) { return id + '.mp3'; }
 
   /* the first gesture anywhere on the page is what unlocks audio; after it the
      browser lets the voice start on its own when the visitor reaches a station */
@@ -624,20 +608,19 @@
 
   function speak(id) {
     if (!sectionLines[id]) return;
-    playFile(voiceFile(id), AUDIO ? '../' + id + '.mp3' : '');
+    playFile(voiceFile(id), '');
   }
 
   /* one short line per thing a visitor can tap, recorded in the same voice.
      The path is built from the key instead of a hand-written map, so a line can never
-     be left out of a language set by accident. Counts are the number of tappable items. */
+     be left out by accident. Counts are the number of tappable items. */
   var ITEM_COUNTS = { fig: 7, frag: 8, nodes: 6, steps: 5, step: 6, skills: 6, roles: 4 };
   function itemPath(key) {
     var parts = String(key).split('-');
     var group = parts[0], n = parseInt(parts[1], 10);
     if (!ITEM_COUNTS[group] || !(n >= 1 && n <= ITEM_COUNTS[group])) return null;
-    return AUDIO + 'items/' + key + '.mp3';
+    return 'items/' + key + '.mp3';
   }
-  function englishItem(key) { return AUDIO ? '../items/' + key + '.mp3' : ''; }
   var itemLockUntil = 0;
   function speakItem(key) {
     var src = itemPath(key);
@@ -645,7 +628,7 @@
     clearTimeout(voiceTimer);
     /* an item's own line wins over a station line that is about to start */
     itemLockUntil = Date.now() + 1600;
-    playFile(src, englishItem(key));
+    playFile(src, '');
   }
 
   function setSound(on) {
@@ -787,7 +770,6 @@
     publishing: 'Publishing hub', numbers: 'The numbers', person: 'How I work',
     route: 'The path here', cv: 'CV and contact'
   };
-  if (ARX && ARX.stationNames) { stationNames = ARX.stationNames; }
   var stationOrder = ['open', 'problem', 'system', 'automation', 'numbers', 'person', 'publishing', 'route', 'cv'];
 
   /* the previous/next bar is station chrome: it belongs to the walkthrough, so it
@@ -1026,8 +1008,7 @@
     cv:   { en: 'The CV is the PDF at the bottom of this station.', file: 'react-cv', ar: '' },
     li:   { en: 'That opens LinkedIn in a new tab.', file: 'react-linkedin', ar: '' }
   };
-  if (ARX && ARX.react) { for (var rk in ARX.react) { if (REACT[rk] && ARX.react[rk]) REACT[rk].ar = ARX.react[rk]; } }
-  function reactText(k) { return (RTL && REACT[k].ar) ? REACT[k].ar : REACT[k].en; }
+  function reactText(k) { return REACT[k].en; }
   var reactTimer = null, figuresTouched = false, cvTouched = false, liWarned = false;
   /* on a phone the caption is a per-station element, not the robot's bubble, so the
      same words have to be written to whichever one the visitor can actually see */
@@ -1043,7 +1024,7 @@
     bubble.classList.add('show');
     paintCaption(reactText(k));
     if (typeof paintWalker === 'function') paintWalker();
-    if (soundOn && unlocked) playFile(AUDIO + r.file + '.mp3', (AUDIO ? '../' : '') + r.file + '.mp3');
+    if (soundOn && unlocked) playFile(r.file + '.mp3', '');
   }
   function armReaction(id) {
     clearTimeout(reactTimer);
@@ -1095,10 +1076,10 @@
   var WALK_ANCHORS = [0.04, 0.62, 0.26, 0.70, 0.30, 0.60, 0.28, 0.64, 0.30];
   var walkX = 24;
 
-  /* the guide's lane is measured from the start edge: left in English, right in Arabic */
+  /* the guide's lane is measured from the left edge */
   function placeWalker(x) {
     var w = walkerBody.offsetWidth || 84;
-    var left = RTL ? (window.innerWidth - w - x) : x;
+    var left = x;
     walkerBody.style.left = left.toFixed(1) + 'px';
     walkerEl.classList.toggle('flip', left > window.innerWidth / 2 - 42);
   }
@@ -1160,14 +1141,13 @@
       var bw = bubble.getBoundingClientRect().width || bubble.offsetWidth || 240;
       if (narrow) {
         /* phone: the line is anchored to the dock itself (see the mobile CSS) */
-        bubble.style.left = RTL ? 'auto' : '';
-        bubble.style.right = RTL ? 'var(--pad)' : '';
+        bubble.style.left = '';
+        bubble.style.right = '';
         bubble.style.marginLeft = '0px';
       } else {
-        /* desktop: the caption sits in the band below the content, on the start edge,
-           which is the right edge in Arabic */
-        bubble.style.left = RTL ? 'auto' : '';
-        bubble.style.right = RTL ? 'var(--pad)' : '';
+        /* desktop: the caption sits in the band below the content, on the left edge */
+        bubble.style.left = '';
+        bubble.style.right = 'var(--pad)';
         bubble.style.marginLeft = '0px';
       }
     }
@@ -1218,8 +1198,8 @@
       var y = lerp(sy, ty, eased);
       var r = lerp(scatterR[i], 0, eased);
       var o = lerp(0.55, 1, clamp(p * 2, 0, 1));
-      var fx = RTL ? -x : x;
-      f.style.transform = 'translate(calc(-50% + ' + fx.toFixed(1) + 'px), calc(-50% + ' + y.toFixed(1) + 'px)) rotate(' + (RTL ? -r : r).toFixed(2) + 'deg)';
+      var fx = x;
+      f.style.transform = 'translate(calc(-50% + ' + fx.toFixed(1) + 'px), calc(-50% + ' + y.toFixed(1) + 'px)) rotate(' + r.toFixed(2) + 'deg)';
       f.style.opacity = o.toFixed(2);
       if (i === 7) {
         f.style.background = p > 0.55 ? 'rgba(47,111,99,.1)' : '';
@@ -1243,7 +1223,7 @@
     var p = sceneProgress(numbersScene);
     var shift = Math.max(0, figuresTrack.scrollWidth - figuresWin.clientWidth);
     var t = clamp((p - 0.10) / 0.55, 0, 1);
-    figuresTrack.style.transform = 'translateX(' + ((RTL ? shift : -shift) * t).toFixed(1) + 'px)';
+    figuresTrack.style.transform = 'translateX(' + (-shift * t).toFixed(1) + 'px)';
     figuresWin.classList.toggle('at-start', t <= 0.02);
     figuresWin.classList.toggle('at-end', t >= 0.985);
     /* a figure whose glyphs would be sliced by the window edge shows no text at all:
@@ -1260,7 +1240,6 @@
     if (swapTouched) return;
     var p = sceneProgress(swapScene);
     var gone = Math.round(clamp(p * 1.35, 0, 1) * beforeItems.length);
-    if (ARX && ARX.swapReplace) { swapReplace = ARX.swapReplace; }
   beforeItems.forEach(function (li, i) { li.classList.toggle('gone', i < gone); });
     var arrived = Math.round(clamp((p - 0.10) / 0.62, 0, 1) * afterItems.length);
     afterItems.forEach(function (li, i) { li.classList.toggle('in', i < arrived); });
@@ -1525,7 +1504,6 @@
     ['06 · 300+', 'The size of the organization these operations support: ElKheta, an EdTech company in Alexandria.'],
     ['07 · 200k+', 'Videos in the production operation that these systems are in scope of.']
   ];
-  if (ARX && ARX.figureNotes) { figureNotes = ARX.figureNotes; }
   figureEls.forEach(function (f, i) {
     f.setAttribute('role', 'button');
     f.setAttribute('tabindex', '0');
@@ -1645,43 +1623,6 @@
     }
   });
 
-  /* ---------------- the other language ----------------
-     One switch, on both pages: Arabic on the English page, English on the Arabic one. */
-  (function languageSwitch() {
-    var bar = document.querySelector('header.top');
-    if (!bar) return;
-    var style = document.createElement('style');
-    style.textContent = '.hdr-end{display:inline-flex;align-items:center;gap:8px;}' +
-      '.lang-switch{text-decoration:none;font-size:12.5px;line-height:1;white-space:nowrap;' +
-      'color:var(--cream);border:1px solid rgba(254,226,202,.45);border-radius:999px;padding:7px 13px;}' +
-      '.lang-switch:hover{background:rgba(254,226,202,.14);}' +
-      '@media (max-width:820px){.lang-switch{padding:6px 11px;font-size:12px;}}';
-    document.head.appendChild(style);
-    var hire = bar.querySelector('.hire');
-    var link = document.createElement('a');
-    link.className = 'lang-switch';
-    link.href = RTL ? '../' : 'ar/';
-    link.textContent = RTL ? 'English' : '\u0639\u0631\u0628\u064a';
-    link.setAttribute('lang', RTL ? 'en' : 'ar');
-    link.setAttribute('hreflang', RTL ? 'en' : 'ar');
-    if (hire && hire.parentNode) {
-      var end = document.createElement('div');
-      end.className = 'hdr-end';
-      hire.parentNode.insertBefore(end, hire);
-      end.appendChild(link);
-      end.appendChild(hire);
-    } else {
-      bar.appendChild(link);
-    }
-    if (!RTL) {
-      [['ar', 'ar/'], ['en', './'], ['x-default', './']].forEach(function (pair) {
-        var l = document.createElement('link');
-        l.rel = 'alternate'; l.hreflang = pair[0]; l.href = pair[1];
-        document.head.appendChild(l);
-      });
-    }
-  })();
-
   var liCard = document.querySelector('.contact-grid a.card-link');
   if (liCard) {
     function warnLeave() { if (!liWarned) { liWarned = true; reactLine('li'); } }
@@ -1712,7 +1653,6 @@
     '.open-more:hover,.open-more:focus-visible{color:#fffaf3 !important;border-bottom-color:#fffaf3;}',
     '.open-more .arr{display:inline-block;margin-inline-start:.45em;transition:transform .18s ease;}',
     '.open-more:hover .arr{transform:translateX(3px);}',
-    'html[dir="rtl"] .open-more:hover .arr{transform:translateX(-3px);}',
     '.reveal{transition-duration:.42s !important;}',
     '.flow-auto{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:20px 0 2px;}',
     '.demo-cue{margin:24px 0 0;padding-top:18px;border-top:1px solid rgba(43,20,3,.14);display:flex;align-items:center;gap:14px;flex-wrap:wrap;justify-content:space-between;}',
@@ -1738,22 +1678,19 @@
     '.node.playing .node-dot{animation:flowPulse 1.2s ease-in-out infinite;}',
     '@keyframes flowPulse{0%,100%{transform:scale(1.3);}50%{transform:scale(1.62);}}',
     '@media (prefers-reduced-motion: reduce){.flow-auto{display:none !important;}.node.playing .node-dot{animation:none;}}',
-    'html[dir="rtl"] .flow-play-ico{border-left:0;border-right:9px solid var(--red);}',
-    'html[dir="rtl"] .flow-play.on .flow-play-ico{border:0;border-left:3px solid var(--red);border-right:3px solid var(--red);}',
     '.station-nav{transition:opacity .22s ease,transform .22s ease;}',
     '.station-nav.is-out{opacity:0;visibility:hidden;pointer-events:none;transform:translateY(-6px);transition:opacity .22s ease,transform .22s ease,visibility 0s .22s;}',
     '@media (prefers-reduced-motion: reduce){.station-nav{transition:none;}.station-nav.is-out{transform:none;}}',
     '.bubble{transition-duration:.18s !important;}',
     '::selection{background:#f3b969;color:#10201d;}',
     '::-moz-selection{background:#f3b969;color:#10201d;}',
-    '.hire,.lang-switch{flex:0 0 auto;white-space:nowrap;}',
+    '.hire{flex:0 0 auto;white-space:nowrap;}',
     '@media (max-width:820px){',
     '.station-guide{position:relative !important;bottom:auto !important;margin:18px 0 calc(14px + env(safe-area-inset-bottom,0px)) !important;',
     'z-index:60;display:block !important;background:#fff6ec !important;color:#2b1403 !important;',
     'border:1px solid rgba(43,20,3,.14);box-shadow:0 12px 26px -14px rgba(6,42,39,.7);',
     'font-size:12.5px !important;line-height:1.65 !important;padding:9px 14px !important;',
     'border-radius:14px !important;max-width:92% !important;}',
-    'html[dir="rtl"] .station-caption{text-align:right !important;}',
     '.station-guide{background:none !important;border:0 !important;box-shadow:none !important;padding:0 !important;}',
     '.station-inner{overflow:visible !important;}',
     '}',
@@ -1762,7 +1699,6 @@
     '.nav-toggle{padding:0 10px;}',
     '.nav-toggle-label{display:none;}',
     '.brand-mark{width:28px;height:28px;font-size:10px;}',
-    '.lang-switch{padding:6px 10px !important;font-size:11.5px !important;}',
     '.hire{padding:10px 16px !important;font-size:13px !important;}',
     '}'
   ].join('');
