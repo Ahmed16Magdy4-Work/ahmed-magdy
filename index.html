@@ -526,5 +526,18 @@
 </div>
 
 <script src="./app.js"></script>
+<!-- app watchdog: if app.js never runs, say so and point at the linear page -->
+<script>
+window.addEventListener("load", function () {
+  setTimeout(function () {
+    if (document.querySelector(".station-guide") || document.documentElement.dataset.appReady) return;
+    var b = document.createElement("div");
+    b.setAttribute("role", "status");
+    b.style.cssText = "position:relative;z-index:9999;margin:0;padding:14px 18px;background:#fff6ec;color:#2b1403;font:15px/1.5 -apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica,Arial,sans-serif;border-bottom:1px solid rgba(43,20,3,.16)";
+    b.innerHTML = "<strong>The interactive version did not load.</strong> You can read the whole story as a plain page instead: <a href=\"./read.html\" style=\"color:#14605a\">read it as a page</a>.";
+    document.body.insertBefore(b, document.body.firstChild);
+  }, 2500);
+});
+</script>
 </body>
 </html>
