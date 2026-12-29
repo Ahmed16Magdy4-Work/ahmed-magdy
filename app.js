@@ -1752,6 +1752,16 @@
        focus: the UA default ring was a 1px auto outline, near invisible on the teal.
        One ring in the page's own red, on everything a keyboard can reach. */
     ':focus-visible{outline:2px solid var(--red) !important;outline-offset:3px !important;}',
+    /* ---- contrast on the peach band ----
+       measured against the rendered gradient: cream copy on that band was 1.5:1 for the
+       meta line, 1.7:1 for the eyebrow and 2.2-2.5:1 for the heading, at both widths.
+       The problem scene already answers this with dark text on the light band, so the
+       stations that share the band take the same treatment; the numbers station sits on
+       its own dark gradient and keeps cream, at full strength instead of 66%. */
+    'main .label.cream{color:#fee2ca !important;}',
+    'main #problem .label.cream,main #system .label.cream,main #automation .label.cream,main #person .label.cream,main #publishing .label.cream,main #route .label.cream,main #cv .label.cream{color:#0b3430 !important;}',
+    '#system h2.display,#automation h2.display,#person h2.display,#publishing h2.display,#route h2.display,#cv h2.display{color:#0b3430 !important;text-shadow:0 1px 0 rgba(255,246,236,.30) !important;}',
+    '#system .meta,#publishing .meta{color:rgba(11,52,48,.9) !important;}',
     '@media (prefers-reduced-motion: reduce){.bubble{transition-duration:0s !important;}}',
     /* tap targets: every control reaches 44px on a phone. Chips and flow nodes keep their
        look and take the extra height in their own box. */
