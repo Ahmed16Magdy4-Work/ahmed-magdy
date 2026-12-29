@@ -771,11 +771,19 @@
   if (ARX && ARX.react) { for (var rk in ARX.react) { if (REACT[rk] && ARX.react[rk]) REACT[rk].ar = ARX.react[rk]; } }
   function reactText(k) { return (RTL && REACT[k].ar) ? REACT[k].ar : REACT[k].en; }
   var reactTimer = null, figuresTouched = false, cvTouched = false, liWarned = false;
+  /* on a phone the caption is a per-station element, not the robot's bubble, so the
+     same words have to be written to whichever one the visitor can actually see */
+  function paintCaption(txt) {
+    if (!narrow) return;
+    var cap = document.querySelector('.station-caption[data-for="' + currentSection + '"]');
+    if (cap) cap.textContent = txt;
+  }
   function reactLine(k) {
     var r = REACT[k];
     if (!r || !bubble) return;
     bubble.textContent = reactText(k);
     bubble.classList.add('show');
+    paintCaption(reactText(k));
     if (typeof paintWalker === 'function') paintWalker();
     if (soundOn && unlocked) playFile(AUDIO + r.file + '.mp3', (AUDIO ? '../' : '') + r.file + '.mp3');
   }
@@ -815,6 +823,7 @@
     walkerEl.setAttribute('data-pose', line[1]);
     bubble.textContent = fmt('bubble', '{i} of {total} · ', { i: stationOrder.indexOf(id) + 1, total: stationOrder.length }) + line[0];
     bubble.classList.add('show');
+    paintCaption(line[0]);
     /* the line's width changes with its text, so re-place the guide once it has laid out */
     requestAnimationFrame(function () { requestAnimationFrame(paintWalker); });
     setTimeout(paintWalker, 90);
