@@ -356,8 +356,7 @@
     wrap.className = 'demo-cue';
     wrap.innerHTML = '<p class="demo-line">' + T('demoLine', 'A working demo of this system with sample data: the tasks, the boards, the tickets and the publishing centre. It opens in its own tab, and it is in Arabic.') + '</p>' +
       '<a class="demo-open" href="' + url + '" target="_blank" rel="noopener noreferrer">' + T('demoBtn', 'Open the demo') + '<span class="arr" aria-hidden="true">\u2197</span></a>';
-    var shots = document.getElementById('demoShots');
-    if (shots && shots.parentNode === panel) panel.insertBefore(wrap, shots); else panel.appendChild(wrap);
+    panel.appendChild(wrap);
   })();
 
   /* reduced motion: no auto-advance and no auto-audio, the taps stay exactly as they were */
@@ -706,7 +705,8 @@
 
   function paintStationNav(idx) {
     var nav = document.getElementById('stationNav');
-    if (nav) nav.hidden = (idx === 0 || idx === stationOrder.length - 1);
+    navBaseHidden = (idx === 0 || idx === stationOrder.length - 1);
+    applyNavVisibility();
     var phone = window.matchMedia('(max-width: 760px)').matches;
     if (prevBtn) {
       var prevId = stationOrder[idx - 1];
@@ -780,6 +780,63 @@
   };
   if (ARX && ARX.stationNames) { stationNames = ARX.stationNames; }
   var stationOrder = ['open', 'problem', 'system', 'automation', 'numbers', 'person', 'publishing', 'route', 'cv'];
+
+  /* the previous/next bar is station chrome: it belongs to the walkthrough, so it
+     shows while a station is on screen and fades away over anything that is not one
+     (the demo strip, the sections after the last station). The jumps are unchanged. */
+  var navBaseHidden = true;
+  var navCover = 1;
+  var navQueued = false;
+  function applyNavVisibility() {
+    var nav = document.getElementById('stationNav');
+    if (!nav) return;
+    nav.hidden = navBaseHidden;
+    /* a station has to be the thing on screen: a sliver of the next one peeking
+       under the demo strip is not "in the station" */
+    nav.classList.toggle('is-out', navCover < 0.6);
+  }
+  function navMeasure() {
+    navQueued = false;
+    var nav = document.getElementById('stationNav');
+    if (!nav) return;
+    var r = nav.getBoundingClientRect();
+    if (!r.width) { applyNavVisibility(); return; }
+    var vh = window.innerHeight || document.documentElement.clientHeight || 0;
+    if (!vh) return;
+    /* on a phone the bar is parked at the top of the reading area, so it has to
+       be standing on a station; in the desktop corner it goes when the stations
+       no longer fill most of the screen */
+    var mid = r.top + r.height / 2;
+    var ok = false;
+    if (mid < vh / 2) {
+      for (var i = 0; i < stationOrder.length; i++) {
+        var el = document.getElementById(stationOrder[i]);
+        if (!el) continue;
+        var s = el.getBoundingClientRect();
+        if (s.top <= mid && s.bottom >= mid) { ok = true; break; }
+      }
+    } else {
+      var covered = 0;
+      for (var j = 0; j < stationOrder.length; j++) {
+        var e2 = document.getElementById(stationOrder[j]);
+        if (!e2) continue;
+        var s2 = e2.getBoundingClientRect();
+        var t2 = Math.max(0, s2.top), b2 = Math.min(vh, s2.bottom);
+        if (b2 > t2) covered += b2 - t2;
+      }
+      ok = (covered / vh) >= 0.6;
+    }
+    navCover = ok ? 1 : 0;
+    applyNavVisibility();
+  }
+  function navSchedule() {
+    if (navQueued) return;
+    navQueued = true;
+    if (window.requestAnimationFrame) requestAnimationFrame(navMeasure); else setTimeout(navMeasure, 60);
+  }
+  window.addEventListener('scroll', navSchedule, { passive: true });
+  window.addEventListener('resize', navSchedule);
+  navSchedule();
 
   if (navList) {
     stationOrder.forEach(function (id, i) {
@@ -1637,10 +1694,6 @@
     '@media (max-width:820px){.demo-cue{justify-content:flex-start;}.demo-open{flex:1 1 100%;justify-content:center;}}',
     '@media (max-width:820px){.flow-auto{position:sticky;top:132px;z-index:30;background:var(--paper);padding:8px 0 10px;margin:14px 0 0;box-shadow:0 10px 14px -14px rgba(43,20,3,.5);}}',
     '@media (max-width:820px){.flow-narr{display:none;}.flow.narrating .flow-narr{display:block;margin:12px 0 0;padding:9px 13px;background:#fff6ec;color:#2b1403;border:1px solid rgba(43,20,3,.16);border-radius:12px;font-size:13px;line-height:1.7;}}',
-    '.shots{display:grid;grid-template-columns:1fr;gap:18px;margin:24px 0 0;}',
-    '.shot{margin:0;min-width:0;}',
-    '.shot img{display:block;width:100%;height:auto;border:1px solid rgba(43,20,3,.18);border-radius:12px;}',
-    '.shot figcaption{margin-top:9px;font-size:13px;line-height:1.6;color:var(--ink, #2b1403);opacity:.86;}',
     '.flow-play{display:inline-flex;align-items:center;gap:9px;appearance:none;-webkit-appearance:none;background:transparent;border:1.5px solid var(--red);color:var(--ink);font:inherit;font-size:13.5px;line-height:1;padding:11px 16px;border-radius:999px;cursor:pointer;min-height:44px;}',
     '.flow-play:hover{background:rgba(215,67,42,.07);}',
     '.flow-play:focus-visible{outline:2px solid var(--red);outline-offset:3px;}',
@@ -1653,6 +1706,9 @@
     '@media (prefers-reduced-motion: reduce){.flow-auto{display:none !important;}.node.playing .node-dot{animation:none;}}',
     'html[dir="rtl"] .flow-play-ico{border-left:0;border-right:9px solid var(--red);}',
     'html[dir="rtl"] .flow-play.on .flow-play-ico{border:0;border-left:3px solid var(--red);border-right:3px solid var(--red);}',
+    '.station-nav{transition:opacity .22s ease,transform .22s ease;}',
+    '.station-nav.is-out{opacity:0;visibility:hidden;pointer-events:none;transform:translateY(-6px);transition:opacity .22s ease,transform .22s ease,visibility 0s .22s;}',
+    '@media (prefers-reduced-motion: reduce){.station-nav{transition:none;}.station-nav.is-out{transform:none;}}',
     '.bubble{transition-duration:.18s !important;}',
     '::selection{background:#f3b969;color:#10201d;}',
     '::-moz-selection{background:#f3b969;color:#10201d;}',
