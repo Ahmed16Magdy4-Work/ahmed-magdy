@@ -558,12 +558,12 @@
   var bubbleTimer = null;
 
   var sectionLines = {
-    open: ['Meet Ahmed. I will walk you through what he built, and how.', 'wave'],
-    problem: ['It starts with a mess: tasks, owners and progress kept apart.', 'walk'],
+    open: ['Meet Ahmed. He does not wait to be handed the task. He finds the problem and builds the fix.', 'wave'],
+    problem: ['Start with the mess he walked into: tasks, owners and progress, all kept apart.', 'walk'],
     system: ['So he built one system inside ElKheta: tasks, stages, and who owns what.', 'walk'],
-    automation: ['Then he took the repeated steps out of the workflow.', 'walk'],
-    publishing: ['Next, publishing: preparation, review, publishing, then verification, in one workflow.', 'walk'],
-    numbers: ['These are his own figures, exactly as he reported them.', 'paper'],
+    automation: ['Then he took the repeated steps out of the workflow, one at a time.', 'walk'],
+    publishing: ['Next, publishing: preparation, review, go-live, then verification, all in one flow.', 'walk'],
+    numbers: ['The numbers, and what each one came from. Open any of the seven.', 'paper'],
     person: ['How he works: understand, design, build, then prove it in the room.', 'walk'],
     route: ['The path here: the roles he held, newest first, and the degree behind them.', 'walk'],
     cv: ['The whole record on paper, plus the CV and how to reach him.', 'wave']
