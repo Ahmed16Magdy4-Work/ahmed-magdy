@@ -1726,6 +1726,9 @@
     '.station-nav{transition:opacity .22s ease,transform .22s ease;}',
     '.station-nav.is-out{opacity:0;visibility:hidden;pointer-events:none;transform:translateY(-6px);transition:opacity .22s ease,transform .22s ease,visibility 0s .22s;}',
     '@media (prefers-reduced-motion: reduce){.station-nav{transition:none;}.station-nav.is-out{transform:none;}}',
+    /* the strip ends on a caption, so the section after it does not need the full
+       clearance the other scenes use above their labels: 72px instead of 140/88 */
+    '#automation .scene-sticky{padding-top:72px !important;}',
     '.frag{outline:0 !important;}',
     '.frag:not(.placed){box-shadow:0 14px 26px -18px rgba(6,42,39,.8),0 0 0 1px rgba(43,20,3,.13) !important;}',
     '@media (hover:hover){.frag:not(.placed):hover{outline:1px dashed rgba(43,20,3,.22);outline-offset:2px;}}',
