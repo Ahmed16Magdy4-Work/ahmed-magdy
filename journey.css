@@ -1166,6 +1166,7 @@ h1:focus-visible, h2:focus-visible, h3:focus-visible, [tabindex="-1"]:focus-visi
 
 /* the first screen a recruiter scans: role, employer, place, two figures, three actions */
 .open-now { margin: 16px 0 0; font-size: 13px; line-height: 1.5; color: rgba(254,226,202,.86); max-width: 46ch; }
+.open-avail { margin: 10px 0 0; font-size: 13px; line-height: 1.5; color: rgba(254,226,202,.95); max-width: 46ch; }
 .open-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
 .open-actions .btn { text-decoration: none; }
 .station-nav[hidden] { display: none; }
