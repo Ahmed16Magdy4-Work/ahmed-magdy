@@ -303,7 +303,7 @@ a { color: inherit; }
 .card-value { font-size: 13.5px; color: var(--ink); }
 .card-empty .card-value { color: var(--ink-3); }
 
-.foot { display: flex; flex-wrap: wrap; gap: 8px 22px; justify-content: space-between; font-size: 11.5px; color: rgba(254,226,202,.6); margin-top: 40px; padding-top: 18px; border-top: 1px solid var(--line-cream); }
+.foot { display: flex; flex-wrap: wrap; gap: 8px 22px; justify-content: space-between; font-size: 11.5px; color: rgba(254,226,202,.95); margin-top: 40px; padding-top: 18px; border-top: 1px solid var(--line-cream); }
 
 /* ---------------- drawer ---------------- */
 .drawer { position: fixed; inset: 0; z-index: 80; display: none; }
