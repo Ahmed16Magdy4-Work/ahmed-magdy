@@ -1668,7 +1668,7 @@
     }
   });
 
-  var liCard = document.querySelector('.contact-grid a.card-link');
+  var liCard = document.querySelector('.contact-grid a.card-link[href*="linkedin"]');
   if (liCard) {
     function warnLeave() { if (!liWarned) { liWarned = true; reactLine('li'); } }
     liCard.addEventListener('mouseenter', warnLeave);
