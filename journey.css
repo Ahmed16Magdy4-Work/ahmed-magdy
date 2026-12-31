@@ -1542,10 +1542,45 @@ h1:focus-visible, h2:focus-visible, h3:focus-visible, [tabindex="-1"]:focus-visi
   .walker-body { width: 96px; height: 112px; }
   .walker-shadow { left: 22px; width: 52px; }
 }
+/* a beat change carries its own accent, so the reaction reads even when the face
+   is already the right one: the shock at the chaos, the idea landing, the nod hello */
+.mascot.acc-shock, .mascot-mini.acc-shock {
+  animation: mascotShock .62s cubic-bezier(.2,.85,.25,1) 1, mascotSway 5.6s ease-in-out .62s infinite;
+}
+.mascot.acc-idea, .mascot-mini.acc-idea {
+  animation: mascotIdea .72s cubic-bezier(.2,.85,.25,1) 1, mascotSway 5.6s ease-in-out .72s infinite;
+}
+.mascot.acc-nod, .mascot-mini.acc-nod {
+  animation: mascotNod 1.05s ease-in-out 1, mascotSway 5.6s ease-in-out 1.05s infinite;
+}
+@keyframes mascotShock {
+  0%   { transform: translate(0, 0) scale(1, 1); }
+  16%  { transform: translate(0, -7px) scale(.97, 1.04); }
+  40%  { transform: translate(-3px, 1px) scale(1.03, .98); }
+  64%  { transform: translate(2px, -1px) scale(1, 1); }
+  100% { transform: translate(0, 0) scale(1, 1); }
+}
+@keyframes mascotIdea {
+  0%   { transform: translate(0, 0) scale(1, 1); }
+  24%  { transform: translate(0, -11px) scale(.99, 1.05); }
+  52%  { transform: translate(0, -2px) scale(1.02, .98); }
+  100% { transform: translate(0, 0) scale(1, 1); }
+}
+@keyframes mascotNod {
+  0%   { transform: translate(0, 0) rotate(0deg); }
+  28%  { transform: translate(1px, 5px) rotate(-1.6deg); }
+  58%  { transform: translate(0, 0) rotate(.5deg); }
+  78%  { transform: translate(1px, 3px) rotate(-.8deg); }
+  100% { transform: translate(0, 0) rotate(0deg); }
+}
+
 /* he asked for a character that moves: the sway is the one animation that keeps
    running when the system asks for reduced motion */
 @media (prefers-reduced-motion: reduce) {
   .mascot { animation: mascotSway 5.6s ease-in-out infinite !important; }
-  .mascot.pop { animation: mascotPop .46s ease-out 1, mascotSway 5.6s ease-in-out .46s infinite !important; }
+  .mascot.pop, .mascot-mini.pop { animation: mascotPop .46s ease-out 1, mascotSway 5.6s ease-in-out .46s infinite !important; }
+  .mascot.acc-shock, .mascot-mini.acc-shock { animation: mascotShock .62s cubic-bezier(.2,.85,.25,1) 1, mascotSway 5.6s ease-in-out .62s infinite !important; }
+  .mascot.acc-idea, .mascot-mini.acc-idea { animation: mascotIdea .72s cubic-bezier(.2,.85,.25,1) 1, mascotSway 5.6s ease-in-out .72s infinite !important; }
+  .mascot.acc-nod, .mascot-mini.acc-nod { animation: mascotNod 1.05s ease-in-out 1, mascotSway 5.6s ease-in-out 1.05s infinite !important; }
   .walker.react .mascot-hop { animation: mascotHop .34s ease-in-out 2 !important; }
 }

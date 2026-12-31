@@ -553,22 +553,64 @@
   /* his own character takes the guide's place: one pose per station, held for the
      whole station, and a squash when it changes so the swap is seen, not blinked */
   var mascotImg = document.getElementById('mascotImg');
-  var MASCOT_POSES = {
-    open: 'surprised', problem: 'thinking', system: 'heroic', automation: 'cool',
-    numbers: 'excited', person: 'cool', publishing: 'heroic', route: 'cool', cv: 'cool'
+  /* his character reacts to the beat, not only to the station. Each station opens on
+     the pose its own line calls for, and inside a scene the pose changes with the words:
+     the chaos is the shock, the pieces coming together is him working it out, and the
+     line that it became one structure is the idea landing. */
+  var MASCOT_BEATS = {
+    open:       [['heroic', 'nod']],
+    problem:    [['surprised', 'shock']],
+    system:     [['heroic', '']],
+    automation: [['cool', '']],
+    numbers:    [['excited', '']],
+    person:     [['thinking', '']],
+    publishing: [['heroic', '']],
+    route:      [['cool', '']],
+    cv:         [['heroic', 'nod']]
   };
-  var mascotPose = 'surprised';
-  function setMascotPose(id) {
-    if (!mascotImg) return;
-    var pose = MASCOT_POSES[id] || 'cool';
-    if (pose === mascotPose) return;
-    mascotPose = pose;
-    mascotImg.src = 'mascot-' + pose + '.png';
-    mascotImg.classList.remove('pop');
-    void mascotImg.offsetWidth;
-    mascotImg.classList.add('pop');
-    clearTimeout(mascotImg._popTimer);
-    mascotImg._popTimer = setTimeout(function () { mascotImg.classList.remove('pop'); }, 520);
+  var SCENE_BEATS = {
+    assemble: [[0.00, 'surprised', 'shock'], [0.46, 'thinking', ''], [0.82, 'excited', 'idea']],
+    swap:     [[0.00, 'cool', ''], [0.85, 'excited', 'idea']]
+  };
+  var scenePoseIdx = { assemble: -1, swap: -1 };
+  var mascotPose = '';
+  function mascotTargets() {
+    var list = [];
+    if (mascotImg) list.push(mascotImg);
+    if (currentSection) {
+      Array.prototype.forEach.call(document.querySelectorAll('.mascot-mini[data-for="' + currentSection + '"]'), function (m) { list.push(m); });
+    }
+    return list;
+  }
+  function setMascotPose(pose, accent) {
+    if (!pose) return;
+    var changed = pose !== mascotPose;
+    if (changed) mascotPose = pose;
+    var src = 'mascot-' + pose + '.png';
+    mascotTargets().forEach(function (el) {
+      if (changed && el.getAttribute('src') !== src) el.setAttribute('src', src);
+      el.classList.remove('pop', 'acc-shock', 'acc-idea', 'acc-nod');
+      void el.offsetWidth;
+      if (accent) el.classList.add('acc-' + accent);
+      else if (changed) el.classList.add('pop');
+      clearTimeout(el._popTimer);
+      el._popTimer = setTimeout(function () { el.classList.remove('pop', 'acc-shock', 'acc-idea', 'acc-nod'); }, 960);
+    });
+  }
+  function stationPose(id, accent) {
+    var b = MASCOT_BEATS[id] || [['cool', '']];
+    setMascotPose(b[0][0], accent ? b[0][1] : '');
+  }
+  /* the scene's own clock drives the pose, so the face cannot run ahead of the words */
+  function scenePose(key, p) {
+    var beats = SCENE_BEATS[key];
+    if (!beats) return;
+    if (currentSection !== sceneStationId(key)) return;
+    var idx = 0;
+    for (var i = 0; i < beats.length; i++) { if (p >= beats[i][0]) idx = i; }
+    if (idx === scenePoseIdx[key]) return;
+    scenePoseIdx[key] = idx;
+    setMascotPose(beats[idx][1], beats[idx][2]);
   }
   (function preloadMascot() {
     ['surprised', 'thinking', 'heroic', 'cool', 'excited'].forEach(function (n) {
@@ -948,7 +990,8 @@
         mimg.className = 'mascot-mini';
         mimg.alt = '';
         mimg.decoding = 'async';
-        mimg.src = 'mascot-' + (MASCOT_POSES[id] || 'cool') + '.png';
+        mimg.setAttribute('data-for', id);
+        mimg.src = 'mascot-' + ((MASCOT_BEATS[id] || [['cool']])[0][0]) + '.png';
         mini.appendChild(mimg);
         block.appendChild(mini);
       }
@@ -1098,7 +1141,7 @@
     }
     var line = sectionLines[id];
     walkerEl.setAttribute('data-pose', line[1]);
-    setMascotPose(id);
+    stationPose(id, true);
     bubble.textContent = fmt('bubble', '{i} of {total} · ', { i: stationOrder.indexOf(id) + 1, total: stationOrder.length }) + line[0];
     bubble.classList.add('show');
     paintCaption(line[0]);
@@ -1673,6 +1716,8 @@
 
   function resetSceneCaption(key) {
     sceneLineIdx[key] = -1;
+    scenePoseIdx[key] = -1;
+    if (currentSection === sceneStationId(key)) stationPose(sceneStationId(key), false);
     var id = sceneStationId(key);
     if (currentSection !== id) return;
     var text = sectionLines[id][0];
@@ -1693,13 +1738,13 @@
       var ca = sceneClock.assemble;
       ca.p = clamp((now - ca.t0) / ca.dur, 0, 1);
       if (ca.p >= 1) { ca.playing = false; ca.done = true; }
-      paintAssemble(); sceneCaption('assemble', ca.p); playing = true;
+      paintAssemble(); sceneCaption('assemble', ca.p); scenePose('assemble', ca.p); playing = true;
     }
     if (sceneClock.swap.playing) {
       var cs = sceneClock.swap;
       cs.p = clamp((now - cs.t0) / cs.dur, 0, 1);
       if (cs.p >= 1) { cs.playing = false; cs.done = true; }
-      paintSwap(); sceneCaption('swap', cs.p); playing = true;
+      paintSwap(); sceneCaption('swap', cs.p); scenePose('swap', cs.p); playing = true;
     }
     requestAnimationFrame(tick);
   })();
