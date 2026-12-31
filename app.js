@@ -550,6 +550,31 @@
   /* ---------------- scroll scenes ---------------- */
   var progressEl = document.getElementById('progress');
   var walkerEl = document.getElementById('walker');
+  /* his own character takes the guide's place: one pose per station, held for the
+     whole station, and a squash when it changes so the swap is seen, not blinked */
+  var mascotImg = document.getElementById('mascotImg');
+  var MASCOT_POSES = {
+    open: 'surprised', problem: 'thinking', system: 'heroic', automation: 'cool',
+    numbers: 'excited', person: 'cool', publishing: 'heroic', route: 'cool', cv: 'cool'
+  };
+  var mascotPose = 'surprised';
+  function setMascotPose(id) {
+    if (!mascotImg) return;
+    var pose = MASCOT_POSES[id] || 'cool';
+    if (pose === mascotPose) return;
+    mascotPose = pose;
+    mascotImg.src = 'mascot-' + pose + '.png';
+    mascotImg.classList.remove('pop');
+    void mascotImg.offsetWidth;
+    mascotImg.classList.add('pop');
+    clearTimeout(mascotImg._popTimer);
+    mascotImg._popTimer = setTimeout(function () { mascotImg.classList.remove('pop'); }, 520);
+  }
+  (function preloadMascot() {
+    ['surprised', 'thinking', 'heroic', 'cool', 'excited'].forEach(function (n) {
+      var i = new Image(); i.src = 'mascot-' + n + '.png';
+    });
+  })();
   var walkerBody = document.getElementById('walkerBody');
   var roadFill = document.getElementById('roadFill');
   var bubble = document.getElementById('bubble');
@@ -1067,6 +1092,7 @@
     }
     var line = sectionLines[id];
     walkerEl.setAttribute('data-pose', line[1]);
+    setMascotPose(id);
     bubble.textContent = fmt('bubble', '{i} of {total} · ', { i: stationOrder.indexOf(id) + 1, total: stationOrder.length }) + line[0];
     bubble.classList.add('show');
     paintCaption(line[0]);
@@ -1096,18 +1122,15 @@
   /* the caption owns the left end of the band, so the guide's lane starts after it
      and the two can never stand on each other */
   function captionLane() {
-    if (narrow || !bubble) return 0;
-    var bw = bubble.getBoundingClientRect().width || 0;
-    return bw ? bw + 44 : 0;
+    /* the character owns the left end of the band and the caption reads to its right,
+       so the guide's lane no longer has to clear the bubble */
+    return 0;
   }
 
   function walkTarget() {
     var w = walkerBody.offsetWidth || 84;
-    var lane = captionLane();
-    var travel = Math.max(0, window.innerWidth - w - 56 - lane);
-    var idx = stationOrder.indexOf(currentSection);
-    if (idx < 0) idx = 0;
-    return 24 + lane + WALK_ANCHORS[idx] * travel;
+    /* he stands his ground on the left instead of travelling under the station nav */
+    return 24;
   }
 
   function walkStep() {
@@ -1151,11 +1174,20 @@
         bubble.style.left = '';
         bubble.style.right = '';
         bubble.style.marginLeft = '0px';
+        bubble.style.transform = '';
       } else {
-        /* desktop: the caption sits in the band below the content, on the left edge */
-        bubble.style.left = '';
-        bubble.style.right = 'var(--pad)';
+        /* desktop: the caption reads to the right of the character, on the band's line.
+           Measured from the art itself, so it holds for every pose width and every
+           viewport instead of guessing at an offset */
+        bubble.style.left = '0px';
+        bubble.style.right = 'auto';
         bubble.style.marginLeft = '0px';
+        bubble.style.transform = 'none';
+        if (mascotImg && mascotImg.getBoundingClientRect().width) {
+          var mRight = mascotImg.getBoundingClientRect().right;
+          var bLeft = bubble.getBoundingClientRect().left;
+          bubble.style.transform = 'translate(' + Math.round(mRight + 18 - bLeft) + 'px, -6px)';
+        }
       }
     }
     roadFill.style.width = (p * 100).toFixed(2) + '%';
@@ -1285,7 +1317,7 @@
      the visitor leaves the section and comes back. The scroll position is no longer
      what drives either scene. */
   var sceneClock = {
-    assemble: { p: null, t0: 0, dur: 5600, playing: false, done: false },
+    assemble: { p: null, t0: 0, dur: 6400, playing: false, done: false },
     swap: { p: null, t0: 0, dur: 7600, playing: false, done: false }
   };
 
@@ -1371,7 +1403,7 @@
     }
     assembleNote.textContent = allPlaced
       ? T('assembleDone', 'You just did by hand what he built into a system.')
-      : (p > 0.50 ? T('assembleHalf', 'One structure a large team could actually run on.') : T('assembleNone', 'Scattered across places that do not talk to each other.'));
+      : (p > 0.82 ? T('assembleHalf', 'One structure a large team could actually run on.') : T('assembleNone', 'Scattered across places that do not talk to each other.'));
   }
 
   /* ---------------- figures: the strip travels as you scroll ---------------- */
@@ -1428,12 +1460,15 @@
       var t = (p - (START + i * STEP)) / WIN;
       var live = t >= 0 && t < 1;
       var struck = t >= 0.30;
+      /* the line stops being the one on stage the moment it is struck, so it cannot sit
+         red and bold while the counter already says the run is over */
+      var settledItem = t >= 1;
       /* the replacement shows while its line is the one being talked about, then the
          line settles struck and the finished AFTER column carries the record: one
          sentence on screen at a time, and no growing block to read around */
       var outOn = live && t >= 0.45;
       var afterOn = t >= 0.62;
-      if (struck) gone++;
+      if (settledItem) gone++;
       li.classList.toggle('live', live);
       li.classList.toggle('gone', struck);
       li.classList.toggle('wait', p >= START && p < SETTLE && !struck);
@@ -1444,7 +1479,7 @@
       var j = afterIdx[i];
       if (j >= 0) {
         afterItems[j].classList.toggle('in', afterOn || p >= SETTLE);
-        afterItems[j].classList.toggle('hit', live && afterOn);
+        afterItems[j].classList.toggle('hit', live && afterOn && !struck);
       }
     });
     /* the after lines that are not a replacement for one of the six come up last,
@@ -1596,7 +1631,7 @@
   var SCENE_LINES = {
     assemble: [
       [0.00, 'Start with the mess he walked into: tasks, owners and progress, all kept apart.'],
-      [0.24, 'Then it became one structure a large team could actually run on.']
+      [0.82, 'Then it became one structure a large team could actually run on.']
     ],
     swap: [
       [0.1375, 'PDFs handled by hand became automated PDF generation and processing.'],

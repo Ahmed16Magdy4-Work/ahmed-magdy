@@ -1510,3 +1510,41 @@ h1:focus-visible, h2:focus-visible, h3:focus-visible, [tabindex="-1"]:focus-visi
   .swap-col[data-side="before"] .list li { transition: opacity .35s ease, background .35s ease, color .35s ease, transform .35s ease !important; }
   .swap-col[data-side="after"] .list li { transition: opacity .35s ease !important; }
 }
+
+/* ---------------- his character, standing where the guide was ----------------
+   Same lane, same life: the body still breathes and bobs with the walker's own
+   animations, the picture itself sways and settles, and a pose change squashes
+   and lifts so it never reads as a pasted still. */
+.walker-body { width: 132px; height: 150px; }
+.walker-body > svg { display: none; }
+.mascot-wrap { height: 100%; display: flex; align-items: flex-end; justify-content: center; transform-origin: 50% 100%; }
+.walker.flip .mascot-wrap { transform: scaleX(-1); }
+.mascot-hop { height: 100%; transform-origin: 50% 100%; }
+.walker.react .mascot-hop { animation: mascotHop .34s ease-in-out 2; }
+.mascot { display: block; height: 100%; width: auto; transform-origin: 50% 100%; animation: mascotSway 5.6s ease-in-out infinite; }
+.mascot.pop { animation: mascotPop .46s ease-out 1, mascotSway 5.6s ease-in-out .46s infinite; }
+.walker-shadow { left: 30px; width: 72px; }
+@keyframes mascotSway {
+  0%   { transform: translate(0, 0) rotate(-1.1deg); }
+  28%  { transform: translate(1px, -3px) rotate(-.3deg); }
+  55%  { transform: translate(0, -1px) rotate(.9deg); }
+  80%  { transform: translate(-1px, -2px) rotate(.2deg); }
+  100% { transform: translate(0, 0) rotate(-1.1deg); }
+}
+@keyframes mascotHop { 0%, 100% { transform: translateY(0); } 45% { transform: translateY(-9px); } }
+@keyframes mascotPop {
+  0%   { transform: scaleY(.90) scaleX(1.06); }
+  55%  { transform: scaleY(1.05) scaleX(.97); }
+  100% { transform: scale(1); }
+}
+@media (max-width: 760px) {
+  .walker-body { width: 96px; height: 112px; }
+  .walker-shadow { left: 22px; width: 52px; }
+}
+/* he asked for a character that moves: the sway is the one animation that keeps
+   running when the system asks for reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .mascot { animation: mascotSway 5.6s ease-in-out infinite !important; }
+  .mascot.pop { animation: mascotPop .46s ease-out 1, mascotSway 5.6s ease-in-out .46s infinite !important; }
+  .walker.react .mascot-hop { animation: mascotHop .34s ease-in-out 2 !important; }
+}
