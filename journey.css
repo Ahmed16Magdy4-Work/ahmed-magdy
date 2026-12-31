@@ -1368,3 +1368,102 @@ h1:focus-visible, h2:focus-visible, h3:focus-visible, [tabindex="-1"]:focus-visi
   /* a row that is open reads as state, not as focus */
   #route .path-row.open { background: rgba(43,20,3,.035); border-radius: 10px; }
 }
+
+/* ================= 2026-12-31 · legibility and a scannable index =================
+   1. The numbers band sits on the sea, so its roles are the sea's. It was
+      inheriting the paper colours (a #2b1403 numeral, a #5a4331 label) and
+      landing near 1.6:1 against the dark teal. Cream and near-white here.
+   2. The first screen now carries his email and phone as text links and the
+      CV as a download, instead of asking for a click to find either.
+   3. A three-card index of the work sits between the opening and the journey,
+      so a reader in a hurry sees what he built and what it moved, then follows
+      any card into the station that tells it. */
+
+/* 1 · the numbers, on the sea */
+#numbers .figure-num { color: #fff6ec; }
+#numbers .figure-label { color: rgba(255, 246, 236, .92); }
+#numbers .figure-i { color: rgba(255, 246, 236, .62); }
+#numbers .figure.sel .figure-num { color: #ffffff; }
+#numbers .figures-caveat { margin-top: 26px; max-width: 54ch; color: rgba(255, 246, 236, .78); }
+@media (max-width: 820px) {
+  #numbers .figure-label { font-size: 12px; line-height: 1.4; }
+  #numbers .figure-i { font-size: 10px; }
+  #numbers .figures-caveat { margin-top: 18px; font-size: 12px; }
+}
+
+/* 2 · the first screen says how to reach him */
+.open-contact {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 4px 9px;
+  margin: 12px 0 0; font-size: 13.5px; line-height: 1.4;
+  color: rgba(255, 246, 236, .95);
+}
+.open-contact a {
+  color: #fff6ec; text-decoration: none;
+  border-bottom: 1px solid rgba(255, 246, 236, .42); padding-bottom: 1px;
+}
+.open-contact a:hover, .open-contact a:focus-visible { border-bottom-color: #fff6ec; }
+.open-contact .sep { color: rgba(255, 246, 236, .55); }
+.open-actions .btn-email { background: #fff6ec; border-color: transparent; color: var(--ink); font-weight: 500; }
+.open-actions .btn-email:hover { background: #ffffff; color: var(--ink); }
+@media (max-width: 760px) {
+  .open-contact { font-size: 13px; margin-top: 10px; }
+}
+
+/* 3 · the work, in three cards */
+.work-band {
+  position: relative; z-index: 1;
+  padding: clamp(48px, 8vh, 96px) var(--pad) clamp(36px, 6vh, 72px);
+  background: linear-gradient(to bottom,
+    rgba(9, 64, 59, 0) 0%, rgba(9, 64, 59, .90) 14%,
+    rgba(9, 64, 59, .94) 86%, rgba(9, 64, 59, 0) 100%);
+}
+.work-band .wrap { max-width: var(--max); margin: 0 auto; }
+.work-eyebrow {
+  margin: 0 0 10px; font-size: 10.5px; letter-spacing: .18em; text-transform: uppercase;
+  color: rgba(255, 246, 236, .82); font-weight: 500;
+}
+.work-title {
+  margin: 0 0 clamp(20px, 3.4vh, 34px); max-width: 22ch;
+  font-family: var(--display); font-weight: 400; font-size: clamp(25px, 3vw, 36px);
+  line-height: 1.12; letter-spacing: -.01em; color: #fff8ee;
+  text-shadow: 0 2px 24px rgba(7, 42, 39, .45);
+}
+.work-cards {
+  list-style: none; margin: 0; padding: 0;
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px;
+}
+.work-card {
+  display: flex; flex-direction: column; gap: 9px; height: 100%;
+  padding: 20px 20px 17px; border-radius: 16px;
+  background: #fff6ec; color: var(--ink); text-decoration: none;
+  box-shadow: 0 22px 44px -32px rgba(6, 42, 39, .95);
+  transition: transform .18s ease, box-shadow .18s ease;
+}
+.work-card:hover { transform: translateY(-2px); box-shadow: 0 26px 50px -30px rgba(6, 42, 39, .95); }
+.work-card:focus-visible { outline: 2px solid var(--red); outline-offset: 3px; }
+.work-k { font-size: 10.5px; letter-spacing: .18em; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.work-name { font-family: var(--display); font-size: 19px; line-height: 1.2; letter-spacing: -.01em; color: var(--ink); }
+.work-line { font-size: 13.5px; line-height: 1.5; color: var(--ink-2); }
+.work-go {
+  margin-top: auto; padding-top: 6px;
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--red); font-weight: 500;
+}
+.work-go .arr { transition: transform .18s ease; }
+.work-card:hover .work-go .arr { transform: translateX(3px); }
+.work-note { margin: 16px 0 0; font-size: 12.5px; color: rgba(255, 246, 236, .8); }
+.work-note a { color: #fff6ec; }
+@media (max-width: 820px) {
+  .work-band { padding: 34px var(--pad) 26px; background: linear-gradient(to bottom, rgba(9,64,59,0) 0%, rgba(9,64,59,.92) 6%, rgba(9,64,59,.95) 94%, rgba(9,64,59,0) 100%); }
+  .work-cards { grid-template-columns: 1fr; gap: 10px; }
+  .work-card { padding: 17px 17px 15px; }
+  .work-name { font-size: 18px; }
+  .work-line { font-size: 13px; }
+}
+
+/* the contact line costs about 26px in the first screen, and the first screen is
+   measured by the station fit: give that back above it so the opening keeps the
+   type size it had before, at every height. */
+@media (min-width: 821px) {
+  .station-hero .open-tags { margin-bottom: clamp(14px, 3.6vh, 40px); }
+}

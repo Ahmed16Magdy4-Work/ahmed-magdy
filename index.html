@@ -26,7 +26,9 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231f7d75'/%3E%3Ctext x='32' y='43' font-family='Georgia,serif' font-size='26' fill='%23fee2ca' text-anchor='middle'%3EAM%3C/text%3E%3C/svg%3E">
 <link rel="icon" type="image/png" sizes="512x512" href="./favicon.png">
 <link rel="apple-touch-icon" href="./favicon.png">
-<link rel="stylesheet" href="./journey.css?v=20261230a">
+<link rel="stylesheet" href="./journey.css?v=20261231a">
+<link rel="preload" as="font" type="font/woff2" href="./font-aime-400.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="./font-gt-america-400.woff2" crossorigin>
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -156,16 +158,55 @@
       <a class="open-more" href="#numbers">The other five are in the numbers station<span class="arr" aria-hidden="true">&#8594;</span></a>
       <p class="open-now">Operations Specialist, Operations and Systems · ElKheta · since January 2024 · Alexandria, Egypt</p>
       <p class="open-avail">I am open to operations, project and systems roles. I can start immediately, and I am open to relocating.</p>
+      <p class="open-contact">
+        <a href="mailto:Ahmed16magdy4@gmail.com">Ahmed16magdy4@gmail.com</a>
+        <span class="sep" aria-hidden="true">&middot;</span>
+        <a href="tel:+201060478072">+20 106 047 8072</a>
+      </p>
       <div class="open-actions">
+        <a class="btn btn-quiet btn-small btn-email" href="mailto:Ahmed16magdy4@gmail.com?subject=Operations%20and%20project%20roles">Email Ahmed</a>
+        <a class="btn btn-quiet btn-small" href="./cv.pdf" download="Ahmed Magdy.pdf">Download the CV</a>
         <button class="btn btn-quiet btn-small" id="heroCv" type="button">Read the CV</button>
         <a class="btn btn-quiet btn-small" href="#route">Experience</a>
-        <a class="btn btn-quiet btn-small" href="mailto:Ahmed16magdy4@gmail.com">Contact</a>
-        <a class="btn btn-quiet btn-small" href="./read.html">Read it as a page</a>
       </div>
       <div class="open-foot">
         <button class="btn btn-primary btn-start" id="startRoute" type="button">Start the route</button>
       </div>
     </div>
+    </div>
+  </section>
+
+  <section class="work-band" aria-labelledby="workTitle">
+    <div class="wrap">
+      <p class="work-eyebrow">Selected work</p>
+      <h2 class="work-title" id="workTitle">Three things I built, and what each one moved.</h2>
+      <ol class="work-cards">
+        <li>
+          <a class="work-card" href="#system">
+            <span class="work-k">01</span>
+            <span class="work-name">Task and production management system</span>
+            <span class="work-line">Built from the ground up for an operation of 300+ employees and 200k+ videos, so tasks, owners and progress sit in one place.</span>
+            <span class="work-go">Read the case<span class="arr" aria-hidden="true">&#8594;</span></span>
+          </a>
+        </li>
+        <li>
+          <a class="work-card" href="#automation">
+            <span class="work-k">02</span>
+            <span class="work-name">Automation and reporting</span>
+            <span class="work-line">50&ndash;60% less repetitive operational work in targeted workflows, and 40%+ fewer data-entry errors.</span>
+            <span class="work-go">Read the case<span class="arr" aria-hidden="true">&#8594;</span></span>
+          </a>
+        </li>
+        <li>
+          <a class="work-card" href="#publishing">
+            <span class="work-k">03</span>
+            <span class="work-name">Publishing workflow</span>
+            <span class="work-line">Publishing moved from a set of manual steps to one workflow with status, verification and a record of each operation.</span>
+            <span class="work-go">Read the case<span class="arr" aria-hidden="true">&#8594;</span></span>
+          </a>
+        </li>
+      </ol>
+      <p class="work-note">Each case is written up further down, with the screens it runs on. <a href="#numbers">All seven numbers</a></p>
     </div>
   </section>
 
@@ -332,6 +373,7 @@
           <div class="figure"><span class="figure-i">07</span><span class="figure-num">200k+</span><span class="figure-label">videos in the production operation in scope</span></div>
         </div>
       </div>
+      <p class="caveat figures-caveat">These are previously reported operational results. They are not independently audited statistics.</p>
       <div class="figure-src" id="figureSrc" hidden>
         <p class="label" id="figureSrcTitle"></p>
         <p class="body" id="figureSrcBody"></p>
