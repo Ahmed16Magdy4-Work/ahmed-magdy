@@ -940,10 +940,16 @@
       if (!host) return;
       var block = document.createElement('div');
       block.className = 'station-guide';
-      if (sourceSvg && narrow) {
+      if (narrow) {
+        /* the same character, at the size the station line can hold on a phone */
         var mini = document.createElement('span');
         mini.className = 'guide-mini';
-        mini.appendChild(sourceSvg.cloneNode(true));
+        var mimg = document.createElement('img');
+        mimg.className = 'mascot-mini';
+        mimg.alt = '';
+        mimg.decoding = 'async';
+        mimg.src = 'mascot-' + (MASCOT_POSES[id] || 'cool') + '.png';
+        mini.appendChild(mimg);
         block.appendChild(mini);
       }
       var cap = document.createElement('p');
