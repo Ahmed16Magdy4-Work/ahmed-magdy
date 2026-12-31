@@ -590,6 +590,7 @@
     mascotTargets().forEach(function (el) {
       if (changed && el.getAttribute('src') !== src) el.setAttribute('src', src);
       el.classList.remove('pop', 'acc-shock', 'acc-idea', 'acc-nod');
+      el.classList.toggle('think', pose === 'thinking');
       void el.offsetWidth;
       if (accent) el.classList.add('acc-' + accent);
       else if (changed) el.classList.add('pop');
@@ -616,16 +617,22 @@
      needed one system, a bulb comes up over his head, flickers, and holds lit */
   var ideaBulb = document.getElementById('ideaBulb');
   var bulbState = '';
-  var BULB_FLICKER_AT = 0.66;
-  var BULB_LIT_AT = 0.74;
+  /* the narration for this station is 5.96s: the line runs to 5.53s, then silence.
+     the bulb arrives as he says the last words and lights as the sentence ends, so it
+     is cued by the voice itself rather than by a guessed offset. With the sound off
+     it falls back to the scene clock, where the line arrives at 0.82. */
+  var BULB_VOICE_ARRIVE = 5.24;
+  var BULB_VOICE_LIT = 5.66;
+  var BULB_ARRIVE_AT = 0.72;
+  var BULB_LIT_AT = 0.82;
   function applyBulb(state) {
     var targets = [];
     if (ideaBulb) targets.push(ideaBulb);
     /* the bulb belongs to the problem station only: it never rides along to another one */
     Array.prototype.forEach.call(document.querySelectorAll('.idea-bulb[data-for="problem"]'), function (b) { targets.push(b); });
     targets.forEach(function (el) {
-      el.classList.remove('flicker', 'lit');
-      if (state === 'flicker' || state === 'lit') el.classList.add(state);
+      el.classList.remove('arrive', 'lit');
+      if (state === 'arrive' || state === 'lit') el.classList.add(state);
     });
   }
   function paintIdeaBulb(state) {
@@ -635,12 +642,21 @@
   }
   /* a bulb built after the beat has already passed still shows the state it is in */
   function syncIdeaBulb() { if (bulbState) applyBulb(bulbState); }
+  function voiceClock() {
+    if (!soundOn || !voiceEl || voiceEl.paused) return -1;
+    var src = voiceEl.getAttribute('src') || '';
+    if (src.indexOf('problem.mp3') === -1) return -1;
+    var t = voiceEl.currentTime;
+    return (isFinite(t) && t > 0) ? t : -1;
+  }
   function sceneBulb(p) {
     if (currentSection !== 'problem') return;
     if (p < 0) { paintIdeaBulb('off'); return; }
-    if (p >= BULB_LIT_AT) paintIdeaBulb('lit');
-    else if (p >= BULB_FLICKER_AT) paintIdeaBulb('flicker');
-    else paintIdeaBulb('off');
+    var vt = voiceClock();
+    var arrive, lit;
+    if (vt >= 0) { arrive = vt >= BULB_VOICE_ARRIVE; lit = vt >= BULB_VOICE_LIT; }
+    else { arrive = p >= BULB_ARRIVE_AT; lit = p >= BULB_LIT_AT; }
+    paintIdeaBulb(lit ? 'lit' : (arrive ? 'arrive' : 'off'));
   }
   (function preloadMascot() {
     ['surprised', 'thinking', 'heroic', 'cool', 'excited'].forEach(function (n) {
@@ -1785,6 +1801,7 @@
       if (cs.p >= 1) { cs.playing = false; cs.done = true; }
       paintSwap(); sceneCaption('swap', cs.p); scenePose('swap', cs.p); playing = true;
     }
+    if (currentSection === 'problem') sceneBulb(sceneClock.assemble.p === null ? 0 : sceneClock.assemble.p);
     requestAnimationFrame(tick);
   })();
 
