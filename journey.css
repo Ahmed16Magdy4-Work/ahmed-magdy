@@ -929,7 +929,11 @@ html.kbd-nav .path-row:focus-visible { outline: 2px solid var(--red); outline-of
    Sits with the guide, never on type. Off by default: the caption is always readable,
    the voice only speaks after the visitor asks for it and then taps a station. */
 .sound {
-  position: absolute; right: 22px; bottom: 20px; z-index: 60; pointer-events: auto;
+  /* the station nav is fixed to the same corner, so the pill stacks above it
+     instead of sharing its space: one column, right-aligned, never overlapping
+     at any width. The clearance is the nav's own footprint (14px inset + ~34px
+     bar + a gap). */
+  position: absolute; right: 14px; bottom: 60px; z-index: 60; pointer-events: auto;
   display: inline-flex; align-items: center; gap: 7px; height: 34px; padding: 0 13px 0 11px;
   border-radius: 999px; border: 1px solid rgba(43,20,3,.14); cursor: pointer;
   background: rgba(255,246,236,.94); color: var(--ink);
