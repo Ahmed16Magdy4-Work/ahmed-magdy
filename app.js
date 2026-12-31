@@ -1169,9 +1169,32 @@
   var beforeItems = Array.prototype.slice.call(document.querySelectorAll('.swap-col[data-side="before"] li'));
   var afterItems = Array.prototype.slice.call(document.querySelectorAll('.swap-col[data-side="after"] li'));
 
-  var scatterX = [-0.36, 0.3, -0.2, 0.34, -0.32, 0.12, 0.3, -0.02];
-  var scatterY = [-0.3, -0.34, 0.02, -0.12, 0.28, 0.36, 0.14, 0.04];
-  var scatterR = [-7, 6, -3, 8, -9, 4, -5, 0];
+  /* the mess, the answer, the tidy: one scroll beat, no timers.
+     The chips sit in a hand-tossed mess and drift a little; the answer lands at the top
+     of the stage; then each chip travels to its place in an ordered board, one after the
+     other, and the frame closes behind them. It ends tidied and stays tidied: nothing
+     loops, and scrolling back up plays it backwards. */
+  var CHAOS = [
+    /* x and y as a fraction of the stage, rotation, scale */
+    [-0.30, -0.30, -6.5, 0.97],
+    [ 0.25, -0.22,  7.0, 1.00],
+    [-0.20, -0.02, -3.0, 0.99],
+    [ 0.18,  0.12,  5.0, 0.96],
+    [-0.28,  0.33, -8.0, 1.00],
+    [ 0.30, -0.06,  4.0, 0.97],
+    [ 0.02,  0.26, -4.0, 0.98]
+  ];
+  var SLOT_Y = [0.32, 0.49, 0.66, 0.83];
+  var PILL_Y = 0.11;
+  function slotFor(i) {
+    if (i === 6) return [0.50, SLOT_Y[3]];
+    return [i % 2 === 0 ? 0.27 : 0.73, SLOT_Y[Math.floor(i / 2)]];
+  }
+  /* a short, quiet overshoot: the chip arrives and settles, it does not bounce */
+  function easeSettle(t) {
+    var u = t - 1;
+    return 1 + 2.2 * u * u * u + 1.2 * u * u;
+  }
 
   function sceneProgress(el) {
     var rect = el.getBoundingClientRect();
@@ -1187,16 +1210,26 @@
     if (!narrow && total > 60) return sceneProgress(assembleScene);
     var r = scatter.getBoundingClientRect();
     var vh = window.innerHeight || 800;
-    var start = vh * 0.55;
-    var span = Math.max(240, r.height * 0.9);
+    var start = vh * 0.92;
+    var span = Math.max(260, vh * 0.55);
     return clamp((start - r.top) / span, 0, 1);
   }
 
+  /* where each piece will sit once tidied, measured as it is drawn */
+  var bounds = { l: 1e4, r: -1e4, t: 1e4, b: -1e4 };
+  var pillHalf = 17;
+  function box(i, cx, cy, el) {
+    var hw = (el.offsetWidth || 80) / 2, hh = (el.offsetHeight || 34) / 2;
+    if (i === 7) pillHalf = hh;
+    bounds.l = Math.min(bounds.l, cx - hw);
+    bounds.r = Math.max(bounds.r, cx + hw);
+    bounds.t = Math.min(bounds.t, cy - hh);
+    bounds.b = Math.max(bounds.b, cy + hh);
+  }
+
   function paintAssemble() {
-    /* three beats, all of them on scroll, none of them a timer:
-       0.00-0.34 the mess, drifting on its own; 0.34-0.50 one structure arrives on its own
-       beat; 0.54-0.82 the fragments line up behind it and the frame closes. */
     var p = reduce ? 1 : assembleProgress();
+    bounds = { l: 1e4, r: -1e4, t: 1e4, b: -1e4 };
     if (narrow) {
       /* the phone stylesheet turns the scatter into a flat list; the sequence needs a
          fixed stage, so the box is given one here rather than in the stylesheet */
@@ -1208,54 +1241,75 @@
     }
     var w = scatter.clientWidth;
     var h = scatter.clientHeight;
-    var arrive = clamp((p - 0.34) / 0.14, 0, 1);
-    var order = clamp((p - 0.54) / 0.28, 0, 1);
+    var lean = clamp((p - 0.16) / 0.22, 0, 1);     /* the mess starts leaning in */
+    var arrive = clamp((p - 0.24) / 0.14, 0, 1);   /* the answer lands */
+    var close = clamp((p - 0.52) / 0.22, 0, 1);    /* the board closes behind it */
     frags.forEach(function (f, i) {
       /* the phone stylesheet parks the chips in a flat list; the sequence needs them
          where the scroll puts them, so the inline values carry the important flag */
       f.style.setProperty('position', 'absolute', 'important');
       var placed = f.classList.contains('placed');
-      var chaosX = scatterX[i] * w + Math.sin(p * 4.2 + i * 1.7) * 13;
-      var chaosY = scatterY[i] * h + Math.cos(p * 3.6 + i * 2.1) * 9;
-      var chaosR = scatterR[i] + Math.sin(p * 2.4 + i) * 2.5;
-      var chaosS = 0.94 + (i % 3) * 0.055;
       if (i === 7) {
-        /* the structure is not one of the fragments: it arrives after them */
+        /* the structure is not one of the fragments: it arrives first, and it stays */
         var a = placed ? 1 : arrive;
+        var ae = 1 - Math.pow(1 - a, 3);
         f.style.setProperty('opacity', a.toFixed(2), 'important');
-        f.style.setProperty('transform', 'translate(-50%, -50%) translate(0px, ' + ((1 - a) * 16 - 0.34 * h).toFixed(1) + 'px) scale(' + (0.82 + 0.18 * a).toFixed(3) + ')', 'important');
+        f.style.setProperty('transform', 'translate(-50%, -50%) translate(0px, ' + (((PILL_Y - 0.5) * h) + (1 - ae) * 26).toFixed(1) + 'px) scale(' + (0.86 + 0.14 * ae).toFixed(3) + ')', 'important');
         f.style.pointerEvents = a > 0.4 ? '' : 'none';
         f.setAttribute('aria-hidden', a > 0.4 ? 'false' : 'true');
+        f.style.zIndex = '20';
+        box(7, w / 2, PILL_Y * h, f);
         return;
       }
-      var col = i % 2;
-      var row = Math.floor(i / 2);
-      var lastAlone = (i === 6);
-      var slotX = (lastAlone ? 0.5 : (col === 0 ? 0.27 : 0.73)) * w - w / 2;
-      var slotY = (0.30 + row * 0.185) * h - h / 2;
-      var t = placed ? 1 : order;
-      var e = 1 - Math.pow(1 - t, 3);
-      var x = lerp(chaosX, slotX, e);
-      var y = lerp(chaosY, slotY, e);
-      var r = lerp(chaosR, 0, e);
-      var sc = lerp(chaosS, 1, e);
-      var o = lerp(0.78, 1, clamp(p * 1.6, 0, 1));
+      var c = CHAOS[i];
+      /* the widest chip sets the edge: nothing may leave the stage at any width */
+      var half = (f.offsetWidth || 80) / 2 + 6;
+      var limit = Math.max(0, w / 2 - half);
+      var cx = clamp(c[0] * w, -limit, limit);
+      /* in the mess the chips drift a little, and the drift calms as the answer lands */
+      var drift = (1 - lean) * 7;
+      var chX = cx + Math.sin(p * 3.4 + i * 1.7) * drift;
+      var chY = c[1] * h + Math.cos(p * 2.9 + i * 2.1) * drift * 0.8;
+      var chR = c[2] * (1 - 0.55 * lean) + Math.sin(p * 2.2 + i) * 1.6 * (1 - lean);
+      /* then the mess leans toward the answer before it lines up under it */
+      chX = lerp(chX, chX * 0.9, lean);
+      chY = lerp(chY, chY * 0.94 + (PILL_Y - 0.5) * h * 0.08, lean);
+      var s = slotFor(i);
+      var sx = clamp(s[0] * w - w / 2, -limit, limit);
+      var sy = (s[1] - 0.5) * h;
+      /* one chip after another, in reading order, so the tidy reads as a sequence */
+      var t = placed ? 1 : clamp((p - (0.38 + i * 0.026)) / 0.22, 0, 1);
+      var e = t <= 0 ? 0 : (t >= 1 ? 1 : easeSettle(t));
+      var x = lerp(chX, sx, e);
+      var y = lerp(chY, sy, e);
+      var r = lerp(chR, 0, e);
+      var sc = lerp(c[3], 1, e);
       f.style.setProperty('transform', 'translate(-50%, -50%) translate(' + x.toFixed(1) + 'px, ' + y.toFixed(1) + 'px) rotate(' + r.toFixed(2) + 'deg) scale(' + sc.toFixed(3) + ')', 'important');
-      f.style.setProperty('opacity', o.toFixed(2), 'important');
+      f.style.setProperty('opacity', '1', 'important');
+      f.style.zIndex = String(10 + i);
+      box(i, w / 2 + sx, h / 2 + sy, f);
     });
+    /* the board closes around what is actually on it, at every width */
+    var pad = Math.max(14, Math.round(w * 0.03));
+    scatter.style.setProperty('--fb-t', Math.max(0, bounds.t - pad).toFixed(1) + 'px');
+    scatter.style.setProperty('--fb-r', Math.max(0, w - (bounds.r + pad)).toFixed(1) + 'px');
+    scatter.style.setProperty('--fb-b', Math.max(0, h - (bounds.b + pad)).toFixed(1) + 'px');
+    scatter.style.setProperty('--fb-l', Math.max(0, bounds.l - pad).toFixed(1) + 'px');
+    scatter.style.setProperty('--sp-t', (PILL_Y * h + pillHalf + 9).toFixed(1) + 'px');
+    scatter.style.setProperty('--sp-b', Math.max(0, h - (bounds.b + pad)).toFixed(1) + 'px');
     var allPlaced = frags.every(function (f) { return f.classList.contains('placed'); });
-    var solved = allPlaced || order > 0.72;
-    scatter.classList.toggle('solved', solved);
     scatter.classList.toggle('arrived', arrive > 0.5);
+    scatter.classList.toggle('tidy', close > 0.25);
+    scatter.classList.toggle('solved', allPlaced || close > 0.6);
     if (assembleHint) {
-      /* once the structure has done the job there is nothing left to tap */
-      var hintOut = clamp((order - 0.3) / 0.3, 0, 1);
+      /* once the pieces tidy themselves there is nothing left to tap */
+      var hintOut = clamp((p - 0.40) / 0.22, 0, 1);
       assembleHint.style.opacity = (1 - hintOut).toFixed(2);
       assembleHint.setAttribute('aria-hidden', hintOut > 0.6 ? 'true' : 'false');
     }
     assembleNote.textContent = allPlaced
       ? T('assembleDone', 'You just did by hand what he built into a system.')
-      : (p > 0.6 ? T('assembleHalf', 'One structure a large team could actually run on.') : T('assembleNone', 'Scattered across places that do not talk to each other.'));
+      : (p > 0.50 ? T('assembleHalf', 'One structure a large team could actually run on.') : T('assembleNone', 'Scattered across places that do not talk to each other.'));
   }
 
   /* ---------------- figures: the strip travels as you scroll ---------------- */
