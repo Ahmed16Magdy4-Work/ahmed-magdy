@@ -55,6 +55,9 @@
       if (mine !== token) return;
       next.src = it.src;
       next.alt = it.alt;
+      if (next.naturalWidth && next.naturalHeight) {
+        stage.style.setProperty('--lb-ar', next.naturalWidth + ' / ' + next.naturalHeight);
+      }
       /* a synchronous reflow, not a frame: the fade must not depend on rAF */
       void next.offsetWidth;
       next.classList.add('on');
@@ -132,16 +135,21 @@
   nextBtn.addEventListener('click', function () { show(index + 1); });
   prevBtn.addEventListener('click', function () { show(index - 1); });
 
-  /* one finger, either direction, and a tap does not move anything */
+  /* one finger, either direction. The move is taken the moment the gesture passes
+     the threshold, so a swipe never depends on the finger lifting cleanly. */
+  var swipeFrom = null;
   stage.addEventListener('pointerdown', function (e) {
-    stage.dataset.x = e.clientX;
-    stage.dataset.y = e.clientY;
+    swipeFrom = { x: e.clientX, y: e.clientY };
   });
-  stage.addEventListener('pointerup', function (e) {
-    var x0 = parseFloat(stage.dataset.x || '0');
-    var y0 = parseFloat(stage.dataset.y || '0');
-    var dx = e.clientX - x0;
-    var dy = e.clientY - y0;
-    if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy)) show(index + (dx < 0 ? 1 : -1));
+  stage.addEventListener('pointermove', function (e) {
+    if (!swipeFrom) return;
+    var dx = e.clientX - swipeFrom.x;
+    var dy = e.clientY - swipeFrom.y;
+    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.3) {
+      swipeFrom = null;
+      show(index + (dx < 0 ? 1 : -1));
+    }
   });
+  stage.addEventListener('pointerup', function () { swipeFrom = null; });
+  stage.addEventListener('pointercancel', function () { swipeFrom = null; });
 })();
