@@ -1111,6 +1111,9 @@ h3, .path-title, .cv-role-head { color: var(--c-headline); }
   }
   .guide-mini { flex: none; width: 58px; height: 72px; display: block; }
   .mascot-mini { height: 100%; width: auto; display: block; transform-origin: 50% 100%; animation: mascotSway 5.6s ease-in-out infinite; }
+  .guide-mini { position: relative; }
+  .guide-mini .idea-bulb { width: 22px; height: 28px; bottom: calc(100% - 6px); }
+
   .guide-mini svg { width: 100%; height: 100%; display: block; overflow: hidden; }
   .guide-mini .eye, .guide-mini .wheel, .guide-mini .antenna-ball { animation: none; }
   .station-guide .station-caption { margin: 0; flex: 1 1 auto; max-width: none; }
@@ -1525,6 +1528,38 @@ h1:focus-visible, h2:focus-visible, h3:focus-visible, [tabindex="-1"]:focus-visi
 .mascot { display: block; height: 100%; width: auto; transform-origin: 50% 100%; animation: mascotSway 5.6s ease-in-out infinite; }
 .mascot.pop { animation: mascotPop .46s ease-out 1, mascotSway 5.6s ease-in-out .46s infinite; }
 .walker-shadow { left: 30px; width: 72px; }
+/* the idea beat: a bulb over his head, drawn in the page's own cream and warm light,
+   coming up dim, flickering once, then holding lit while he stands there thinking */
+.idea-bulb {
+  position: absolute; left: 50%; bottom: calc(100% - 6px); z-index: 3;
+  width: 34px; height: 44px; pointer-events: none;
+  transform: translateX(-50%) scale(.55); transform-origin: 50% 100%;
+  opacity: 0; transition: opacity .28s ease, transform .42s cubic-bezier(.2,.9,.25,1);
+}
+.idea-bulb svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.idea-bulb .glass { fill: rgba(254,226,202,.10); stroke: rgba(254,226,202,.85); stroke-width: 1.9; }
+.idea-bulb .filament, .idea-bulb .base { fill: none; stroke: rgba(254,226,202,.85); stroke-width: 1.7; stroke-linecap: round; }
+.idea-glow {
+  position: absolute; left: 50%; top: 34%; width: 150%; height: 150%;
+  transform: translate(-50%, -50%) scale(.55); border-radius: 999px;
+  background: radial-gradient(circle, rgba(255,203,124,.60) 0%, rgba(255,190,110,.22) 42%, rgba(255,190,110,0) 72%);
+  opacity: 0; transition: opacity .35s ease, transform .5s ease;
+}
+.idea-bulb.flicker { opacity: 1; animation: bulbFlicker .66s steps(1, end) 1 both; }
+.idea-bulb.lit { opacity: 1; transform: translateX(-50%) scale(1); }
+.idea-bulb.lit .glass { fill: rgba(255,205,124,.92); stroke: #ffe7bd; }
+.idea-bulb.lit .filament, .idea-bulb.lit .base { stroke: #ffe7bd; }
+.idea-bulb.lit svg { filter: drop-shadow(0 0 7px rgba(255,190,100,.65)); }
+.idea-bulb.lit .idea-glow { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+@keyframes bulbFlicker {
+  0%   { opacity: 0; transform: translateX(-50%) scale(.62); }
+  18%  { opacity: .95; transform: translateX(-50%) scale(.78); }
+  34%  { opacity: .18; }
+  52%  { opacity: 1; transform: translateX(-50%) scale(.9); }
+  68%  { opacity: .38; }
+  100% { opacity: 1; transform: translateX(-50%) scale(1); }
+}
+
 @keyframes mascotSway {
   0%   { transform: translate(0, 0) rotate(-1.1deg); }
   28%  { transform: translate(1px, -3px) rotate(-.3deg); }
@@ -1583,4 +1618,5 @@ h1:focus-visible, h2:focus-visible, h3:focus-visible, [tabindex="-1"]:focus-visi
   .mascot.acc-idea, .mascot-mini.acc-idea { animation: mascotIdea .72s cubic-bezier(.2,.85,.25,1) 1, mascotSway 5.6s ease-in-out .72s infinite !important; }
   .mascot.acc-nod, .mascot-mini.acc-nod { animation: mascotNod 1.05s ease-in-out 1, mascotSway 5.6s ease-in-out 1.05s infinite !important; }
   .walker.react .mascot-hop { animation: mascotHop .34s ease-in-out 2 !important; }
+  .idea-bulb.flicker { animation: bulbFlicker .66s steps(1, end) 1 both !important; }
 }

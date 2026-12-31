@@ -569,7 +569,7 @@
     cv:         [['heroic', 'nod']]
   };
   var SCENE_BEATS = {
-    assemble: [[0.00, 'surprised', 'shock'], [0.46, 'thinking', ''], [0.82, 'excited', 'idea']],
+    assemble: [[0.00, 'surprised', 'shock'], [0.46, 'thinking', ''], [0.82, 'thinking', 'idea']],
     swap:     [[0.00, 'cool', ''], [0.85, 'excited', 'idea']]
   };
   var scenePoseIdx = { assemble: -1, swap: -1 };
@@ -611,6 +611,36 @@
     if (idx === scenePoseIdx[key]) return;
     scenePoseIdx[key] = idx;
     setMascotPose(beats[idx][1], beats[idx][2]);
+  }
+  /* the idea is staged, not swapped: at the beat where he works out that the mess
+     needed one system, a bulb comes up over his head, flickers, and holds lit */
+  var ideaBulb = document.getElementById('ideaBulb');
+  var bulbState = '';
+  var BULB_FLICKER_AT = 0.66;
+  var BULB_LIT_AT = 0.74;
+  function applyBulb(state) {
+    var targets = [];
+    if (ideaBulb) targets.push(ideaBulb);
+    /* the bulb belongs to the problem station only: it never rides along to another one */
+    Array.prototype.forEach.call(document.querySelectorAll('.idea-bulb[data-for="problem"]'), function (b) { targets.push(b); });
+    targets.forEach(function (el) {
+      el.classList.remove('flicker', 'lit');
+      if (state === 'flicker' || state === 'lit') el.classList.add(state);
+    });
+  }
+  function paintIdeaBulb(state) {
+    if (state === bulbState) return;
+    bulbState = state;
+    applyBulb(state);
+  }
+  /* a bulb built after the beat has already passed still shows the state it is in */
+  function syncIdeaBulb() { if (bulbState) applyBulb(bulbState); }
+  function sceneBulb(p) {
+    if (currentSection !== 'problem') return;
+    if (p < 0) { paintIdeaBulb('off'); return; }
+    if (p >= BULB_LIT_AT) paintIdeaBulb('lit');
+    else if (p >= BULB_FLICKER_AT) paintIdeaBulb('flicker');
+    else paintIdeaBulb('off');
   }
   (function preloadMascot() {
     ['surprised', 'thinking', 'heroic', 'cool', 'excited'].forEach(function (n) {
@@ -991,6 +1021,12 @@
         mimg.alt = '';
         mimg.decoding = 'async';
         mimg.setAttribute('data-for', id);
+        var mb = document.createElement('span');
+        mb.className = 'idea-bulb';
+        mb.setAttribute('data-for', id);
+        mb.setAttribute('aria-hidden', 'true');
+        mb.innerHTML = '<span class="idea-glow"></span>' + (ideaBulb ? ideaBulb.querySelector('svg').outerHTML : '');
+        mini.appendChild(mb);
         mimg.src = 'mascot-' + ((MASCOT_BEATS[id] || [['cool']])[0][0]) + '.png';
         mini.appendChild(mimg);
         block.appendChild(mini);
@@ -1003,6 +1039,7 @@
       host.appendChild(block);
     });
     if (narrow) {
+      syncIdeaBulb();
       var top = document.querySelector('.top');
       var hire = top && top.querySelector('.hire');
       if (top && soundBtn && hire) top.insertBefore(soundBtn, hire);
@@ -1142,6 +1179,7 @@
     var line = sectionLines[id];
     walkerEl.setAttribute('data-pose', line[1]);
     stationPose(id, true);
+    if (id === 'problem') syncIdeaBulb(); else paintIdeaBulb('off');
     bubble.textContent = fmt('bubble', '{i} of {total} · ', { i: stationOrder.indexOf(id) + 1, total: stationOrder.length }) + line[0];
     bubble.classList.add('show');
     paintCaption(line[0]);
@@ -1366,7 +1404,7 @@
      the visitor leaves the section and comes back. The scroll position is no longer
      what drives either scene. */
   var sceneClock = {
-    assemble: { p: null, t0: 0, dur: 6400, playing: false, done: false },
+    assemble: { p: null, t0: 0, dur: 7600, playing: false, done: false },
     swap: { p: null, t0: 0, dur: 7600, playing: false, done: false }
   };
 
@@ -1717,6 +1755,7 @@
   function resetSceneCaption(key) {
     sceneLineIdx[key] = -1;
     scenePoseIdx[key] = -1;
+    if (key === 'assemble') sceneBulb(-1);
     if (currentSection === sceneStationId(key)) stationPose(sceneStationId(key), false);
     var id = sceneStationId(key);
     if (currentSection !== id) return;
@@ -1738,7 +1777,7 @@
       var ca = sceneClock.assemble;
       ca.p = clamp((now - ca.t0) / ca.dur, 0, 1);
       if (ca.p >= 1) { ca.playing = false; ca.done = true; }
-      paintAssemble(); sceneCaption('assemble', ca.p); scenePose('assemble', ca.p); playing = true;
+      paintAssemble(); sceneCaption('assemble', ca.p); scenePose('assemble', ca.p); sceneBulb(ca.p); playing = true;
     }
     if (sceneClock.swap.playing) {
       var cs = sceneClock.swap;
