@@ -1,0 +1,89 @@
+/* ================= the four system screens, opened in place =================
+   The band's links keep their href and target, so with JavaScript off they still
+   open the full PNG in a tab. With JavaScript the click is taken over: the image
+   opens over the page, the visitor moves through the four, and closing puts them
+   back exactly where they were. Nothing here is in the page's flow while closed,
+   so the rest of the page cannot shift. */
+
+.lb {
+  position: fixed; inset: 0; width: 100%; height: 100%;
+  max-width: none; max-height: none; margin: 0; padding: 0;
+  border: 0; background: transparent; color: #fff6ec;
+  opacity: 0; transform: scale(.994);
+  transition: opacity .24s ease, transform .24s ease;
+  touch-action: none;
+}
+.lb.is-open { opacity: 1; transform: none; }
+.lb::backdrop { background: rgba(6, 42, 39, 0); transition: background .24s ease; }
+.lb.is-open::backdrop { background: rgba(6, 42, 39, .94); }
+
+.lb-inner {
+  position: relative; height: 100%;
+  display: flex; flex-direction: column;
+  padding: 52px clamp(12px, 3vw, 28px) 16px;
+  gap: 10px;
+}
+
+.lb-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.lb-count {
+  font-size: 11px; letter-spacing: .16em; text-transform: uppercase;
+  color: rgba(255, 246, 236, .8); font-variant-numeric: tabular-nums;
+}
+
+.lb-close, .lb-nav {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 44px; height: 44px; border-radius: 999px; cursor: pointer;
+  border: 1px solid rgba(255, 246, 236, .34); background: rgba(255, 246, 236, .1); color: #fff6ec;
+  transition: background .18s ease, border-color .18s ease;
+}
+.lb-close:hover, .lb-nav:hover { background: rgba(255, 246, 236, .2); border-color: rgba(255, 246, 236, .6); }
+.lb-close:focus-visible, .lb-nav:focus-visible { outline: 2px solid #fff6ec; outline-offset: 3px; }
+.lb-close svg, .lb-nav svg {
+  width: 20px; height: 20px; fill: none; stroke: currentColor;
+  stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round;
+}
+
+.lb-stage { position: relative; flex: 1 1 auto; min-height: 0; }
+.lb-img {
+  position: absolute; inset: 0; margin: auto;
+  max-width: 100%; max-height: 100%; width: auto; height: auto;
+  object-fit: contain; opacity: 0; transition: opacity .28s ease;
+  border-radius: 10px; border: 1px solid rgba(255, 246, 236, .22);
+  background: #0d2b28;
+  box-shadow: 0 40px 90px -50px #000;
+}
+.lb-img.on { opacity: 1; }
+
+.lb-cap {
+  margin: 0 auto; max-width: min(78ch, 100%);
+  font-size: 13.5px; line-height: 1.55; color: rgba(255, 246, 236, .92); text-align: center;
+}
+
+.lb-arrows { display: flex; align-items: center; justify-content: center; gap: 14px; }
+
+@media (min-width: 821px) {
+  .lb-inner { padding: 20px clamp(70px, 6vw, 96px) 20px; }
+  .lb-bar {
+    position: absolute; top: 16px; left: clamp(70px, 6vw, 96px); right: clamp(70px, 6vw, 96px);
+  }
+  .lb-arrows {
+    position: absolute; left: 0; right: 0; top: 50%; transform: translateY(-50%);
+    justify-content: space-between; padding: 0 14px; pointer-events: none;
+  }
+  .lb-arrows .lb-nav { pointer-events: auto; }
+  .lb-cap { font-size: 14px; }
+}
+
+@media (max-width: 820px) {
+  .lb-inner { padding: 46px 12px 14px; }
+  .lb-cap { font-size: 12.5px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lb, .lb::backdrop, .lb-img, .lb-close, .lb-nav { transition: none !important; }
+}
+
+/* the page behind the dialog must not move, and must not jump when it unlocks */
+html.lb-open { overflow: hidden; }
+html.lb-open body { padding-right: var(--lb-sb, 0px); }
+html.lb-open .top { padding-right: calc(var(--pad) + var(--lb-sb, 0px)); }
