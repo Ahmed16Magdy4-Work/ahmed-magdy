@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ahmed Magdy · quick overview</title>
+<meta name="description" content="Ahmed Magdy, operations and business systems: the short version. What he built, the numbers, the roles, the skills and how to reach him.">
+<link rel="icon" href="favicon.png">
+<link rel="stylesheet" href="journey.css?v=20270101c">
+<style>
+  /* the short path: same surface, same type, one page you can read in a minute */
+  body.ov { background: #0b3b32; color: var(--cream); margin: 0; }
+  .ov-top {
+    position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 10px;
+    padding: 10px clamp(16px, 4vw, 40px);
+    background: linear-gradient(to bottom, rgba(11,59,50,.96), rgba(11,59,50,.86));
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    border-bottom: 1px solid rgba(254,226,202,.14);
+  }
+  .ov-brand { display: inline-flex; align-items: center; gap: 9px; text-decoration: none; color: var(--cream); font-family: "GT America", system-ui, sans-serif; font-size: 13px; letter-spacing: .02em; }
+  .ov-av { width: 28px; height: 28px; border-radius: 999px; background: var(--cream); color: var(--ink); display: grid; place-items: center; font-size: 11px; font-weight: 600; }
+  .ov-top .ov-back { margin-left: auto; font-family: "GT America", system-ui, sans-serif; font-size: 11.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--cream); text-decoration: none; border: 1px solid rgba(254,226,202,.35); border-radius: 999px; padding: 7px 13px; }
+  .ov-top .ov-back:hover { border-color: rgba(254,226,202,.7); }
+  .ov-main { max-width: 900px; margin: 0 auto; padding: clamp(20px, 4vw, 46px) clamp(16px, 4vw, 40px) 80px; }
+  .ov-kicker { font-family: "GT America", system-ui, sans-serif; font-size: 10.5px; letter-spacing: .18em; text-transform: uppercase; color: rgba(254,226,202,.62); margin: 0 0 10px; }
+  .ov-name { font-family: "Season Mix", Georgia, serif; font-size: clamp(38px, 9vw, 68px); line-height: .98; margin: 0 0 10px; letter-spacing: -.02em; }
+  .ov-lead { font-family: "Season Mix", Georgia, serif; font-size: clamp(20px, 3.4vw, 28px); line-height: 1.25; margin: 0 0 14px; max-width: 22ch; }
+  .ov-sub { font-size: 15.5px; line-height: 1.6; color: rgba(254,226,202,.82); margin: 0 0 8px; max-width: 62ch; }
+  .ov-meta { font-family: "GT America", system-ui, sans-serif; font-size: 12.5px; line-height: 1.6; color: rgba(254,226,202,.7); margin: 14px 0 0; }
+  .ov-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0 0; }
+  .ov-btn { font-family: "GT America", system-ui, sans-serif; font-size: 12px; letter-spacing: .04em; text-decoration: none; color: var(--ink); background: var(--cream); border-radius: 999px; padding: 10px 16px; }
+  .ov-btn.quiet { background: transparent; color: var(--cream); border: 1px solid rgba(254,226,202,.4); }
+  .ov-btn:hover { filter: brightness(1.05); }
+  .ov-sec { margin-top: clamp(30px, 6vw, 54px); }
+  .ov-h { font-family: "GT America", system-ui, sans-serif; font-size: 11px; letter-spacing: .18em; text-transform: uppercase; color: rgba(254,226,202,.55); margin: 0 0 14px; padding-bottom: 8px; border-bottom: 1px solid rgba(254,226,202,.16); }
+  .ov-card { background: var(--paper); color: var(--ink); border-radius: 16px; padding: 16px 18px; margin-bottom: 10px; }
+  .ov-card h3 { font-family: "Season Mix", Georgia, serif; font-size: 19px; margin: 0 0 6px; font-weight: 500; color: var(--ink); }
+  .ov-card p { margin: 0; font-size: 14.5px; line-height: 1.55; color: var(--ink-2); }
+  .ov-nums { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+  .ov-num { background: rgba(254,226,202,.07); border: 1px solid rgba(254,226,202,.14); border-radius: 14px; padding: 14px 15px; }
+  .ov-num b { display: block; font-family: "Season Mix", Georgia, serif; font-size: clamp(24px, 4vw, 32px); font-weight: 500; line-height: 1; margin-bottom: 6px; }
+  .ov-num span { font-size: 12.5px; line-height: 1.45; color: rgba(254,226,202,.72); }
+  .ov-note { font-size: 12px; color: rgba(254,226,202,.6); margin: 12px 0 0; }
+  .ov-role { border-top: 1px solid rgba(254,226,202,.16); padding: 14px 0; }
+  .ov-role:first-of-type { border-top: 0; }
+  .ov-years { font-family: "GT America", system-ui, sans-serif; font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: rgba(254,226,202,.55); }
+  .ov-role h3 { font-family: "Season Mix", Georgia, serif; font-size: 18px; margin: 4px 0 2px; font-weight: 500; }
+  .ov-org { font-family: "GT America", system-ui, sans-serif; font-size: 12.5px; color: rgba(254,226,202,.7); margin: 0 0 6px; }
+  .ov-role p { margin: 0; font-size: 14.5px; line-height: 1.55; color: rgba(254,226,202,.84); }
+  .ov-skills { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+  .ov-skill h3 { font-family: "GT America", system-ui, sans-serif; font-size: 11.5px; letter-spacing: .1em; text-transform: uppercase; color: rgba(254,226,202,.8); margin: 0 0 6px; }
+  .ov-skill p { margin: 0; font-size: 13px; line-height: 1.6; color: rgba(254,226,202,.68); }
+  .ov-contact { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+  @media (max-width: 560px) {
+    .ov-top .ov-back span { display: none; }
+    .ov-lead { max-width: none; }
+  }
+</style>
+</head>
+<body class="ov">
+<header class="ov-top">
+  <a class="ov-brand" href="./index.html"><span class="ov-av">AM</span> Ahmed Magdy</a>
+  <a class="ov-back" href="./index.html"><span>Full journey </span>&rarr;</a>
+</header>
+
+<main class="ov-main">
+  <p class="ov-kicker">Alexandria, Egypt &middot; Operations and business systems</p>
+  <h1 class="ov-name">Ahmed Magdy</h1>
+  <p class="ov-lead">I find what is slowing the work down, and build the system that takes it out.</p>
+  <p class="ov-sub">Nobody handed me the brief. The tracking, the reporting and the follow-up on this page all started because I saw the gap and built for it.</p>
+  <p class="ov-meta">Operations Specialist, Operations and Systems &middot; ElKheta &middot; since January 2024 &middot; Alexandria, Egypt<br>
+  Open to operations, project and systems roles. I can start immediately, and I am open to relocating.</p>
+  <div class="ov-actions">
+    <a class="ov-btn" href="mailto:Ahmed16magdy4@gmail.com?subject=Operations%20and%20project%20roles">Email Ahmed</a>
+    <a class="ov-btn quiet" href="./cv.pdf" download="Ahmed Magdy.pdf">Download the CV</a>
+    <a class="ov-btn quiet" href="./read.html">Read it as a page</a>
+    <a class="ov-btn quiet" href="tel:+201060478072">+20 106 047 8072</a>
+  </div>
+
+  <section class="ov-sec" aria-labelledby="ovWork">
+    <h2 class="ov-h" id="ovWork">Selected work</h2>
+    <article class="ov-card">
+      <h3>Task and production management system</h3>
+      <p>Built from the ground up for an operation of 300+ employees and 200k+ videos, so tasks, owners and progress sit in one place.</p>
+    </article>
+    <article class="ov-card">
+      <h3>Automation and reporting</h3>
+      <p>50–60% less repetitive operational work in targeted workflows, and 40%+ fewer data-entry errors.</p>
+    </article>
+    <article class="ov-card">
+      <h3>Publishing workflow</h3>
+      <p>Publishing moved from a set of manual steps to one workflow with status, verification and a record of each operation.</p>
+    </article>
+  </section>
+
+  <section class="ov-sec" aria-labelledby="ovNums">
+    <h2 class="ov-h" id="ovNums">The numbers</h2>
+    <div class="ov-nums">
+      <div class="ov-num"><b>50–60%</b><span>less repetitive operational work in targeted workflows</span></div>
+      <div class="ov-num"><b>5–10 hrs</b><span>saved each week through automation</span></div>
+      <div class="ov-num"><b>40%+</b><span>fewer data-entry errors</span></div>
+      <div class="ov-num"><b>15+</b><span>team spreadsheets centralized into one structure</span></div>
+      <div class="ov-num"><b>25</b><span>Data Entry spreadsheets supported by built workflows</span></div>
+      <div class="ov-num"><b>300+</b><span>employees in the organization these operations support</span></div>
+      <div class="ov-num"><b>200k+</b><span>videos in the production operation in scope</span></div>
+    </div>
+    <p class="ov-note">These are previously reported operational results. They are not independently audited statistics.</p>
+  </section>
+
+  <section class="ov-sec" aria-labelledby="ovRoles">
+    <h2 class="ov-h" id="ovRoles">Experience</h2>
+    <div class="ov-role">
+      <p class="ov-years">2024 – now</p>
+      <h3>Operations Specialist, Operations and Systems</h3>
+      <p class="ov-org">ElKheta</p>
+      <p>Moved into operations and production management inside a 300+ employee EdTech company, then into business systems: process design, automation, and internal tools.</p>
+    </div>
+    <div class="ov-role">
+      <p class="ov-years">2023 – 2025</p>
+      <h3>Facilitator and Entrepreneurship Trainer</h3>
+      <p class="ov-org">Tamkeen Project, Plan International</p>
+      <p>Delivered entrepreneurship and business development workshops, trained more than 90 participants, and helped teams turn ideas into early-stage projects.</p>
+    </div>
+    <div class="ov-role">
+      <p class="ov-years">2022 – 2023</p>
+      <h3>Sales Manager</h3>
+      <p class="ov-org">Elharamen Group</p>
+      <p>Led and coached a team of three. Managed more than 25 customers a month on average, and improved sales conversion from about 30% to 50%.</p>
+    </div>
+    <div class="ov-role">
+      <p class="ov-years">2021 – 2022</p>
+      <h3>Sales Specialist</h3>
+      <p class="ov-org">Elharamen Group</p>
+      <p>Managed customer inquiries and sales activity, built customer relationships, and followed up on opportunities.</p>
+    </div>
+    <div class="ov-role">
+      <p class="ov-years">2019 – 2023</p>
+      <h3>Bachelor of Business Administration</h3>
+      <p class="ov-org">Finance and Investment track &middot; Alexandria University &middot; GPA 3.0 / 4.0, Very Good</p>
+      <p>Leadership: Head of Organizing and PR Committee, Tamkeen Club, Plan International.</p>
+    </div>
+  </section>
+
+  <section class="ov-sec" aria-labelledby="ovSkills">
+    <h2 class="ov-h" id="ovSkills">Skills</h2>
+    <div class="ov-skills">
+      <div class="ov-skill"><h3>Operations</h3><p>Operations management, task distribution and follow-up, team coordination, execution supervision, performance monitoring, cross-functional coordination, quality and process control.</p></div>
+      <div class="ov-skill"><h3>Business analysis</h3><p>Business requirements and process analysis, workflow analysis, requirements translation, business rules, gap identification, root-cause analysis, process documentation.</p></div>
+      <div class="ov-skill"><h3>Business systems</h3><p>Task and production management systems, workflow design, process controls, KPI frameworks, performance tracking, issue management, historical traceability, system implementation.</p></div>
+      <div class="ov-skill"><h3>Data and reporting</h3><p>Operational data analysis, data consolidation and validation, KPI development, dashboard development, management reporting, bottleneck identification.</p></div>
+      <div class="ov-skill"><h3>Automation and tools</h3><p>Google Sheets, Google Apps Script, Google Drive, Google Forms, Excel, Word, PowerPoint, PDF automation, workflow automation, AI-assisted development, Claude Code, ChatGPT, Claude.</p></div>
+      <div class="ov-skill"><h3>Project management</h3><p>Project coordination, workflow planning, requirements management, implementation planning, progress monitoring, testing and verification, documentation, rollout and training.</p></div>
+    </div>
+  </section>
+
+  <section class="ov-sec" aria-labelledby="ovContact">
+    <h2 class="ov-h" id="ovContact">Contact</h2>
+    <p class="ov-sub">Based in Alexandria, Egypt. Open to operations, project and systems roles. Available immediately, and open to relocating. Email is the fastest way to reach him.</p>
+    <div class="ov-contact">
+      <a class="ov-btn" href="mailto:Ahmed16magdy4@gmail.com">Ahmed16magdy4@gmail.com</a>
+      <a class="ov-btn quiet" href="tel:+201060478072">+20 106 047 8072</a>
+      <a class="ov-btn quiet" href="https://www.linkedin.com/in/ahmed-magdy-979b80276" target="_blank" rel="noopener">LinkedIn</a>
+      <a class="ov-btn quiet" href="./cv.pdf" download="Ahmed Magdy.pdf">CV as PDF</a>
+    </div>
+  </section>
+</main>
+</body>
+</html>
