@@ -11,7 +11,9 @@
     return s;
   }
 
-  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  /* the owner's instruction: the journey plays the same on every machine, so the
+     system's reduced-motion setting is read but never used to shorten or skip anything */
+  var reduce = false;
   /* phones get the journey as a document: no pinned frames, no scroll-progress reveals.
      Everything that a desktop scroll would reveal is simply shown. */
   var narrow = window.matchMedia('(max-width: 820px)').matches;
@@ -106,11 +108,11 @@
   ];
 
   var path = [
-    ['2021 – 2022', 'Sales Specialist', 'Elharamen Group', 'Managed customer inquiries and sales activity, built customer relationships, and followed up on opportunities.', [
+    ['2021 – 2022', 'Sales Specialist', 'Elharamen Group', 'Handled customer inquiries and sales activity, built relationships, and followed up on opportunities.', [
       'Managed customer inquiries and sales activity, and built lasting customer relationships.',
       'Followed up on potential customers and sales opportunities, contributing to monthly revenue growth.'
     ]],
-    ['2022 – 2023', 'Sales Manager', 'Elharamen Group', 'Led and coached a team of three. Managed more than 25 customers a month on average, and improved sales conversion from about 30% to 50%.', [
+    ['2022 – 2023', 'Sales Manager', 'Elharamen Group', 'Led and coached three sales representatives. Handled more than 25 customers a month on average, and moved conversion from about 30% to 50%.', [
       'Led and coached a team of three sales representatives.',
       'Managed more than 25 customers a month on average, and achieved approximately 80% of monthly revenue targets.',
       'Improved sales conversion from approximately 30% to 50%.'
@@ -120,7 +122,7 @@
       'Trained more than 90 participants, in workshops serving more than 100.',
       'Contributed to a program where approximately 65% of trainees launched project ideas.'
     ]],
-    ['2024 – now', 'Operations Specialist, Operations and Systems', 'ElKheta', 'Moved into operations and production management inside a 300+ employee EdTech company, then into business systems: process design, automation, and internal tools.', [
+    ['2024 – now', 'Operations Specialist, Operations and Systems', 'ElKheta', 'Moved into operations and production management inside a 300+ employee EdTech company, then into the systems behind it: process design, automation and internal tools.', [
       'Distribute tasks and coordinate execution across production teams, and follow up on progress, deadlines, and operational performance.',
       'Designed and built an internal task and production management system, under Production Manager supervision, covering task distribution, tracking, KPIs, issue management, and management reporting.',
       'Built operational automation in Google Sheets and Apps Script, and consolidated operational data from more than 15 team spreadsheets into centralized reporting.'
@@ -199,7 +201,7 @@
      and leaves the station to the visitor. */
   var flowCtrl = null, flowBtn = null, flowCount = null, flowNarr = null;
   var autoMQ = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
-  function autoBlocked() { return !!(autoMQ && autoMQ.matches); }
+  function autoBlocked() { return false; }
 
   (function buildFlowControl() {
     if (!flowEl || !flowEl.parentNode) return;
@@ -598,6 +600,15 @@
       el._popTimer = setTimeout(function () { el.classList.remove('pop', 'acc-shock', 'acc-idea', 'acc-nod'); }, 960);
     });
   }
+  /* he answers what the visitor touches: every tap on a thing on screen gets a
+     small nod from him, so the character is never parked while the page is being used */
+  function mascotReact(accent) { setMascotPose(mascotPose || 'cool', accent || 'nod'); }
+  document.addEventListener('click', function (e) {
+    var t = e.target;
+    if (!t || !t.closest) return;
+    if (t.closest('.frag, .node, .figure, .tab, .path-row, .step, .shot, .demo-cue')) mascotReact('nod');
+  }, true);
+
   function stationPose(id, accent) {
     var b = MASCOT_BEATS[id] || [['cool', '']];
     setMascotPose(b[0][0], accent ? b[0][1] : '');
@@ -2138,10 +2149,8 @@
     '.node.done .node-dot{background:var(--red);border-color:var(--red);opacity:.4;}',
     '.node.playing .node-dot{animation:flowPulse 1.2s ease-in-out infinite;}',
     '@keyframes flowPulse{0%,100%{transform:scale(1.3);}50%{transform:scale(1.62);}}',
-    '@media (prefers-reduced-motion: reduce){.flow-auto{display:none !important;}.node.playing .node-dot{animation:none;}}',
     '.station-nav{transition:opacity .22s ease,transform .22s ease;}',
     '.station-nav.is-out{opacity:0;visibility:hidden;pointer-events:none;transform:translateY(-6px);transition:opacity .22s ease,transform .22s ease,visibility 0s .22s;}',
-    '@media (prefers-reduced-motion: reduce){.station-nav{transition:none;}.station-nav.is-out{transform:none;}}',
     /* the strip ends on a caption, so the section after it does not need the full
        clearance the other scenes use above their labels: 72px instead of 140/88 */
     '#automation .scene-sticky{padding-top:72px !important;}',
@@ -2178,7 +2187,6 @@
     'main #problem .label.cream,main #system .label.cream,main #automation .label.cream,main #person .label.cream,main #publishing .label.cream,main #route .label.cream,main #cv .label.cream{color:#0b3430 !important;}',
     '#system h2.display,#automation h2.display,#person h2.display,#publishing h2.display,#route h2.display,#cv h2.display{color:#0b3430 !important;text-shadow:0 1px 0 rgba(255,246,236,.30) !important;}',
     '#system .meta,#publishing .meta{color:rgba(11,52,48,.9) !important;}',
-    '@media (prefers-reduced-motion: reduce){.bubble{transition-duration:0s !important;}}',
     /* tap targets: every control reaches 44px on a phone. Chips and flow nodes keep their
        look and take the extra height in their own box. */
     '@media (max-width:820px){',

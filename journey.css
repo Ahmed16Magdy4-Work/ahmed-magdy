@@ -364,13 +364,8 @@ a { color: inherit; }
   .drawer-body { padding: 20px 16px 50px; }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
-  .reveal { opacity: 1; transform: none; transition: none; }
-  .cue-line { animation: none; }
-  #flowPath { stroke-dashoffset: 0; }
-  .walker.walking .wheel, .walker.walking .walker-body, .walker.walking .antenna-ball, .eye { animation: none; }
-}
+/* the owner asked for the experience to play the same for everyone: the system's
+   reduced-motion setting does not change or shorten anything here. */
 
 /* ================= stations: each stop holds, you do something, then move ================= */
 .station { position: relative; z-index: 1; height: 124vh; }
@@ -514,11 +509,8 @@ a { color: inherit; }
   transition: opacity .18s linear, transform .18s linear;
   will-change: opacity, transform;
 }
-@media (prefers-reduced-motion: reduce) {
-  .station-inner > .wrap, .scene-sticky > .wrap { transition: none; }
-  .world-hill, .world-waves, .world-sky { transform: none; }
-  .world-sun, .world-waves svg, .walker:not(.walking) .walker-body { animation: none; }
-}
+/* the owner asked for the experience to play the same for everyone: the system's
+   reduced-motion setting does not change or shorten anything here. */
 
 /* the character turns toward the content when it stands on the far side */
 .walker.flip .walker-body svg { transform: scaleX(-1); }
@@ -650,7 +642,7 @@ html.kbd-nav .path-row:focus-visible { outline: 2px solid var(--red); outline-of
 
 /* the flow line draws itself as you scroll through the station */
 .flow-fill { stroke: var(--red); opacity: .85; transition: stroke-dashoffset .12s linear; }
-@media (prefers-reduced-motion: reduce) { .flow-fill { stroke-dashoffset: 0 !important; } }
+/* the flow line draws for everyone */
 
 /* short viewports: a station must fit inside the sticky frame */
 @media (max-height: 820px) and (min-width: 821px) {
@@ -743,7 +735,7 @@ html.kbd-nav .path-row:focus-visible { outline: 2px solid var(--red); outline-of
   .figures { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); transform: none !important; }
   .figure { flex: none; padding: 16px 20px 18px 0; }
 }
-@media (prefers-reduced-motion: reduce) { .figures { transform: none !important; } }
+/* the figures keep their scroll movement for everyone */
 
 /* the strip fades at both edges instead of cutting words in half */
 .figures-window {
@@ -760,9 +752,8 @@ html.kbd-nav .path-row:focus-visible { outline: 2px solid var(--red); outline-of
   #numbers .figure-num { font-size: clamp(34px, 4.4vw, 48px); }
   .figures-window { margin-top: 22px; }
 }
-@media (prefers-reduced-motion: reduce) {
-  .figures-window { -webkit-mask-image: none; mask-image: none; }
-}
+/* the owner asked for the experience to play the same for everyone: the system's
+   reduced-motion setting does not change or shorten anything here. */
 
 /* the numbers station carries its own weight: bigger figures, more air between them */
 @media (min-width: 821px) {
@@ -1503,9 +1494,8 @@ h1:focus-visible, h2:focus-visible, h3:focus-visible, [tabindex="-1"]:focus-visi
   .station-hero .open-tags { margin-bottom: clamp(14px, 3.6vh, 40px); }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .swap-out, .swap-col[data-side="before"] .list li { transition: none !important; }
-}
+/* the owner asked for the experience to play the same for everyone: the system's
+   reduced-motion setting does not change or shorten anything here. */
 
 /* the two scenes play even when the system asks for less motion: the movement is the
    feature here, so their transitions stay on. Nothing loops and nothing flickers. */
