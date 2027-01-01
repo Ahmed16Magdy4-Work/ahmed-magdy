@@ -769,6 +769,59 @@
     if (!soundOn && voiceEl) { try { voiceEl.pause(); voiceEl.currentTime = 0; } catch (e) {} }
   }
 
+  /* volume and a stop control for the voice: the panel is the only place the level
+     lives, and the pill shows a small dot while a line is speaking */
+  var volEl = document.getElementById('vol');
+  var stopBtn = document.getElementById('soundStop');
+  var moreBtn = document.getElementById('soundMore');
+  var soundPanel = document.getElementById('soundPanel');
+  var soundWrap = document.getElementById('soundWrap');
+  if (volEl && voiceEl) {
+    var setVol = function (v) {
+      var n = Math.max(0, Math.min(100, parseInt(v, 10) || 0));
+      try { voiceEl.volume = n / 100; } catch (e) {}
+      try { localStorage.setItem('am-vol', String(n)); } catch (e) {}
+    };
+    var stored = null;
+    try { stored = localStorage.getItem('am-vol'); } catch (e) {}
+    if (stored !== null) volEl.value = stored;
+    setVol(volEl.value);
+    volEl.addEventListener('input', function () { setVol(volEl.value); });
+  }
+  if (moreBtn && soundPanel) {
+    moreBtn.addEventListener('click', function (e) {
+      e.stopPropagation();
+      var open = soundPanel.classList.toggle('open');
+      moreBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+    document.addEventListener('click', function (e) {
+      if (!soundPanel.contains(e.target) && e.target !== moreBtn) {
+        soundPanel.classList.remove('open');
+        moreBtn.setAttribute('aria-expanded', 'false');
+      }
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && soundPanel.classList.contains('open')) {
+        soundPanel.classList.remove('open');
+        moreBtn.setAttribute('aria-expanded', 'false');
+        moreBtn.focus();
+      }
+    });
+  }
+  if (stopBtn) {
+    stopBtn.addEventListener('click', function () {
+      if (!voiceEl) return;
+      try { voiceEl.pause(); voiceEl.currentTime = 0; } catch (e) {}
+    });
+  }
+  if (voiceEl) {
+    var markSpeaking = function (on) { if (soundBtn) soundBtn.classList.toggle('speaking', !!on); };
+    voiceEl.addEventListener('play', function () { markSpeaking(true); });
+    voiceEl.addEventListener('playing', function () { markSpeaking(true); });
+    voiceEl.addEventListener('pause', function () { markSpeaking(false); });
+    voiceEl.addEventListener('ended', function () { markSpeaking(false); });
+  }
+
   if (soundBtn) {
     soundBtn.addEventListener('click', function () {
       unlocked = true;
@@ -1069,7 +1122,8 @@
       syncIdeaBulb();
       var top = document.querySelector('.top');
       var hire = top && top.querySelector('.hire');
-      if (top && soundBtn && hire) top.insertBefore(soundBtn, hire);
+      var sw = document.getElementById('soundWrap') || soundBtn;
+      if (top && sw && hire) top.insertBefore(sw, hire);
     }
   })();
 
