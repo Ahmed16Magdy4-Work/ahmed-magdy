@@ -916,6 +916,20 @@ html.kbd-nav .path-row:focus-visible { outline: 2px solid var(--red); outline-of
 /* the guide can never paint outside its own box, so it can never reach a line of text */
 .walker-body svg { overflow: hidden; }
 
+/* a keyboard visitor lands on the page, not in the middle of it: the skip link is the
+   first thing Tab reaches, and every control shows a clear ring when it has focus */
+.skip-link {
+  position: fixed; top: -70px; left: 16px; z-index: 200;
+  background: var(--cream); color: var(--ink); text-decoration: none;
+  font-family: "GT America", system-ui, sans-serif; font-size: 12px; letter-spacing: .04em;
+  padding: 10px 16px; border-radius: 999px; box-shadow: 0 10px 24px -14px rgba(6,42,39,.9);
+  transition: top .18s ease;
+}
+.skip-link:focus { top: 14px; outline: 2px solid var(--red); outline-offset: 3px; }
+a:focus-visible, button:focus-visible, [role="button"]:focus-visible, input:focus-visible {
+  outline: 2px solid var(--red); outline-offset: 3px;
+}
+
 /* ================= narration control =================
    Sits with the guide, never on type. Off by default: the caption is always readable,
    the voice only speaks after the visitor asks for it and then taps a station. */
